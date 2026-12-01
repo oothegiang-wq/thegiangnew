@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập xem link</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 40px 20px; background: #111; color: #fff; margin: 0; }
+    .box { max-width: 360px; margin: 0 auto; }
+    input, button { display: block; width: 100%; margin: 10px 0; padding: 12px; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+    input { background: #222; color: #fff; border: 1px solid #333; }
+    button { background: #2ea44f; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    .link-btn { display: block; margin: 12px 0; padding: 14px; background: #1e1e1e; color: #fff; text-decoration: none; border-radius: 10px; border: 1px solid #333; }
+    #err { color: #ff5c5c; min-height: 20px; }
+    #links { display: none; max-width: 400px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <div class="box" id="login">
+    <h3>Nhập biệt danh và mã</h3>
+    <input type="text" id="nick" placeholder="Biệt danh của bạn...">
+    <input type="text" id="code" placeholder="Mã đăng nhập...">
+    <button onclick="vao()">Vào</button>
+    <div id="err"></div>
+  </div>
+
+  <div id="links">
+    <h2 id="hello"></h2>
+    <a class="link-btn" href="https://facebook.com" target="_blank">Link 1</a>
+    <a class="link-btn" href="https://youtube.com" target="_blank">Link 2</a>
+    <a class="link-btn" href="https://tiktok.com" target="_blank">Link 3</a>
+  </div>
+
+  <script>
+    const MA_HOP_LE = ["MA111", "MA222", "MA333"];
+
+    function vao() {
+      const nick = document.getElementById("nick").value.trim();
