@@ -1,5 +1,4 @@
   <script>
-    // Cấu hình danh sách mã hợp lệ (bạn có thể sửa/thêm mã tại đây)
     const VALID_CODES = [
       "GIANG2026",
       "KEYGIANG01",
@@ -52,9 +51,7 @@
         used.push(code);
         try {
           localStorage.setItem(USED_CODES_STORAGE_KEY, JSON.stringify(used));
-        } catch {
-          // Bỏ qua nếu trình duyệt chặn localStorage
-        }
+        } catch {}
       }
     }
 
@@ -69,13 +66,12 @@
     function lockLinkOnBrowser() {
       try {
         localStorage.setItem(LINK_LOCKED_STORAGE_KEY, "1");
-      } catch {
-        // Bỏ qua nếu trình duyệt chặn localStorage
-      }
+      } catch {}
       applyLinkLockState();
     }
 
     function applyLinkLockState() {
+      if (!openTargetBtn || !linkLockStatus) return;
       if (isLinkLockedOnBrowser()) {
         openTargetBtn.disabled = true;
         openTargetBtn.textContent = "Đã nhận";
@@ -97,7 +93,9 @@
     function startExitAfterAccess() {
       stopExitCountdown();
       remainingExitSeconds = EXIT_DELAY_SECONDS;
-      countdownText.innerHTML = `Đã tự động truy cập liên kết. Tự thoát về đăng nhập sau <span id="countdownNum" class="countdown-num">${remainingExitSeconds}</span> giây`;
+      if (countdownText) {
+        countdownText.innerHTML = `Đã tự động truy cập liên kết. Tự thoát về đăng nhập sau <span id="countdownNum" class="countdown-num">${remainingExitSeconds}</span> giây`;
+      }
 
       exitTimer = setInterval(() => {
         remainingExitSeconds -= 1;
@@ -113,6 +111,7 @@
     }
 
     function renderFallingEffect(mode) {
+      if (!fxLayer) return;
       fxLayer.innerHTML = "";
       const count = 20;
       const symbol = mode === "heart" ? "♥" : "❄";
@@ -146,13 +145,22 @@
     }
 
     function showErrorOverlay(messageText) {
-      document.getElementById("errorHeading").textContent = messageText || "Liên hệ admin Giang để lấy key";
-      errorOverlay.classList.add("show");
+      const headingEl = document.getElementById("errorHeading");
+      if (headingEl) {
+        headingEl.textContent = messageText || "Liên hệ admin Giang để lấy key";
+      }
+      if (errorOverlay) {
+        errorOverlay.classList.add("show");
+      }
     }
 
     function hideErrorOverlay() {
-      errorOverlay.classList.remove("show");
-      codeInput.focus();
+      if (errorOverlay) {
+        errorOverlay.classList.remove("show");
+      }
+      if (codeInput) {
+        codeInput.focus();
+      }
     }
 
     function autoAccessTargetLink(isManualFallback = false) {
@@ -177,21 +185,23 @@
     function enterInnerScreen(nickname, code) {
       stopExitCountdown();
       currentSessionCode = code;
-      inlineError.textContent = "";
+      if (inlineError) inlineError.textContent = "";
 
       document.body.classList.remove("login-mode");
       document.body.classList.add("inner-mode");
       renderFallingEffect("heart");
 
-      loginCard.classList.add("hidden");
-      innerCard.classList.remove("hidden");
+      if (loginCard) loginCard.classList.add("hidden");
+      if (innerCard) innerCard.classList.remove("hidden");
 
       if (toggleAutoBtn) {
         toggleAutoBtn.style.display = "none";
       }
 
-      welcomeHeading.textContent = `Chào ${nickname}`;
-      welcomeDesc.textContent = `Mã "${code}" đã được xác nhận. Hệ thống đang tự động truy cập liên kết và sẽ tự thoát sau 10 giây.`;
+      if (welcomeHeading) welcomeHeading.textContent = `Chào ${nickname}`;
+      if (welcomeDesc) {
+        welcomeDesc.textContent = `Mã "${code}" đã được xác nhận. Hệ thống đang tự động truy cập liên kết và sẽ tự thoát sau 10 giây.`;
+      }
 
       applyLinkLockState();
       setTimeout(() => {
@@ -206,46 +216,48 @@
       document.body.classList.add("login-mode");
       renderFallingEffect("snow");
 
-      innerCard.classList.add("hidden");
-      loginCard.classList.remove("hidden");
-      codeInput.value = "";
-      inlineError.textContent = "";
+      if (innerCard) innerCard.classList.add("hidden");
+      if (loginCard) loginCard.classList.remove("hidden");
+      if (codeInput) codeInput.value = "";
+      if (inlineError) inlineError.textContent = "";
     }
 
-    loginForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const nickname = nicknameInput.value.trim();
-      const rawCode = codeInput.value.trim().toUpperCase();
+    if (loginForm) {
+      loginForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const nickname = nicknameInput ? nicknameInput.value.trim() : "";
+        const rawCode = codeInput ? codeInput.value.trim().toUpperCase() : "";
 
-      if (!nickname) {
-        inlineError.textContent = "Vui lòng nhập biệt danh trước khi tiếp tục.";
-        nicknameInput.focus();
-        return;
-      }
+        if (!nickname) {
+          if (inlineError) inlineError.textContent = "Vui lòng nhập biệt danh trước khi tiếp tục.";
+          if (nicknameInput) nicknameInput.focus();
+          return;
+        }
 
-      if (!rawCode) {
-        inlineError.textContent = "Vui lòng nhập mã truy cập.";
-        codeInput.focus();
-        return;
-      }
+        if (!rawCode) {
+          if (inlineError) inlineError.textContent = "Vui lòng nhập mã truy cập.";
+          if (codeInput) codeInput.focus();
+          return;
+        }
 
-      const usedCodes = getUsedCodes();
-      if (!VALID_CODES.includes(rawCode) || usedCodes.includes(rawCode)) {
-        inlineError.textContent = "";
-        showErrorOverlay("Liên hệ admin Giang để lấy key");
-        return;
-      }
+        const usedCodes = getUsedCodes();
+        if (!VALID_CODES.includes(rawCode) || usedCodes.includes(rawCode)) {
+          if (inlineError) inlineError.textContent = "";
+          showErrorOverlay("Liên hệ admin Giang để lấy key");
+          return;
+        }
 
-      enterInnerScreen(nickname, rawCode);
-    });
+        enterInnerScreen(nickname, rawCode);
+      });
+    }
 
-    retryBtn.addEventListener("click", hideErrorOverlay);
-
-    backLoginBtn.addEventListener("click", returnToLoginScreen);
-
-    openTargetBtn.addEventListener("click", () => {
-      autoAccessTargetLink(true);
-    });
+    if (retryBtn) retryBtn.addEventListener("click", hideErrorOverlay);
+    if (backLoginBtn) backLoginBtn.addEventListener("click", returnToLoginScreen);
+    if (openTargetBtn) {
+      openTargetBtn.addEventListener("click", () => {
+        autoAccessTargetLink(true);
+      });
+    }
 
     renderFallingEffect("snow");
     applyLinkLockState();
