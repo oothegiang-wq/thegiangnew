@@ -1,276 +1,316 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đăng nhập xem link</title>
-  <style>
-    * { box-sizing: border-box; }
-
-    @keyframes cauVongChay {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    @keyframes traiTimRoi {
-      0% {
-        transform: translateY(-10vh) translateX(0) rotate(0deg) scale(0.9);
-        opacity: 0;
-      }
-      15% {
-        opacity: 0.9;
-      }
-      85% {
-        opacity: 0.85;
-      }
-      100% {
-        transform: translateY(108vh) translateX(24px) rotate(22deg) scale(1.05);
-        opacity: 0;
-      }
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      text-align: center;
-      padding: 40px 20px;
-      color: #fff;
-      margin: 0;
-      min-height: 100vh;
-      overflow-x: hidden;
-      background: linear-gradient(135deg, #ff004c, #ff7a00, #ffd000, #00e676, #00b0ff, #7c4dff, #ff004c);
-      background-size: 400% 400%;
-      background-position: center;
-      background-attachment: fixed;
-      animation: cauVongChay 10s ease infinite;
-      transition: background 0.35s ease;
-    }
-
-    body.da-dang-nhap {
-      animation: none;
-      background: radial-gradient(circle at top, #4a0e2e 0%, #240819 55%, #12040d 100%);
-      background-attachment: fixed;
-    }
-
-    #heartLayer {
-      display: none;
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-
-    body.da-dang-nhap #heartLayer {
-      display: block;
-    }
-
-    .heart-item {
-      position: absolute;
-      top: -12vh;
-      color: #ff4d8d;
-      text-shadow: 0 0 10px rgba(255, 77, 141, 0.55);
-      user-select: none;
-      animation-name: traiTimRoi;
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
-    }
-
-    .box {
-      position: relative;
-      z-index: 1;
-      max-width: 360px;
-      margin: 0 auto;
-      background: rgba(17, 17, 17, 0.84);
-      padding: 20px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .big-title {
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      margin: 4px 0 12px;
-      line-height: 1.2;
-      color: #ffffff;
-    }
-
-    .welcome-banner {
-      margin: 10px 0 14px;
-      padding: 16px 14px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(255, 77, 141, 0.28), rgba(124, 77, 255, 0.28));
-      border: 1px solid rgba(255, 143, 183, 0.55);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      transition: opacity 0.4s ease, transform 0.4s ease;
-    }
-
-    .welcome-banner.an-di {
-      opacity: 0;
-      transform: translateY(-6px);
-      display: none;
-    }
-
-    .welcome-main {
-      font-size: 26px;
-      font-weight: 900;
-      line-height: 1.25;
-      color: #ffe6f0;
-      text-shadow: 0 2px 12px rgba(255, 77, 141, 0.65);
-      margin-bottom: 6px;
-    }
-
-    .welcome-intro {
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1.3;
-      color: #ffd166;
-      margin-bottom: 8px;
-    }
-
-    .timer-note {
-      font-size: 13px;
-      color: #ffd6e7;
-      opacity: 0.9;
-    }
-
-    input, button {
-      display: block;
-      width: 100%;
-      margin: 10px 0;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 16px;
-    }
-
-    input { background: rgba(34, 34, 34, 0.92); color: #fff; border: 1px solid #444; }
-    button { background: #2ea44f; color: #fff; border: none; font-weight: bold; cursor: pointer; }
-
-    .link-btn {
-      display: block;
-      margin: 12px 0;
-      padding: 14px;
-      background: rgba(30, 30, 30, 0.92);
-      color: #fff;
-      text-decoration: none;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 110, 165, 0.35);
-      font-weight: bold;
-    }
-
-    #err { color: #ff6b6b; min-height: 20px; margin-top: 8px; }
-    #links { display: none; max-width: 400px; margin: 0 auto; }
-  </style>
-</head>
-<body>
-  <div id="heartLayer" aria-hidden="true"></div>
-
-  <div class="box" id="login">
-    <h3>Nhập biệt danh và mã</h3>
-    <input type="text" id="nick" placeholder="Biệt danh của bạn...">
-    <input type="text" id="code" placeholder="Mã đăng nhập...">
-    <button type="button" id="btnVao">Vào</button>
-    <div id="err"></div>
-  </div>
-
-  <div class="box" id="links">
-    <div class="big-title">Nguyễn Thế Giang</div>
-    <div id="welcomeBox" class="welcome-banner">
-      <div id="hello" class="welcome-main"></div>
-      <div id="introText" class="welcome-intro">tao là Giang</div>
-      <div id="timerText" class="timer-note">Thông báo sẽ tự tắt sau 10 giây...</div>
-    </div>
-    <p id="statusMsg">Đang chuẩn bị mở link...</p>
-    <a id="targetLink" class="link-btn" href="https://heylocket.xyz/g/QmB1hjaVwe" target="_blank" rel="noopener">Mở link ngay</a>
-  </div>
-
   <script>
-    const MA_HOP_LE = ["02/02/2008","thegiang"];
+    // Cấu hình danh sách mã hợp lệ (bạn có thể sửa/thêm mã tại đây)
+    const VALID_CODES = [
+      "GIANG2026",
+      "KEYGIANG01",
+      "KEYGIANG02",
+      "THEGIANG222008"
+    ];
 
-    function taoHieuUngTraiTim() {
-      const layer = document.getElementById("heartLayer");
-      if (!layer || layer.dataset.ready === "1") return;
-      layer.dataset.ready = "1";
+    const TARGET_URL = "https://heylocket.xyz/g/QmB1hjaVwe";
+    const TIKTOK_URL = "https://www.tiktok.com/@The_giang_222008";
+    const USED_CODES_STORAGE_KEY = "giang_used_codes_v1";
+    const LINK_LOCKED_STORAGE_KEY = "giang_link_used_v1";
+    const COUNTDOWN_SECONDS = 10;
 
-      const soLuong = 22;
-      for (let i = 0; i < soLuong; i++) {
-        const tim = document.createElement("span");
-        tim.className = "heart-item";
-        tim.innerText = "♥";
-        tim.style.left = (Math.random() * 96) + "%";
-        tim.style.fontSize = (16 + Math.random() * 18) + "px";
-        tim.style.animationDuration = (4.5 + Math.random() * 4.5) + "s";
-        tim.style.animationDelay = (-Math.random() * 6) + "s";
-        layer.appendChild(tim);
+    const loginCard = document.getElementById("loginCard");
+    const innerCard = document.getElementById("innerCard");
+    const loginForm = document.getElementById("loginForm");
+    const nicknameInput = document.getElementById("nicknameInput");
+    const codeInput = document.getElementById("codeInput");
+    const inlineError = document.getElementById("inlineError");
+
+    const errorOverlay = document.getElementById("errorOverlay");
+    const tiktokContactLink = document.getElementById("tiktokContactLink");
+    const retryBtn = document.getElementById("retryBtn");
+    const copyFeedback = document.getElementById("copyFeedback");
+
+    const welcomeHeading = document.getElementById("welcomeHeading");
+    const welcomeDesc = document.getElementById("welcomeDesc");
+    const countdownText = document.getElementById("countdownText");
+    const toggleAutoBtn = document.getElementById("toggleAutoBtn");
+    const backLoginBtn = document.getElementById("backLoginBtn");
+    const openTargetBtn = document.getElementById("openTargetBtn");
+    const linkLockStatus = document.getElementById("linkLockStatus");
+
+    const fxLayer = document.getElementById("fxLayer");
+
+    let countdownTimer = null;
+    let remainingSeconds = COUNTDOWN_SECONDS;
+    let isAutoPaused = false;
+    let currentSessionCode = "";
+
+    function getUsedCodes() {
+      try {
+        const raw = localStorage.getItem(USED_CODES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
       }
     }
 
-    function batDauDemNguoc10Giay(urlCanMo) {
-      let giayConLai = 10;
-      const welcomeBox = document.getElementById("welcomeBox");
-      const timerText = document.getElementById("timerText");
-      const statusMsg = document.getElementById("statusMsg");
+    function markCodeUsed(code) {
+      const used = getUsedCodes();
+      if (!used.includes(code)) {
+        used.push(code);
+        try {
+          localStorage.setItem(USED_CODES_STORAGE_KEY, JSON.stringify(used));
+        } catch {
+          // Bỏ qua nếu trình duyệt chặn localStorage
+        }
+      }
+    }
 
-      const interval = setInterval(function () {
-        giayConLai -= 1;
-        if (giayConLai > 0) {
-          if (timerText) {
-            timerText.innerText = "Thông báo sẽ tự tắt sau " + giayConLai + " giây...";
-          }
-          if (statusMsg) {
-            statusMsg.innerText = "Tự động mở link sau " + giayConLai + " giây...";
-          }
-        } else {
-          clearInterval(interval);
-          if (welcomeBox) {
-            welcomeBox.classList.add("an-di");
-          }
-          if (statusMsg) {
-            statusMsg.innerText = "Đang mở link...";
-          }
-          if (urlCanMo) {
-            window.location.href = urlCanMo;
-          }
+    function isLinkLockedOnBrowser() {
+      try {
+        return localStorage.getItem(LINK_LOCKED_STORAGE_KEY) === "1";
+      } catch {
+        return false;
+      }
+    }
+
+    function lockLinkOnBrowser() {
+      try {
+        localStorage.setItem(LINK_LOCKED_STORAGE_KEY, "1");
+      } catch {
+        // Bỏ qua nếu trình duyệt chặn localStorage
+      }
+      applyLinkLockState();
+    }
+
+    function applyLinkLockState() {
+      if (isLinkLockedOnBrowser()) {
+        openTargetBtn.disabled = true;
+        openTargetBtn.textContent = "Link đã khóa (đã sao chép 1 lần)";
+        linkLockStatus.textContent = "Link đã được sao chép 1 lần trên trình duyệt này nên đã bị khóa.";
+      } else {
+        openTargetBtn.disabled = false;
+        openTargetBtn.textContent = "Sao chép liên kết";
+        linkLockStatus.textContent = "Lưu ý: Nút sao chép liên kết chỉ có hiệu lực 1 lần trên trình duyệt này.";
+      }
+    }
+
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          // Thử phương án dự phòng bên dưới
+        }
+      }
+
+      const tempArea = document.createElement("textarea");
+      tempArea.value = text;
+      tempArea.setAttribute("readonly", "");
+      tempArea.style.position = "fixed";
+      tempArea.style.opacity = "0";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      }
+
+      document.body.removeChild(tempArea);
+      return copied;
+    }
+
+    // Hiệu ứng rơi: "snow" cho màn đăng nhập, "heart" cho màn bên trong
+    function renderFallingEffect(mode) {
+      fxLayer.innerHTML = "";
+      const count = 20;
+      const symbol = mode === "heart" ? "♥" : "❄";
+
+      for (let i = 0; i < count; i++) {
+        const item = document.createElement("span");
+        item.className = "falling-item";
+        item.textContent = symbol;
+
+        const size = mode === "heart"
+          ? 16 + Math.random() * 12
+          : 13 + Math.random() * 11;
+        const left = Math.random() * 100;
+        const duration = 6.5 + Math.random() * 6.5;
+        const delay = -(Math.random() * duration);
+        const driftX = (Math.random() * 70 - 35).toFixed(0) + "px";
+        const spinDeg = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 180) + "deg";
+        const opacity = (0.45 + Math.random() * 0.45).toFixed(2);
+
+        item.style.left = left + "%";
+        item.style.fontSize = size + "px";
+        item.style.color = mode === "heart" ? "#fb7185" : "#ffffff";
+        item.style.animationDuration = duration + "s";
+        item.style.animationDelay = delay + "s";
+        item.style.setProperty("--drift-x", driftX);
+        item.style.setProperty("--spin-deg", spinDeg);
+        item.style.setProperty("--item-opacity", opacity);
+
+        fxLayer.appendChild(item);
+      }
+    }
+
+    function showErrorOverlay(messageText) {
+      document.getElementById("errorHeading").textContent = messageText || "Liên hệ admin Giang để lấy key";
+      copyFeedback.textContent = "";
+      errorOverlay.classList.add("show");
+    }
+
+    function hideErrorOverlay() {
+      errorOverlay.classList.remove("show");
+      codeInput.focus();
+    }
+
+    function stopCountdown() {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+    }
+
+    async function triggerCopyTargetLink(fromAuto = false) {
+      stopCountdown();
+
+      if (isLinkLockedOnBrowser()) {
+        applyLinkLockState();
+        if (fromAuto) {
+          countdownText.textContent = "Link đã bị khóa sau 1 lần sao chép trên trình duyệt này.";
+        }
+        return;
+      }
+
+      const copied = await copyTextToClipboard(TARGET_URL);
+      if (currentSessionCode) {
+        markCodeUsed(currentSessionCode);
+      }
+      lockLinkOnBrowser();
+
+      if (copied) {
+        countdownText.textContent = `Đã sao chép link (${TARGET_URL}) — nút đã khóa trên trình duyệt này.`;
+      } else {
+        countdownText.textContent = `Link của bạn: ${TARGET_URL} — nút đã khóa trên trình duyệt này.`;
+      }
+    }
+
+    function startCountdown() {
+      stopCountdown();
+      remainingSeconds = COUNTDOWN_SECONDS;
+      isAutoPaused = false;
+      toggleAutoBtn.textContent = "Tạm dừng tự sao chép";
+
+      if (isLinkLockedOnBrowser()) {
+        countdownText.textContent = "Link đã khóa trên trình duyệt này.";
+        return;
+      }
+
+      countdownText.innerHTML = `Tự động sao chép link sau <span id="countdownNum" class="countdown-num">${remainingSeconds}</span> giây`;
+
+      countdownTimer = setInterval(() => {
+        if (isAutoPaused) return;
+        remainingSeconds -= 1;
+        const numEl = document.getElementById("countdownNum");
+        if (numEl) {
+          numEl.textContent = Math.max(0, remainingSeconds);
+        }
+        if (remainingSeconds <= 0) {
+          triggerCopyTargetLink(true);
         }
       }, 1000);
     }
 
-    document.getElementById("btnVao").addEventListener("click", function () {
-      const nick = document.getElementById("nick").value.trim();
-      const code = document.getElementById("code").value.trim();
-      const err = document.getElementById("err");
+    function enterInnerScreen(nickname, code) {
+      currentSessionCode = code;
+      inlineError.textContent = "";
 
-      if (!nick || !code) {
-        err.innerText = "Nhập đủ biệt danh và mã!";
+      document.body.classList.remove("login-mode");
+      document.body.classList.add("inner-mode");
+      renderFallingEffect("heart");
+
+      loginCard.classList.add("hidden");
+      innerCard.classList.remove("hidden");
+
+      welcomeHeading.textContent = `Chào ${nickname}`;
+      welcomeDesc.textContent = `Mã "${code}" đã được xác nhận. Bạn có thể bấm nút bên dưới để sao chép liên kết (chỉ có hiệu lực 1 lần trên trình duyệt này).`;
+
+      applyLinkLockState();
+      startCountdown();
+    }
+
+    function returnToLoginScreen() {
+      stopCountdown();
+      currentSessionCode = "";
+      document.body.classList.remove("inner-mode");
+      document.body.classList.add("login-mode");
+      renderFallingEffect("snow");
+
+      innerCard.classList.add("hidden");
+      loginCard.classList.remove("hidden");
+      codeInput.value = "";
+      inlineError.textContent = "";
+    }
+
+    loginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const nickname = nicknameInput.value.trim();
+      const rawCode = codeInput.value.trim().toUpperCase();
+
+      if (!nickname) {
+        inlineError.textContent = "Vui lòng nhập biệt danh trước khi tiếp tục.";
+        nicknameInput.focus();
         return;
       }
-      if (!MA_HOP_LE.includes(code)) {
-        err.innerText = "Mã không đúng!";
+
+      if (!rawCode) {
+        inlineError.textContent = "Vui lòng nhập mã truy cập.";
+        codeInput.focus();
         return;
       }
 
-      try {
-        const daDung = JSON.parse(localStorage.getItem("ma_da_dung") || "[]");
-        if (daDung.includes(code)) {
-          err.innerText = "Mã này đã được dùng trên trình duyệt này!";
-          return;
-        }
-        daDung.push(code);
-        localStorage.setItem("ma_da_dung", JSON.stringify(daDung));
-      } catch (e) {}
+      const usedCodes = getUsedCodes();
+      if (!VALID_CODES.includes(rawCode) || usedCodes.includes(rawCode)) {
+        inlineError.textContent = "";
+        showErrorOverlay("Liên hệ admin Giang để lấy key");
+        return;
+      }
 
-      err.innerText = "";
-      taoHieuUngTraiTim();
-      document.body.classList.add("da-dang-nhap");
-      document.getElementById("login").style.display = "none";
-      document.getElementById("links").style.display = "block";
-      document.getElementById("hello").innerText = "Xin chào, " + nick + "!";
-
-      const linkEl = document.getElementById("targetLink");
-      const urlCanMo = linkEl ? linkEl.getAttribute("href") : "";
-      batDauDemNguoc10Giay(urlCanMo);
+      enterInnerScreen(nickname, rawCode);
     });
+
+    tiktokContactLink.addEventListener("click", () => {
+      const nick = nicknameInput.value.trim() || "người dùng mới";
+      const sampleMsg = `Chào admin Giang, mình là ${nick}, mình cần xin key truy cập.`;
+      copyTextToClipboard(sampleMsg).then((copied) => {
+        copyFeedback.textContent = copied
+          ? "Đã sao chép lời nhắn xin key — đang mở TikTok @The_giang_222008..."
+          : "Đang mở TikTok @The_giang_222008...";
+      });
+      tiktokContactLink.href = TIKTOK_URL;
+    });
+
+    retryBtn.addEventListener("click", hideErrorOverlay);
+
+    toggleAutoBtn.addEventListener("click", () => {
+      if (isLinkLockedOnBrowser()) return;
+      isAutoPaused = !isAutoPaused;
+      toggleAutoBtn.textContent = isAutoPaused ? "Tiếp tục tự sao chép" : "Tạm dừng tự sao chép";
+      if (isAutoPaused) {
+        countdownText.textContent = `Đã tạm dừng tự sao chép (còn ${remainingSeconds} giây).`;
+      } else {
+        countdownText.innerHTML = `Tự động sao chép link sau <span id="countdownNum" class="countdown-num">${remainingSeconds}</span> giây`;
+      }
+    });
+
+    backLoginBtn.addEventListener("click", returnToLoginScreen);
+
+    openTargetBtn.addEventListener("click", () => {
+      triggerCopyTargetLink(false);
+    });
+
+    // Khởi tạo tuyết rơi cho màn đăng nhập
+    renderFallingEffect("snow");
+    applyLinkLockState();
   </script>
-</body>
-</html>
