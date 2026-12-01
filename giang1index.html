@@ -79,11 +79,11 @@
       if (isLinkLockedOnBrowser()) {
         openTargetBtn.disabled = true;
         openTargetBtn.textContent = "Đã nhận";
-        linkLockStatus.textContent = "Liên kết đã được nhận 1 lần trên trình duyệt này nên đã bị khóa.";
+        linkLockStatus.textContent = "Liên kết đã được truy cập 1 lần trên trình duyệt này nên đã bị khóa.";
       } else {
         openTargetBtn.disabled = false;
         openTargetBtn.textContent = "Nhận";
-        linkLockStatus.textContent = "Lưu ý: Nút Nhận chỉ có hiệu lực 1 lần trên trình duyệt này.";
+        linkLockStatus.textContent = "Lưu ý: Hệ thống tự truy cập 1 lần trên trình duyệt này.";
       }
     }
 
@@ -94,10 +94,10 @@
       }
     }
 
-    function startExitAfterClaim() {
+    function startExitAfterAccess() {
       stopExitCountdown();
       remainingExitSeconds = EXIT_DELAY_SECONDS;
-      countdownText.innerHTML = `Đã mở liên kết. Tự động thoát về đăng nhập sau <span id="countdownNum" class="countdown-num">${remainingExitSeconds}</span> giây`;
+      countdownText.innerHTML = `Đã tự động truy cập liên kết. Tự thoát về đăng nhập sau <span id="countdownNum" class="countdown-num">${remainingExitSeconds}</span> giây`;
 
       exitTimer = setInterval(() => {
         remainingExitSeconds -= 1;
@@ -155,10 +155,10 @@
       codeInput.focus();
     }
 
-    function handleClaimAndOpenLink() {
-      if (isLinkLockedOnBrowser()) {
+    function autoAccessTargetLink(isManualFallback = false) {
+      if (isLinkLockedOnBrowser() && !isManualFallback) {
         applyLinkLockState();
-        countdownText.textContent = "Liên kết đã được nhận trước đó trên trình duyệt này.";
+        startExitAfterAccess();
         return;
       }
 
@@ -166,7 +166,7 @@
         markCodeUsed(currentSessionCode);
       }
       lockLinkOnBrowser();
-      startExitAfterClaim();
+      startExitAfterAccess();
 
       const openedWin = window.open(TARGET_URL, "_blank", "noopener,noreferrer");
       if (!openedWin) {
@@ -191,12 +191,12 @@
       }
 
       welcomeHeading.textContent = `Chào ${nickname}`;
-      welcomeDesc.textContent = `Mã "${code}" đã được xác nhận. Bấm nút Nhận để tự động mở liên kết; sau khi nhận 10 giây sẽ tự thoát về màn đăng nhập.`;
-      countdownText.textContent = isLinkLockedOnBrowser()
-        ? "Liên kết đã được nhận trên trình duyệt này."
-        : 'Bấm nút "Nhận" để tự động mở liên kết và bắt đầu đếm ngược 10 giây tự thoát.';
+      welcomeDesc.textContent = `Mã "${code}" đã được xác nhận. Hệ thống đang tự động truy cập liên kết và sẽ tự thoát sau 10 giây.`;
 
       applyLinkLockState();
+      setTimeout(() => {
+        autoAccessTargetLink(false);
+      }, 150);
     }
 
     function returnToLoginScreen() {
@@ -243,7 +243,9 @@
 
     backLoginBtn.addEventListener("click", returnToLoginScreen);
 
-    openTargetBtn.addEventListener("click", handleClaimAndOpenLink);
+    openTargetBtn.addEventListener("click", () => {
+      autoAccessTargetLink(true);
+    });
 
     renderFallingEffect("snow");
     applyLinkLockState();
