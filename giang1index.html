@@ -11,7 +11,7 @@
     input { background: #222; color: #fff; border: 1px solid #333; }
     button { background: #2ea44f; color: #fff; border: none; font-weight: bold; cursor: pointer; }
     .link-btn { display: block; margin: 12px 0; padding: 14px; background: #1e1e1e; color: #fff; text-decoration: none; border-radius: 10px; border: 1px solid #333; }
-    #err { color: #ff5c5c; min-height: 20px; }
+    #err { color: #ff5c5c; min-height: 20px; margin-top: 8px; }
     #links { display: none; max-width: 400px; margin: 0 auto; }
   </style>
 </head>
@@ -20,19 +20,49 @@
     <h3>Nhập biệt danh và mã</h3>
     <input type="text" id="nick" placeholder="Biệt danh của bạn...">
     <input type="text" id="code" placeholder="Mã đăng nhập...">
-    <button onclick="vao()">Vào</button>
+    <button type="button" id="btnVao">Vào</button>
     <div id="err"></div>
   </div>
 
   <div id="links">
     <h2 id="hello"></h2>
-    <a class="link-btn" href="https://facebook.com" target="_blank">Link 1</a>
-    <a class="link-btn" href="https://youtube.com" target="_blank">Link 2</a>
-    <a class="link-btn" href="https://tiktok.com" target="_blank">Link 3</a>
+    <a class="link-btn" href="https://facebook.com" target="_blank" rel="noopener">Link 1</a>
+    <a class="link-btn" href="https://youtube.com" target="_blank" rel="noopener">Link 2</a>
+    <a class="link-btn" href="https://tiktok.com" target="_blank" rel="noopener">Link 3</a>
   </div>
 
   <script>
-    const MA_HOP_LE = ["MA111", "MA222", "MA333"];
+    const MA_HOP_LE = ["02/02/2008"];
 
-    function vao() {
+    document.getElementById("btnVao").addEventListener("click", function () {
       const nick = document.getElementById("nick").value.trim();
+      const code = document.getElementById("code").value.trim();
+      const err = document.getElementById("err");
+
+      if (!nick || !code) {
+        err.innerText = "Nhập đủ biệt danh và mã!";
+        return;
+      }
+      if (!MA_HOP_LE.includes(code)) {
+        err.innerText = "Mã không đúng!";
+        return;
+      }
+
+      try {
+        const daDung = JSON.parse(localStorage.getItem("ma_da_dung") || "[]");
+        if (daDung.includes(code)) {
+          err.innerText = "Mã này đã được dùng trên trình duyệt này!";
+          return;
+        }
+        daDung.push(code);
+        localStorage.setItem("ma_da_dung", JSON.stringify(daDung));
+      } catch (e) {}
+
+      err.innerText = "";
+      document.getElementById("login").style.display = "none";
+      document.getElementById("links").style.display = "block";
+      document.getElementById("hello").innerText = "Xin chào, " + nick + "!";
+    });
+  </script>
+</body>
+</html>
