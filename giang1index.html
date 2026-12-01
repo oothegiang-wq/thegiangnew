@@ -5,17 +5,167 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Đăng nhập xem link</title>
   <style>
-    body { font-family: Arial, sans-serif; text-align: center; padding: 40px 20px; background: #111; color: #fff; margin: 0; }
-    .box { max-width: 360px; margin: 0 auto; }
-    input, button { display: block; width: 100%; margin: 10px 0; padding: 12px; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
-    input { background: #222; color: #fff; border: 1px solid #333; }
+    * { box-sizing: border-box; }
+
+    @keyframes cauVongChay {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes traiTimRoi {
+      0% {
+        transform: translateY(-10vh) translateX(0) rotate(0deg) scale(0.9);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.9;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(108vh) translateX(24px) rotate(22deg) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px 20px;
+      color: #fff;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #ff004c, #ff7a00, #ffd000, #00e676, #00b0ff, #7c4dff, #ff004c);
+      background-size: 400% 400%;
+      background-position: center;
+      background-attachment: fixed;
+      animation: cauVongChay 10s ease infinite;
+      transition: background 0.35s ease;
+    }
+
+    body.da-dang-nhap {
+      animation: none;
+      background: radial-gradient(circle at top, #4a0e2e 0%, #240819 55%, #12040d 100%);
+      background-attachment: fixed;
+    }
+
+    #heartLayer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    body.da-dang-nhap #heartLayer {
+      display: block;
+    }
+
+    .heart-item {
+      position: absolute;
+      top: -12vh;
+      color: #ff4d8d;
+      text-shadow: 0 0 10px rgba(255, 77, 141, 0.55);
+      user-select: none;
+      animation-name: traiTimRoi;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    .box {
+      position: relative;
+      z-index: 1;
+      max-width: 360px;
+      margin: 0 auto;
+      background: rgba(17, 17, 17, 0.84);
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .big-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin: 4px 0 12px;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .welcome-banner {
+      margin: 10px 0 14px;
+      padding: 16px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 77, 141, 0.28), rgba(124, 77, 255, 0.28));
+      border: 1px solid rgba(255, 143, 183, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .welcome-banner.an-di {
+      opacity: 0;
+      transform: translateY(-6px);
+      display: none;
+    }
+
+    .welcome-main {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: #ffe6f0;
+      text-shadow: 0 2px 12px rgba(255, 77, 141, 0.65);
+      margin-bottom: 6px;
+    }
+
+    .welcome-intro {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #ffd166;
+      margin-bottom: 8px;
+    }
+
+    .timer-note {
+      font-size: 13px;
+      color: #ffd6e7;
+      opacity: 0.9;
+    }
+
+    input, button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    input { background: rgba(34, 34, 34, 0.92); color: #fff; border: 1px solid #444; }
     button { background: #2ea44f; color: #fff; border: none; font-weight: bold; cursor: pointer; }
-    .link-btn { display: block; margin: 12px 0; padding: 14px; background: #1e1e1e; color: #fff; text-decoration: none; border-radius: 10px; border: 1px solid #333; }
-    #err { color: #ff5c5c; min-height: 20px; margin-top: 8px; }
+
+    .link-btn {
+      display: block;
+      margin: 12px 0;
+      padding: 14px;
+      background: rgba(30, 30, 30, 0.92);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 110, 165, 0.35);
+      font-weight: bold;
+    }
+
+    #err { color: #ff6b6b; min-height: 20px; margin-top: 8px; }
     #links { display: none; max-width: 400px; margin: 0 auto; }
   </style>
 </head>
 <body>
+  <div id="heartLayer" aria-hidden="true"></div>
+
   <div class="box" id="login">
     <h3>Nhập biệt danh và mã</h3>
     <input type="text" id="nick" placeholder="Biệt danh của bạn...">
@@ -24,15 +174,67 @@
     <div id="err"></div>
   </div>
 
-  <div id="links">
-    <h2 id="hello"></h2>
-    <a class="link-btn" href="https://facebook.com" target="_blank" rel="noopener">Link 1</a>
-    <a class="link-btn" href="https://youtube.com" target="_blank" rel="noopener">Link 2</a>
-    <a class="link-btn" href="https://tiktok.com" target="_blank" rel="noopener">Link 3</a>
+  <div class="box" id="links">
+    <div class="big-title">Nguyễn Thế Giang</div>
+    <div id="welcomeBox" class="welcome-banner">
+      <div id="hello" class="welcome-main"></div>
+      <div id="introText" class="welcome-intro">tao là Giang</div>
+      <div id="timerText" class="timer-note">Thông báo sẽ tự tắt sau 10 giây...</div>
+    </div>
+    <p id="statusMsg">Đang chuẩn bị mở link...</p>
+    <a id="targetLink" class="link-btn" href="https://heylocket.xyz/g/QmB1hjaVwe" target="_blank" rel="noopener">Mở link ngay</a>
   </div>
 
   <script>
     const MA_HOP_LE = ["02/02/2008"];
+
+    function taoHieuUngTraiTim() {
+      const layer = document.getElementById("heartLayer");
+      if (!layer || layer.dataset.ready === "1") return;
+      layer.dataset.ready = "1";
+
+      const soLuong = 22;
+      for (let i = 0; i < soLuong; i++) {
+        const tim = document.createElement("span");
+        tim.className = "heart-item";
+        tim.innerText = "♥";
+        tim.style.left = (Math.random() * 96) + "%";
+        tim.style.fontSize = (16 + Math.random() * 18) + "px";
+        tim.style.animationDuration = (4.5 + Math.random() * 4.5) + "s";
+        tim.style.animationDelay = (-Math.random() * 6) + "s";
+        layer.appendChild(tim);
+      }
+    }
+
+    function batDauDemNguoc10Giay(urlCanMo) {
+      let giayConLai = 10;
+      const welcomeBox = document.getElementById("welcomeBox");
+      const timerText = document.getElementById("timerText");
+      const statusMsg = document.getElementById("statusMsg");
+
+      const interval = setInterval(function () {
+        giayConLai -= 1;
+        if (giayConLai > 0) {
+          if (timerText) {
+            timerText.innerText = "Thông báo sẽ tự tắt sau " + giayConLai + " giây...";
+          }
+          if (statusMsg) {
+            statusMsg.innerText = "Tự động mở link sau " + giayConLai + " giây...";
+          }
+        } else {
+          clearInterval(interval);
+          if (welcomeBox) {
+            welcomeBox.classList.add("an-di");
+          }
+          if (statusMsg) {
+            statusMsg.innerText = "Đang mở link...";
+          }
+          if (urlCanMo) {
+            window.location.href = urlCanMo;
+          }
+        }
+      }, 1000);
+    }
 
     document.getElementById("btnVao").addEventListener("click", function () {
       const nick = document.getElementById("nick").value.trim();
@@ -59,9 +261,15 @@
       } catch (e) {}
 
       err.innerText = "";
+      taoHieuUngTraiTim();
+      document.body.classList.add("da-dang-nhap");
       document.getElementById("login").style.display = "none";
       document.getElementById("links").style.display = "block";
       document.getElementById("hello").innerText = "Xin chào, " + nick + "!";
+
+      const linkEl = document.getElementById("targetLink");
+      const urlCanMo = linkEl ? linkEl.getAttribute("href") : "";
+      batDauDemNguoc10Giay(urlCanMo);
     });
   </script>
 </body>
