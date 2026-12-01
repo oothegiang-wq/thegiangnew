@@ -97,7 +97,7 @@
     function startExitAfterClaim() {
       stopExitCountdown();
       remainingExitSeconds = EXIT_DELAY_SECONDS;
-      countdownText.innerHTML = `Đã nhận liên kết. Tự động thoát về đăng nhập sau <span id="countdownNum" class="countdown-num">${remainingExitSeconds}</span> giây`;
+      countdownText.innerHTML = `Đã mở liên kết. Tự động thoát về đăng nhập sau <span id="countdownNum" class="countdown-num">${remainingExitSeconds}</span> giây`;
 
       exitTimer = setInterval(() => {
         remainingExitSeconds -= 1;
@@ -155,7 +155,7 @@
       codeInput.focus();
     }
 
-    function handleClaimLink() {
+    function handleClaimAndOpenLink() {
       if (isLinkLockedOnBrowser()) {
         applyLinkLockState();
         countdownText.textContent = "Liên kết đã được nhận trước đó trên trình duyệt này.";
@@ -166,17 +166,12 @@
         markCodeUsed(currentSessionCode);
       }
       lockLinkOnBrowser();
+      startExitAfterClaim();
 
       const openedWin = window.open(TARGET_URL, "_blank", "noopener,noreferrer");
       if (!openedWin) {
-        try {
-          window.location.assign(TARGET_URL);
-        } catch {
-          // Bỏ qua nếu trình duyệt chặn điều hướng
-        }
+        window.location.href = TARGET_URL;
       }
-
-      startExitAfterClaim();
     }
 
     function enterInnerScreen(nickname, code) {
@@ -196,10 +191,10 @@
       }
 
       welcomeHeading.textContent = `Chào ${nickname}`;
-      welcomeDesc.textContent = `Mã "${code}" đã được xác nhận. Bấm nút Nhận bên dưới để mở liên kết; sau khi nhận 10 giây hệ thống sẽ tự thoát về màn đăng nhập.`;
+      welcomeDesc.textContent = `Mã "${code}" đã được xác nhận. Bấm nút Nhận để tự động mở liên kết; sau khi nhận 10 giây sẽ tự thoát về màn đăng nhập.`;
       countdownText.textContent = isLinkLockedOnBrowser()
         ? "Liên kết đã được nhận trên trình duyệt này."
-        : 'Bấm nút "Nhận" để mở liên kết và bắt đầu đếm ngược 10 giây tự thoát.';
+        : 'Bấm nút "Nhận" để tự động mở liên kết và bắt đầu đếm ngược 10 giây tự thoát.';
 
       applyLinkLockState();
     }
@@ -248,7 +243,7 @@
 
     backLoginBtn.addEventListener("click", returnToLoginScreen);
 
-    openTargetBtn.addEventListener("click", handleClaimLink);
+    openTargetBtn.addEventListener("click", handleClaimAndOpenLink);
 
     renderFallingEffect("snow");
     applyLinkLockState();
