@@ -50,6 +50,15 @@
         linear-gradient(135deg, #060811 0%, #0d1226 48%, #140b24 100%);
     }
 
+    /* Ice-Blue Result Page Backdrop */
+    .ice-blue-page {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(224, 247, 255, 0.9), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(125, 211, 252, 0.85), transparent 50%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.8), transparent 55%),
+        linear-gradient(145deg, #bae6fd 0%, #7dd3fc 42%, #38bdf8 100%);
+    }
+
     .rainbow-border-animated {
       position: relative;
     }
@@ -161,8 +170,8 @@
   <!-- Falling Snow & Hearts Animation Layer -->
   <div id="fx-particles-layer" aria-hidden="true"></div>
 
-  <!-- Toast / Message Banner Box (never uses alert/confirm) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full px-3 pointer-events-none"></div>
+  <!-- Toast / Message Banner Box -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[110] flex flex-col gap-2 max-w-sm w-full px-3 pointer-events-none"></div>
 
   <!-- =====================================================================
        AUTH VIEW: ĐĂNG NHẬP & TẠO TÀI KHOẢN (WITH SUPREME ADMIN PIN 222008)
@@ -394,6 +403,37 @@
   </section>
 
   <!-- =====================================================================
+       ICE-BLUE RESULT PAGE (SHOWN FOR GÓI MIỄN PHÍ & GÓI 80K SIÊU VIP ??)
+       ===================================================================== -->
+  <section id="ice-result-view" class="fixed inset-0 z-[95] hidden ice-blue-page flex items-center justify-center p-4 sm:p-6">
+    <div class="max-w-lg w-full rounded-3xl bg-white/75 backdrop-blur-xl border border-white shadow-2xl p-8 sm:p-10 text-center space-y-6">
+      <div id="ice-result-icon" class="w-20 h-20 rounded-3xl bg-sky-500/15 border border-sky-400/40 text-sky-700 text-4xl flex items-center justify-center mx-auto shadow-inner">
+        ❄️
+      </div>
+
+      <div class="space-y-2">
+        <p id="ice-result-pkg-name" class="text-xs font-extrabold uppercase tracking-widest text-sky-700">
+          Thông báo gói
+        </p>
+        <h2 id="ice-result-headline" class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+          Có làm mới có ăn
+        </h2>
+        <p id="ice-result-subtext" class="text-sm font-medium text-slate-700">
+          Gói đã được kích hoạt vào tài khoản của bạn.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onclick="closeIceResultPage()"
+        class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-sky-600/30 transition cursor-pointer"
+      >
+        ← Quay lại trang chính
+      </button>
+    </div>
+  </section>
+
+  <!-- =====================================================================
        MAIN PORTAL VIEW (SHOWN WHEN AUTHENTICATED)
        ===================================================================== -->
   <div id="portal-view" class="relative z-10 hidden min-h-screen flex flex-col">
@@ -461,7 +501,7 @@
             + Nạp tiền
           </button>
 
-          <!-- Device File Avatar Picker (only reads the single file chosen by user) -->
+          <!-- Device File Avatar Picker -->
           <label
             title="Đổi avatar từ file trên thiết bị"
             class="p-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold cursor-pointer transition"
@@ -470,7 +510,7 @@
             <input id="avatar-file-input" type="file" accept="image/*" class="hidden" />
           </label>
 
-          <!-- User Avatar (click to inspect large avatar/profile) -->
+          <!-- User Avatar -->
           <button
             id="header-avatar-btn"
             type="button"
@@ -599,7 +639,7 @@
               Hệ Thống Gói Dịch Vụ & Tiện Ích Đa Năng
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Mở gói trực tiếp bằng số dư hoặc nhập <strong>Code / Key</strong>. Phó Quản Trị và Tam Quản Trị được mua/dùng gói bình thường; Quản Trị Tối Cao có thể sửa tên & giá mọi gói ngay trong Bảng Quản Trị.
+              Áp mã giảm giá và nhập <strong>Code nhận gói</strong> ngay tại từng gói. Gói 20.000đ và 50.000đ mở cùng liên kết đích; Gói Miễn Phí và Gói 80k mở trang thông báo riêng nền xanh băng.
             </p>
           </div>
 
@@ -610,10 +650,10 @@
               <span id="active-pkg-label" class="font-extrabold text-cyan-300">Chưa kích hoạt</span>
             </div>
             <div id="active-pkg-preview" class="flex items-center gap-3 p-2.5 rounded-xl bg-white/5 border border-white/10">
-              <div id="active-pkg-avatar" class="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center shrink-0 overflow-hidden"></div>
+              <div id="active-pkg-avatar" class="shrink-0"></div>
               <div class="min-w-0 flex-1">
                 <p id="active-pkg-title" class="text-xs font-bold text-white truncate">Chưa chọn gói</p>
-                <p id="active-pkg-action" class="text-[11px] text-slate-400 truncate">Mua gói hoặc nhập Key để trải nghiệm</p>
+                <p id="active-pkg-action" class="text-[11px] text-slate-400 truncate">Mua gói hoặc nhập Code để trải nghiệm</p>
               </div>
             </div>
 
@@ -621,42 +661,20 @@
               <input
                 id="redeem-key-input"
                 type="text"
-                placeholder="Nhập Code / Key..."
+                placeholder="Nhập Code / Key nhận gói..."
                 class="flex-1 rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400"
               />
               <button
                 type="submit"
                 class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-xs hover:brightness-110 transition cursor-pointer shrink-0"
               >
-                Mở Key
+                Nhận gói
               </button>
             </form>
           </div>
         </div>
 
-        <!-- Discount Code Selector (for normal packages; excluded from Gói Tích Xanh) -->
-        <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="text-xs text-slate-300">
-            <span class="font-bold text-amber-300">🎟️ Mã giảm giá:</span> Áp dụng cho các gói thường (không áp dụng cho <strong>Gói Tích Xanh</strong>).
-          </div>
-          <div class="flex items-center gap-2 w-full sm:w-auto">
-            <input
-              id="discount-code-input"
-              type="text"
-              placeholder="Nhập mã giảm giá..."
-              class="flex-1 sm:w-52 rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
-            />
-            <button
-              id="apply-discount-btn"
-              type="button"
-              class="px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 font-bold text-xs transition cursor-pointer"
-            >
-              Áp dụng
-            </button>
-          </div>
-        </div>
-
-        <!-- 5 Service Packages Grid -->
+        <!-- 5 Service Packages Grid (Each package has inline Discount Code + Receive Code right next to Buy buttons) -->
         <div id="packages-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
       </section>
 
@@ -738,7 +756,7 @@
             </div>
           </div>
 
-          <!-- Pending Top-Up Orders Card (appears automatically when orders exist) -->
+          <!-- Pending Top-Up Orders Card -->
           <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-xl font-black text-white">⏳ Danh Sách Đơn Nạp Chờ Duyệt</h2>
@@ -819,7 +837,7 @@
             <canvas id="mini-game-canvas" class="game-canvas h-[340px] sm:h-[400px] border border-white/15"></canvas>
           </div>
 
-          <!-- Touch / Mobile Controls Row outside/below canvas -->
+          <!-- Touch / Mobile Controls Row -->
           <div class="flex items-center justify-between gap-3 pt-1">
             <button
               type="button"
@@ -875,7 +893,7 @@
       </section>
 
       <!-- ===================================================================
-           TAB 4: BẢN ĐỒ VỊ TRÍ (VISIBLE TO SUPREME, FULL ADMIN, PHÓ & TAM QT)
+           TAB 4: BẢN ĐỒ VỊ TRÍ
            =================================================================== -->
       <section id="tab-map" class="tab-panel hidden space-y-6">
         <div class="glass-card rainbow-border-animated rounded-3xl p-5 sm:p-6 space-y-4">
@@ -911,7 +929,6 @@
             <span id="gps-coords-text" class="font-mono text-cyan-300">---</span>
           </div>
 
-          <!-- Interactive Radar / Coordinate Map Board + Google Maps Navigation Links -->
           <div id="map-access-notice" class="hidden rounded-2xl bg-rose-500/15 border border-rose-400/30 p-4 text-xs sm:text-sm text-rose-200 font-semibold">
             🔒 Thành viên thường không được xem bản đồ vị trí của người khác. Bạn vẫn có thể cấp quyền & chia sẻ vị trí của riêng mình từ thanh chat.
           </div>
@@ -921,7 +938,7 @@
       </section>
 
       <!-- ===================================================================
-           TAB 5: KHO MEDIA RIÊNG QUẢN TRỊ TỐI CAO (ONLY SUPREME ADMIN)
+           TAB 5: KHO MEDIA RIÊNG QUẢN TRỊ TỐI CAO
            =================================================================== -->
       <section id="tab-vault" class="tab-panel hidden space-y-6">
         <div class="glass-card rainbow-border-animated rounded-3xl p-5 sm:p-6 space-y-4">
@@ -957,7 +974,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- 1. Role Assignment & Gift Xu (Never Gift VNĐ) -->
+          <!-- 1. Role Assignment & Gift Xu -->
           <div class="glass-card rounded-3xl p-5 space-y-4">
             <h3 class="text-base font-black text-white">👑 Phân Quyền Chức Danh & Tặng Xu</h3>
             <div class="space-y-3 text-xs">
@@ -1143,7 +1160,7 @@
         </button>
       </div>
 
-      <!-- Chat Media Preview Strip (before sending image/video) -->
+      <!-- Chat Media Preview Strip -->
       <div id="chat-attachment-preview" class="hidden px-3 py-2 bg-slate-900/90 border-b border-white/10 flex items-center justify-between gap-2 text-xs">
         <div id="chat-attachment-inner" class="flex items-center gap-2 min-w-0"></div>
         <button type="button" onclick="clearChatAttachment()" class="text-rose-300 font-bold px-2 py-1 cursor-pointer">Hủy</button>
@@ -1230,7 +1247,7 @@
   </div>
 
   <!-- =====================================================================
-       MEDIA ZOOM MODAL (FOR CHAT IMAGES / PRIVATE VAULT)
+       MEDIA ZOOM MODAL
        ===================================================================== -->
   <div id="media-zoom-modal" class="fixed inset-0 z-[90] bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="max-w-2xl w-full glass-card rounded-3xl p-4 space-y-3">
@@ -1251,15 +1268,12 @@
     const STORAGE_KEY = "ntg_supreme_portal_state_v2";
     const SESSION_KEY = "ntg_supreme_portal_session_v2";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const SHARED_LOCKET_LINK = "https://heylocket.xyz/g/QmB1hjaVwe";
 
-    // Supreme Admin identifiers (inviolable)
     const SUPREME_HANDLES = ["nguyenthegiang22", "thegiang2008"];
     const SUPREME_PASSWORD_PLAIN = "Giang@2026";
     const SUPREME_PIN_PLAIN = "222008";
 
-    /**
-     * Placeholder hook for optional Firebase Realtime / Firestore synchronization.
-     */
     const FirebaseSyncHook = {
       enabled: false,
       config: {
@@ -1289,7 +1303,9 @@
         priceXu: 0,
         avatarType: "grid4",
         targetUrl: "",
-        targetMessage: "Gói miễn phí đã sẵn sàng sử dụng!",
+        iceScreenHeadline: "Có làm mới có ăn",
+        iceScreenSubtext: "Bạn đã nhận Gói Miễn Phí (0đ). Chúc bạn trải nghiệm vui vẻ!",
+        targetMessage: "Có làm mới có ăn",
         isBlueTick: false
       },
       {
@@ -1298,8 +1314,10 @@
         priceVnd: 20000,
         priceXu: 20,
         avatarType: "grid4",
-        targetUrl: "",
-        targetMessage: "Đã kích hoạt Gói 20.000đ thành công!",
+        targetUrl: SHARED_LOCKET_LINK,
+        iceScreenHeadline: "",
+        iceScreenSubtext: "",
+        targetMessage: "Mở liên kết Locket gói 20.000đ!",
         isBlueTick: false
       },
       {
@@ -1308,7 +1326,9 @@
         priceVnd: 50000,
         priceXu: 50,
         avatarType: "grid4",
-        targetUrl: "https://heylocket.xyz/g/QmB1hjaVwe",
+        targetUrl: SHARED_LOCKET_LINK,
+        iceScreenHeadline: "",
+        iceScreenSubtext: "",
         targetMessage: "Mở liên kết Locket gói 50.000đ!",
         isBlueTick: false
       },
@@ -1317,9 +1337,11 @@
         name: "Gói 80k Siêu Vip ??",
         priceVnd: 80000,
         priceXu: 80,
-        avatarType: "vip_q",
+        avatarType: "grid4",
         targetUrl: "",
-        targetMessage: "Đã Bị Lừa Rồi Nhé 😜",
+        iceScreenHeadline: "Bị lừa rồi",
+        iceScreenSubtext: "Cảm ơn bạn đã ủng hộ Gói 80k Siêu Vip ?? nhé!",
+        targetMessage: "Bị lừa rồi",
         isBlueTick: false
       },
       {
@@ -1329,6 +1351,8 @@
         priceXu: 100,
         avatarType: "blue_tick",
         targetUrl: "",
+        iceScreenHeadline: "",
+        iceScreenSubtext: "",
         targetMessage: "Đã sở hữu Huy Hiệu Tích Xanh riêng!",
         isBlueTick: true
       }
@@ -1375,7 +1399,7 @@
     const ALL_SKINS = build52Skins();
 
     /* =========================================================================
-       3. INITIAL STATE & PERSISTENCE
+       3. INITIAL STATE, MIGRATION SYNC & PERSISTENCE
        ========================================================================= */
     function createInitialState() {
       const supremeId = "user_ntg_supreme";
@@ -1443,6 +1467,31 @@
       };
     }
 
+    function syncPackageDefaults(packagesList) {
+      const list = Array.isArray(packagesList) && packagesList.length ? packagesList : JSON.parse(JSON.stringify(DEFAULT_PACKAGES));
+      return list.map((pkg) => {
+        const def = DEFAULT_PACKAGES.find((d) => d.id === pkg.id);
+        if (!def) return pkg;
+        const updated = { ...def, ...pkg };
+        if (pkg.id === "pkg_20k" && !pkg.targetUrl) {
+          updated.targetUrl = SHARED_LOCKET_LINK;
+          updated.targetMessage = def.targetMessage;
+        }
+        if (["pkg_free", "pkg_20k", "pkg_50k", "pkg_80k_vip"].includes(pkg.id)) {
+          updated.avatarType = "grid4";
+        }
+        if (pkg.id === "pkg_free" && !updated.iceScreenHeadline) {
+          updated.iceScreenHeadline = "Có làm mới có ăn";
+          updated.iceScreenSubtext = def.iceScreenSubtext;
+        }
+        if (pkg.id === "pkg_80k_vip" && !updated.iceScreenHeadline) {
+          updated.iceScreenHeadline = "Bị lừa rồi";
+          updated.iceScreenSubtext = def.iceScreenSubtext;
+        }
+        return updated;
+      });
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1453,6 +1502,7 @@
           ...base,
           ...parsed,
           users: { ...base.users, ...(parsed.users || {}) },
+          packages: syncPackageDefaults(parsed.packages),
           chat: { ...base.chat, ...(parsed.chat || {}) },
           settings: { ...base.settings, ...(parsed.settings || {}) },
           session: { ...base.session, ...(parsed.session || {}) }
@@ -1472,7 +1522,8 @@
     let state = loadState();
     let activeTab = "home";
     let topupCurrency = "VND";
-    let appliedPromoCode = "";
+    // Per-package applied discount code map: { [pkgId]: "CODE" }
+    let packagePromoMap = {};
     let pendingChatAttachment = null;
     let welcomeTimeoutId = null;
     let welcomeIntervalId = null;
@@ -1887,6 +1938,7 @@
 
     function logoutSession() {
       stopLiveLocation();
+      closeIceResultPage();
       persistSessionStorage({ userId: null, remember: false });
       document.getElementById("login-identifier").value = "";
       document.getElementById("login-password").value = "";
@@ -2072,64 +2124,118 @@
     }
 
     /* =========================================================================
-       8. SERVICE PACKAGES, DISCOUNT CODES & KEY REDEMPTION
+       8. SERVICE PACKAGES (4-APP AVATAR, INLINE DISCOUNT & CODE, ICE PAGE)
        ========================================================================= */
     function renderPackageAvatarHTML(pkg) {
       if (pkg.avatarType === "grid4") {
         return `
-          <div class="grid grid-cols-2 gap-1 w-14 h-14 p-1 rounded-2xl bg-slate-900 border border-white/15 shrink-0">
-            <span class="rounded-lg bg-amber-400 text-slate-950 font-black text-[9px] flex items-center justify-center">LCK</span>
-            <span class="rounded-lg bg-rose-500 text-white font-black text-[9px] flex items-center justify-center">YT</span>
-            <span class="rounded-lg bg-emerald-400 text-slate-950 font-black text-[9px] flex items-center justify-center">SPT</span>
-            <span class="rounded-lg bg-orange-500 text-white font-black text-[9px] flex items-center justify-center">SC</span>
-          </div>
-        `;
-      }
-      if (pkg.avatarType === "vip_q") {
-        return `
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-600 via-pink-500 to-amber-400 text-white font-black text-base flex items-center justify-center shadow-lg shrink-0">
-            VIP ??
+          <div class="grid grid-cols-2 gap-1 w-16 h-16 p-1.5 rounded-2xl bg-slate-900 border border-white/15 shrink-0 shadow-inner" title="Locket + YouTube + Spotify + SoundCloud">
+            <span class="rounded-lg bg-amber-400 text-slate-950 font-black text-[8px] leading-none flex flex-col items-center justify-center p-0.5">
+              <span>💛</span>
+              <span class="tracking-tighter">Locket</span>
+            </span>
+            <span class="rounded-lg bg-rose-600 text-white font-black text-[8px] leading-none flex flex-col items-center justify-center p-0.5">
+              <span>▶</span>
+              <span class="tracking-tighter">YouTube</span>
+            </span>
+            <span class="rounded-lg bg-emerald-500 text-slate-950 font-black text-[8px] leading-none flex flex-col items-center justify-center p-0.5">
+              <span>🎵</span>
+              <span class="tracking-tighter">Spotify</span>
+            </span>
+            <span class="rounded-lg bg-orange-500 text-white font-black text-[7px] leading-none flex flex-col items-center justify-center p-0.5">
+              <span>☁</span>
+              <span class="tracking-tighter">SoundCloud</span>
+            </span>
           </div>
         `;
       }
       return `
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white font-black text-lg flex items-center justify-center shadow-lg shrink-0">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white font-black text-xl flex items-center justify-center shadow-lg shrink-0">
           ✓
         </div>
       `;
     }
 
-    function computeDiscountedVnd(pkg) {
-      let price = Number(pkg.priceVnd || 0);
-      if (pkg.isBlueTick || !appliedPromoCode || price <= 0) return price;
-      const promo = state.promos.find(
-        (p) => p.active && p.code.toUpperCase() === appliedPromoCode.toUpperCase()
-      );
-      if (!promo) return price;
-      if (promo.type === "percent") {
-        price = Math.max(0, Math.round(price * (1 - Number(promo.value) / 100)));
-      } else {
-        price = Math.max(0, price - Number(promo.value));
+    function getDiscountInfoForPackage(pkg) {
+      const originalVnd = Number(pkg.priceVnd || 0);
+      const code = (packagePromoMap[pkg.id] || "").trim().toUpperCase();
+      if (pkg.isBlueTick || !code || originalVnd <= 0) {
+        return { originalVnd, finalVnd: originalVnd, savedVnd: 0, promo: null };
       }
-      return price;
+      const promo = state.promos.find(
+        (p) => p.active && p.code.toUpperCase() === code
+      );
+      if (!promo) {
+        return { originalVnd, finalVnd: originalVnd, savedVnd: 0, promo: null };
+      }
+      let finalVnd = originalVnd;
+      if (promo.type === "percent") {
+        finalVnd = Math.max(0, Math.round(originalVnd * (1 - Number(promo.value) / 100)));
+      } else {
+        finalVnd = Math.max(0, originalVnd - Number(promo.value));
+      }
+      return {
+        originalVnd,
+        finalVnd,
+        savedVnd: Math.max(0, originalVnd - finalVnd),
+        promo
+      };
     }
 
-    function applyDiscountCode() {
-      const raw = document.getElementById("discount-code-input").value.trim().toUpperCase();
-      if (!raw) {
-        appliedPromoCode = "";
-        renderPackagesSection();
-        showToast("Đã xóa mã giảm giá đang chọn.", "info");
+    function applyPackagePromo(pkgId) {
+      const pkg = state.packages.find((p) => p.id === pkgId);
+      const input = document.getElementById(`pkg-promo-input-${pkgId}`);
+      if (!pkg || !input) return;
+
+      if (pkg.isBlueTick) {
+        showToast("Gói Tích Xanh không áp dụng mã giảm giá.", "warn");
         return;
       }
+
+      const raw = input.value.trim().toUpperCase();
+      if (!raw) {
+        delete packagePromoMap[pkgId];
+        renderPackagesSection();
+        showToast("Đã gỡ mã giảm giá khỏi gói này.", "info");
+        return;
+      }
+
       const found = state.promos.find((p) => p.active && p.code.toUpperCase() === raw);
       if (!found) {
         showToast("Mã giảm giá không tồn tại hoặc đã đóng.", "warn");
         return;
       }
-      appliedPromoCode = found.code;
+
+      packagePromoMap[pkgId] = found.code;
+      const calc = getDiscountInfoForPackage(pkg);
       renderPackagesSection();
-      showToast(`Đã áp dụng mã ${found.code} cho các gói thường!`, "success");
+      showToast(`Đã trừ ${formatVnd(calc.savedVnd)} — còn lại ${formatVnd(calc.finalVnd)}!`, "success");
+    }
+
+    function redeemCodeForPackage(pkgId) {
+      const input = document.getElementById(`pkg-code-input-${pkgId}`);
+      const rawCode = input ? input.value.trim().toUpperCase() : "";
+      if (!rawCode) {
+        showToast("Vui lòng nhập Code nhận gói.", "warn");
+        return;
+      }
+      redeemKeyCode(rawCode, pkgId);
+    }
+
+    function openIceResultPage(pkg) {
+      const view = document.getElementById("ice-result-view");
+      if (!view) return;
+      document.getElementById("ice-result-pkg-name").textContent = pkg.name;
+      document.getElementById("ice-result-headline").textContent = pkg.iceScreenHeadline || pkg.targetMessage;
+      document.getElementById("ice-result-subtext").textContent =
+        pkg.iceScreenSubtext || "Gói đã được kích hoạt vào tài khoản của bạn.";
+      document.getElementById("ice-result-icon").textContent = pkg.id === "pkg_80k_vip" ? "😜" : "❄️";
+      view.classList.remove("hidden");
+    }
+
+    function closeIceResultPage() {
+      const view = document.getElementById("ice-result-view");
+      if (view) view.classList.add("hidden");
     }
 
     function renderPackagesSection() {
@@ -2142,16 +2248,14 @@
       document.getElementById("active-pkg-avatar").innerHTML = activePkg ? renderPackageAvatarHTML(activePkg) : "";
       document.getElementById("active-pkg-title").textContent = activePkg ? activePkg.name : "Chưa chọn gói";
       document.getElementById("active-pkg-action").textContent = activePkg
-        ? (activePkg.targetUrl ? `Đích đến: ${activePkg.targetUrl}` : activePkg.targetMessage)
+        ? (activePkg.targetUrl ? `Đích đến: ${activePkg.targetUrl}` : (activePkg.iceScreenHeadline || activePkg.targetMessage))
         : "";
 
       grid.innerHTML = state.packages
         .map((pkg) => {
-          const finalVnd = computeDiscountedVnd(pkg);
+          const discountInfo = getDiscountInfoForPackage(pkg);
           const isCurrent = user.activePackageId === pkg.id;
-          const promoNote = pkg.isBlueTick
-            ? "Không áp mã giảm giá • Tiền tệ riêng biệt"
-            : (appliedPromoCode && pkg.priceVnd > 0 ? `Đã giảm với mã ${appliedPromoCode}` : "Hỗ trợ mở bằng Code / Key");
+          const appliedCode = packagePromoMap[pkg.id] || "";
 
           const appBadges = pkg.avatarType === "grid4"
             ? `<div class="flex flex-wrap gap-1.5 text-[11px]">
@@ -2160,7 +2264,49 @@
                  <span class="px-2 py-0.5 rounded-lg bg-emerald-400/15 text-emerald-200 border border-emerald-400/25">Spotify</span>
                  <span class="px-2 py-0.5 rounded-lg bg-orange-500/15 text-orange-200 border border-orange-400/25">SoundCloud</span>
                </div>`
-            : "";
+            : `<p class="text-[11px] text-sky-300 font-semibold">Huy hiệu Tích Xanh riêng biệt • Không áp mã giảm giá</p>`;
+
+          const priceDisplayHtml = discountInfo.promo
+            ? `<div class="flex items-center justify-between">
+                 <span class="text-slate-400">Giá sau giảm (${escapeHtml(discountInfo.promo.code)}):</span>
+                 <div class="text-right">
+                   <span class="line-through text-slate-500 mr-1.5">${formatVnd(discountInfo.originalVnd)}</span>
+                   <span class="font-black text-emerald-300 text-sm">Còn ${formatVnd(discountInfo.finalVnd)}</span>
+                 </div>
+               </div>
+               <div class="flex items-center justify-between text-[11px] text-amber-200">
+                 <span>Đã trừ trực tiếp:</span>
+                 <span class="font-bold">-${formatVnd(discountInfo.savedVnd)}</span>
+               </div>`
+            : `<div class="flex items-center justify-between">
+                 <span class="text-slate-400">Giá VNĐ:</span>
+                 <span class="font-extrabold text-emerald-300">${formatVnd(discountInfo.originalVnd)}</span>
+               </div>`;
+
+          const discountInputBlock = pkg.isBlueTick
+            ? `<div class="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-400">
+                 Gói Tích Xanh giữ nguyên giá gốc, không dùng mã giảm giá.
+               </div>`
+            : `<div class="flex gap-1.5">
+                 <input
+                   id="pkg-promo-input-${pkg.id}"
+                   type="text"
+                   value="${escapeAttr(appliedCode)}"
+                   placeholder="Mã giảm giá..."
+                   class="flex-1 min-w-0 rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+                 />
+                 <button
+                   type="button"
+                   onclick="applyPackagePromo('${pkg.id}')"
+                   class="px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 font-bold text-xs cursor-pointer shrink-0"
+                 >
+                   Áp mã
+                 </button>
+               </div>`;
+
+          const buyVndLabel = discountInfo.promo
+            ? `Mua (${formatVnd(discountInfo.finalVnd)})`
+            : (pkg.priceVnd === 0 ? "Nhận Miễn Phí" : "Mua VNĐ");
 
           return `
             <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4 border ${isCurrent ? "border-cyan-400/70" : "border-white/10"}">
@@ -2169,8 +2315,10 @@
                   <div class="flex items-center gap-3 min-w-0">
                     ${renderPackageAvatarHTML(pkg)}
                     <div class="min-w-0">
-                      <h3 class="font-black text-base text-white truncate">${escapeHtml(pkg.name)}</h3>
-                      <p class="text-xs text-slate-400">${promoNote}</p>
+                      <h3 class="font-black text-base text-white leading-snug">${escapeHtml(pkg.name)}</h3>
+                      <p class="text-[11px] text-slate-400 mt-0.5">
+                        ${pkg.targetUrl ? "Mở liên kết Locket sau khi mua" : (pkg.iceScreenHeadline ? "Mở trang thông báo xanh băng" : "Kích hoạt trực tiếp")}
+                      </p>
                     </div>
                   </div>
                   ${isCurrent ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-cyan-400/20 text-cyan-200 shrink-0">Đang dùng</span>` : ""}
@@ -2178,11 +2326,8 @@
 
                 ${appBadges}
 
-                <div class="p-3 rounded-2xl bg-slate-950/65 border border-white/10 text-xs space-y-1">
-                  <div class="flex items-center justify-between">
-                    <span class="text-slate-400">Giá VNĐ:</span>
-                    <span class="font-extrabold text-emerald-300">${formatVnd(finalVnd)}</span>
-                  </div>
+                <div class="p-3 rounded-2xl bg-slate-950/65 border border-white/10 text-xs space-y-1.5">
+                  ${priceDisplayHtml}
                   <div class="flex items-center justify-between">
                     <span class="text-slate-400">Hoặc quy đổi Xu:</span>
                     <span class="font-extrabold text-amber-300">${pkg.priceXu} Xu</span>
@@ -2190,21 +2335,42 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onclick="buyPackage('${pkg.id}', 'VND')"
-                  class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-extrabold text-xs hover:brightness-110 transition cursor-pointer"
-                >
-                  Mua VNĐ
-                </button>
-                <button
-                  type="button"
-                  onclick="buyPackage('${pkg.id}', 'XU')"
-                  class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 font-extrabold text-xs hover:brightness-110 transition cursor-pointer"
-                >
-                  Dùng ${pkg.priceXu} Xu
-                </button>
+              <!-- Khu vực mã giảm giá, nhập code nhận gói và nút mua nằm ngay gần nhau -->
+              <div class="space-y-2 pt-2 border-t border-white/10">
+                ${discountInputBlock}
+
+                <div class="flex gap-1.5">
+                  <input
+                    id="pkg-code-input-${pkg.id}"
+                    type="text"
+                    placeholder="Nhập Code nhận gói..."
+                    class="flex-1 min-w-0 rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400"
+                  />
+                  <button
+                    type="button"
+                    onclick="redeemCodeForPackage('${pkg.id}')"
+                    class="px-3 py-2 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-300/40 text-cyan-200 font-bold text-xs cursor-pointer shrink-0"
+                  >
+                    Nhận gói
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onclick="buyPackage('${pkg.id}', 'VND')"
+                    class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-extrabold text-xs hover:brightness-110 transition cursor-pointer"
+                  >
+                    ${buyVndLabel}
+                  </button>
+                  <button
+                    type="button"
+                    onclick="buyPackage('${pkg.id}', 'XU')"
+                    class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 font-extrabold text-xs hover:brightness-110 transition cursor-pointer"
+                  >
+                    Dùng ${pkg.priceXu} Xu
+                  </button>
+                </div>
               </div>
             </div>
           `;
@@ -2217,11 +2383,14 @@
       if (!user || !pkg) return;
       user.activePackageId = pkg.id;
       saveState();
+      refreshAllUI();
       renderPackagesSection();
 
       if (pkg.targetUrl) {
-        showToast(`${pkg.targetMessage} Đang mở ${pkg.targetUrl}`, "success");
+        showToast(`${pkg.targetMessage} Đang mở liên kết...`, "success");
         window.open(pkg.targetUrl, "_blank", "noopener,noreferrer");
+      } else if (pkg.iceScreenHeadline) {
+        openIceResultPage(pkg);
       } else {
         showToast(pkg.targetMessage || `Đã kích hoạt ${pkg.name}!`, "success");
       }
@@ -2233,9 +2402,10 @@
       if (!user || !pkg) return;
 
       if (payMethod === "VND") {
-        const costVnd = computeDiscountedVnd(pkg);
+        const discountInfo = getDiscountInfoForPackage(pkg);
+        const costVnd = discountInfo.finalVnd;
         if (user.vnd < costVnd) {
-          showToast("Số dư VNĐ không đủ. Hãy nạp thêm tiền ở mục Nạp tiền!", "warn");
+          showToast(`Số dư VNĐ không đủ (cần ${formatVnd(costVnd)}). Hãy nạp thêm tiền!`, "warn");
           return;
         }
         user.vnd -= costVnd;
@@ -2251,25 +2421,29 @@
       activatePackageEffects(pkg);
     }
 
-    function redeemKeyCode(rawCode) {
+    function redeemKeyCode(rawCode, expectedPkgId = null) {
       const code = (rawCode || document.getElementById("redeem-key-input").value || "").trim().toUpperCase();
       const user = getCurrentUser();
       if (!code || !user) {
-        showToast("Vui lòng nhập mã Key.", "warn");
+        showToast("Vui lòng nhập mã Code / Key.", "warn");
         return;
       }
       const keyObj = state.keys.find((k) => k.code.toUpperCase() === code);
       if (!keyObj) {
-        showToast("Mã Key không tồn tại.", "error");
+        showToast("Mã Code / Key không tồn tại.", "error");
         return;
       }
       if (!keyObj.active) {
-        showToast("Mã Key này hiện đang bị đóng.", "warn");
+        showToast("Mã Code / Key này hiện đang bị đóng.", "warn");
         return;
       }
       if (keyObj.mode === "single" && keyObj.usedCount >= 1) {
-        showToast("Mã Key dùng 1 lần này đã được sử dụng.", "warn");
+        showToast("Mã Code / Key dùng 1 lần này đã được sử dụng.", "warn");
         return;
+      }
+      if (expectedPkgId && keyObj.packageId !== expectedPkgId) {
+        const targetPkg = state.packages.find((p) => p.id === keyObj.packageId);
+        showToast(`Code này thuộc "${targetPkg ? targetPkg.name : keyObj.packageId}", đang kích hoạt đúng gói của Code!`, "info");
       }
 
       keyObj.usedCount += 1;
@@ -2277,7 +2451,8 @@
         keyObj.active = false;
       }
       const pkg = state.packages.find((p) => p.id === keyObj.packageId) || state.packages[0];
-      document.getElementById("redeem-key-input").value = "";
+      const topInput = document.getElementById("redeem-key-input");
+      if (topInput) topInput.value = "";
       activatePackageEffects(pkg);
       renderAdminPanel();
     }
@@ -3399,12 +3574,14 @@
       p.active = !p.active;
       saveState();
       renderAdminPanel();
+      renderPackagesSection();
     }
 
     function deletePromoCode(code) {
       state.promos = state.promos.filter((x) => x.code !== code);
       saveState();
       renderAdminPanel();
+      renderPackagesSection();
     }
 
     function saveCustomQrUrl() {
@@ -3482,9 +3659,15 @@
             return;
           }
           const currentSession = state.session;
-          state = { ...createInitialState(), ...imported, session: currentSession };
+          state = {
+            ...createInitialState(),
+            ...imported,
+            packages: syncPackageDefaults(imported.packages),
+            session: currentSession
+          };
           saveState();
           refreshAllUI();
+          renderPackagesSection();
           renderAdminPanel();
           showToast("Đã nhập dữ liệu từ file JSON thành công!", "success");
         } catch (err) {
@@ -3570,7 +3753,6 @@
         e.preventDefault();
         redeemKeyCode();
       });
-      document.getElementById("apply-discount-btn").addEventListener("click", applyDiscountCode);
       document.getElementById("chat-image-input").addEventListener("change", (e) => handleChatMediaSelection(e, "image"));
       document.getElementById("chat-video-input").addEventListener("change", (e) => handleChatMediaSelection(e, "video"));
       document.getElementById("chat-send-form").addEventListener("submit", handleChatFormSubmit);
