@@ -1248,16 +1248,14 @@
     /* =========================================================================
        1. CONSTANTS, STORAGE KEYS & FIREBASE SYNC PLACEHOLDER HOOK
        ========================================================================= */
-    const STORAGE_KEY = "ntg_supreme_portal_state_v1";
-    const SESSION_KEY = "ntg_supreme_portal_session_v1";
+    const STORAGE_KEY = "ntg_supreme_portal_state_v2";
+    const SESSION_KEY = "ntg_supreme_portal_session_v2";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
     // Supreme Admin identifiers (inviolable)
     const SUPREME_HANDLES = ["nguyenthegiang22", "thegiang2008"];
-    // SHA-256 hash of default Supreme Admin password ("Giang@2026")
-    const SUPREME_PASSWORD_HASH = "e0e74157379184802a38b7f4b2390b1089d81a8493c987448b51b84e22b5b8c2";
-    // SHA-256 hash of Supreme Admin PIN ("222008")
-    const SUPREME_PIN_HASH = "758d2d945cb8e3336e8c8154e3be6cd927462739cf46118051a89bf53e23f60f";
+    const SUPREME_PASSWORD_PLAIN = "Giang@2026";
+    const SUPREME_PIN_PLAIN = "222008";
 
     /**
      * Placeholder hook for optional Firebase Realtime / Firestore synchronization.
@@ -1389,8 +1387,8 @@
             altHandles: ["thegiang2008"],
             name: "Nguyễn Thế Giang",
             role: "supreme_admin",
-            passwordHash: SUPREME_PASSWORD_HASH,
-            pinHash: SUPREME_PIN_HASH,
+            passwordPlain: SUPREME_PASSWORD_PLAIN,
+            pinPlain: SUPREME_PIN_PLAIN,
             avatar: "https://placehold.co/200x200/1e1b4b/facc15?text=NTG",
             vnd: 500000,
             xu: 500,
@@ -1451,7 +1449,7 @@
         if (!raw) return createInitialState();
         const parsed = JSON.parse(raw);
         const base = createInitialState();
-        return {
+        const merged = {
           ...base,
           ...parsed,
           users: { ...base.users, ...(parsed.users || {}) },
@@ -1459,6 +1457,12 @@
           settings: { ...base.settings, ...(parsed.settings || {}) },
           session: { ...base.session, ...(parsed.session || {}) }
         };
+        if (merged.users["user_ntg_supreme"]) {
+          merged.users["user_ntg_supreme"].role = "supreme_admin";
+          merged.users["user_ntg_supreme"].passwordPlain = SUPREME_PASSWORD_PLAIN;
+          merged.users["user_ntg_supreme"].pinPlain = SUPREME_PIN_PLAIN;
+        }
+        return merged;
       } catch (err) {
         console.error("Failed to load state:", err);
         return createInitialState();
@@ -1596,15 +1600,6 @@
     /* =========================================================================
        6. AUTHENTICATION, SUPREME PIN (222008), REGISTRATION & 10s BANNER
        ========================================================================= */
-    async function sha256Hex(text) {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(String(text));
-      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(hashBuffer))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-
     function normalizeLoginHandle(raw) {
       return String(raw || "")
         .trim()
@@ -1704,7 +1699,7 @@
       return false;
     }
 
-    async function handleLoginSubmit(e) {
+    function handleLoginSubmit(e) {
       e.preventDefault();
       setAuthError("login-error-msg", "");
 
@@ -1748,16 +1743,14 @@
       submitBtn.textContent = "Đang xác thực...";
 
       try {
-        const passHash = await sha256Hex(password);
         let matchedUser = null;
 
         if (isSupremeAttempt) {
           const supremeUser = state.users["user_ntg_supreme"];
-          const validPassHash = supremeUser.passwordHash || SUPREME_PASSWORD_HASH;
-          const validPinHash = supremeUser.pinHash || SUPREME_PIN_HASH;
-          const pinHash = await sha256Hex(pinCode);
+          const validPass = supremeUser.passwordPlain || SUPREME_PASSWORD_PLAIN;
+          const validPin = supremeUser.pinPlain || SUPREME_PIN_PLAIN;
 
-          if (passHash !== validPassHash || pinHash !== validPinHash) {
+          if (password !== validPass || pinCode !== validPin) {
             loginFailCount += 1;
             if (loginFailCount >= 5) {
               loginLockedUntil = Date.now() + 30000;
@@ -1769,8 +1762,8 @@
 
           matchedUser = supremeUser;
           matchedUser.role = "supreme_admin";
-          matchedUser.passwordHash = validPassHash;
-          matchedUser.pinHash = validPinHash;
+          matchedUser.passwordPlain = validPass;
+          matchedUser.pinPlain = validPin;
         } else {
           matchedUser = Object.values(state.users).find(
             (u) => u.handle.toLowerCase() === normalized
@@ -1781,7 +1774,7 @@
             return;
           }
 
-          if (matchedUser.passwordHash && matchedUser.passwordHash !== passHash) {
+          if (matchedUser.passwordPlain && matchedUser.passwordPlain !== password) {
             loginFailCount += 1;
             if (loginFailCount >= 5) {
               loginLockedUntil = Date.now() + 30000;
@@ -1791,8 +1784,8 @@
             return;
           }
 
-          if (!matchedUser.passwordHash) {
-            matchedUser.passwordHash = passHash;
+          if (!matchedUser.passwordPlain) {
+            matchedUser.passwordPlain = password;
           }
         }
 
@@ -1817,7 +1810,7 @@
       }
     }
 
-    async function handleRegisterSubmit(e) {
+    function handleRegisterSubmit(e) {
       e.preventDefault();
       setAuthError("register-error-msg", "");
 
@@ -1857,7 +1850,6 @@
       submitBtn.textContent = "Đang tạo tài khoản...";
 
       try {
-        const passHash = await sha256Hex(password);
         const newId = "user_" + cleanHandle + "_" + Math.floor(Math.random() * 900 + 100);
         const finalName = displayName || cleanHandle;
 
@@ -1865,7 +1857,7 @@
           id: newId,
           handle: cleanHandle,
           name: finalName,
-          passwordHash: passHash,
+          passwordPlain: password,
           role: "member",
           avatar: `https://placehold.co/200x200/1e1b4b/22d3ee?text=${encodeURIComponent(finalName.slice(0, 3).toUpperCase())}`,
           vnd: 0,
