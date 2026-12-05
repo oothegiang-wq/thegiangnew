@@ -496,9 +496,10 @@
           <button
             type="button"
             onclick="switchTab('topup')"
-            class="px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-500/20 transition cursor-pointer"
+            class="relative px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-500/20 transition cursor-pointer"
           >
             + Nạp tiền
+            <span id="header-pending-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-black">0</span>
           </button>
 
           <!-- Device File Avatar Picker -->
@@ -573,9 +574,12 @@
             <span>🏠</span>
             <span>Trang chủ & Gói dịch vụ</span>
           </button>
-          <button data-nav="topup" onclick="switchTab('topup')" class="nav-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left hover:bg-white/10 transition cursor-pointer">
-            <span>💳</span>
-            <span>Nạp tiền & Đơn chờ duyệt</span>
+          <button data-nav="topup" onclick="switchTab('topup')" class="nav-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-left hover:bg-white/10 transition cursor-pointer">
+            <span class="flex items-center gap-3">
+              <span>💳</span>
+              <span>Nạp tiền & Đơn chờ duyệt</span>
+            </span>
+            <span id="drawer-pending-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">0</span>
           </button>
           <button data-nav="games" onclick="switchTab('games')" class="nav-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left hover:bg-white/10 transition cursor-pointer">
             <span>🎮</span>
@@ -679,15 +683,15 @@
       </section>
 
       <!-- ===================================================================
-           TAB 2: NẠP TIỀN (VNĐ & XU) & ĐƠN CHỜ DUYỆT
+           TAB 2: NẠP TIỀN (VNĐ & XU), SỬA ẢNH QR & ĐƠN CHỜ DUYỆT
            =================================================================== -->
       <section id="tab-topup" class="tab-panel hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Create Top-Up Order Card -->
+          <!-- Create Top-Up Order + Direct QR Editor Card -->
           <div class="glass-card rainbow-border-animated rounded-3xl p-5 sm:p-6 space-y-4">
             <h2 class="text-xl font-black text-white">💳 Nạp Tiền VNĐ / Xu Qua Mã QR</h2>
             <p class="text-xs text-slate-300">
-              Chọn loại tiền & mệnh giá để hiển thị mã QR <strong>NGUYEN THE GIANG</strong> kèm nội dung chuyển khoản ghép mã nick, sau đó tạo đơn chờ duyệt.
+              Chọn loại tiền & mệnh giá để hiển thị mã QR kèm nội dung chuyển khoản ghép mã nick, sau đó bấm <strong>Tạo Đơn Nạp Chờ Duyệt</strong>.
             </p>
 
             <div class="grid grid-cols-2 gap-2.5">
@@ -730,13 +734,18 @@
 
             <!-- QR Preview & Transfer Note -->
             <div class="rounded-2xl bg-slate-950/75 border border-white/15 p-4 flex flex-col sm:flex-row items-center gap-4">
-              <img
-                id="topup-qr-img"
-                src=""
-                alt="Mã QR Nạp Tiền NGUYEN THE GIANG"
-                class="w-40 h-56 rounded-2xl object-contain bg-white border border-cyan-400/40 shrink-0 shadow-lg"
-              />
-              <div class="space-y-2 text-xs flex-1 min-w-0 w-full">
+              <div class="flex flex-col items-center gap-2 shrink-0">
+                <img
+                  id="topup-qr-img"
+                  src=""
+                  alt="Mã QR Nạp Tiền NGUYEN THE GIANG"
+                  onclick="openMediaZoom(this.src, 'Mã QR Nạp Tiền')"
+                  class="w-40 h-56 rounded-2xl object-contain bg-white border border-cyan-400/40 shadow-lg cursor-pointer"
+                />
+                <span class="text-[10px] text-slate-400">Chạm ảnh QR để phóng to</span>
+              </div>
+
+              <div class="space-y-2.5 text-xs flex-1 min-w-0 w-full">
                 <p class="font-bold text-cyan-300 uppercase tracking-wider">NGUYEN THE GIANG • Mọi app chuyển tiền</p>
                 <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
                   <p class="text-slate-400 text-[11px]">Nội dung chuyển khoản (ghép mã nick):</p>
@@ -753,17 +762,88 @@
                 </button>
               </div>
             </div>
+
+            <!-- Direct QR Image Editor (Visible for Admins right inside Top-Up section) -->
+            <div id="topup-qr-editor-box" class="hidden rounded-2xl bg-amber-500/10 border border-amber-300/35 p-4 space-y-3 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-black text-amber-200">🖼️ Đổi Ảnh Mã QR Nạp Tiền (Quản Trị)</p>
+                <button
+                  type="button"
+                  onclick="resetDefaultQrImage()"
+                  class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-bold text-[11px] cursor-pointer"
+                >
+                  Đặt lại QR mặc định
+                </button>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <label class="flex-1 min-w-[160px] py-2 px-3 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-300/40 text-cyan-200 font-extrabold text-center cursor-pointer transition">
+                  📁 Chọn ảnh QR từ máy / điện thoại
+                  <input id="topup-qr-file-input" type="file" accept="image/*" onchange="handleQrFileUpload(event)" class="hidden" />
+                </label>
+              </div>
+
+              <div class="flex gap-2">
+                <input
+                  id="topup-qr-url-input"
+                  type="text"
+                  placeholder="Hoặc dán link URL ảnh QR mới..."
+                  class="flex-1 rounded-xl bg-slate-950/85 border border-white/15 px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                />
+                <button
+                  type="button"
+                  onclick="saveQrFromTopupInput()"
+                  class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold cursor-pointer shrink-0"
+                >
+                  Lưu ảnh QR
+                </button>
+              </div>
+            </div>
           </div>
 
-          <!-- Pending Top-Up Orders Card -->
+          <!-- Pending & Processed Top-Up Orders Card -->
           <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-xl font-black text-white">⏳ Danh Sách Đơn Nạp Chờ Duyệt</h2>
-              <span id="pending-orders-count" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30">
-                0 đơn
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-xl font-black text-white">⏳ Đơn Nạp Chờ Duyệt & Lịch Sử</h2>
+                <p id="orders-role-hint" class="text-[11px] text-slate-400 mt-0.5">
+                  Đơn đang chờ duyệt được ưu tiên hiển thị trên cùng.
+                </p>
+              </div>
+              <span id="pending-orders-count" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+                0 chờ duyệt
               </span>
             </div>
-            <div id="topup-orders-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+
+            <!-- Filter Pills -->
+            <div class="flex flex-wrap gap-2 text-xs font-bold">
+              <button
+                type="button"
+                id="order-filter-all"
+                onclick="setOrderListFilter('all')"
+                class="px-3 py-1.5 rounded-xl bg-cyan-400 text-slate-950 cursor-pointer"
+              >
+                Tất cả đơn
+              </button>
+              <button
+                type="button"
+                id="order-filter-pending"
+                onclick="setOrderListFilter('pending')"
+                class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 hover:bg-white/20 cursor-pointer"
+              >
+                Đang chờ duyệt
+              </button>
+              <button
+                type="button"
+                id="order-filter-approved"
+                onclick="setOrderListFilter('approved')"
+                class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 hover:bg-white/20 cursor-pointer"
+              >
+                Đã duyệt
+              </button>
+            </div>
+
+            <div id="topup-orders-list" class="space-y-3 max-h-[560px] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </section>
@@ -968,75 +1048,99 @@
         <div class="glass-card rounded-3xl p-5 sm:p-6">
           <h2 class="text-xl sm:text-2xl font-black text-amber-300">⚙️ Bảng Điều Khiển Quản Trị</h2>
           <p class="text-xs sm:text-sm text-slate-300 mt-1">
-            Quản lý chức danh, tặng tiền VNĐ & tặng Xu, tạo Key & mã giảm giá, sửa tên/giá gói, điều chỉnh chat/media/vị trí/game, bảo trì & sao lưu JSON.
+            Nhập trực tiếp tên tài khoản / nick để phân quyền chức danh, tặng tiền VNĐ & tặng Xu; tạo Key & mã giảm giá; sửa tên/giá gói; điều chỉnh chat/media/vị trí/game, bảo trì & sao lưu JSON.
           </p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- 1. Role Assignment, Gift VNĐ & Gift Xu -->
+          <!-- 1. Manual Typing Target Account + Role Assignment + Gift VNĐ & Gift Xu -->
           <div class="glass-card rounded-3xl p-5 space-y-4">
-            <h3 class="text-base font-black text-white">👑 Phân Quyền Chức Danh, Tặng VNĐ & Tặng Xu</h3>
+            <h3 class="text-base font-black text-white">👑 Nhập Tài Khoản Nhận Quà, Tặng VNĐ, Tặng Xu & Phân Quyền</h3>
             <div class="space-y-3 text-xs">
               <div>
-                <label class="block text-slate-300 font-semibold mb-1">Chọn tài khoản / nick</label>
-                <select
-                  id="admin-target-user"
-                  onchange="renderAdminPanel()"
-                  class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2.5 text-white"
-                ></select>
-                <p id="admin-selected-user-balances" class="mt-1.5 text-[11px] font-semibold text-cyan-300"></p>
-              </div>
+                <label for="admin-target-user-input" class="block text-slate-300 font-semibold mb-1">
+                  Nhập từng chữ tên tài khoản hoặc @nick người nhận
+                </label>
+                <div class="relative">
+                  <input
+                    id="admin-target-user-input"
+                    type="text"
+                    list="admin-users-datalist"
+                    autocomplete="off"
+                    oninput="handleAdminTargetTyping()"
+                    placeholder="Gõ tên tài khoản hoặc @nick..."
+                    class="w-full rounded-xl bg-slate-950/85 border border-cyan-400/40 px-3.5 py-2.5 text-sm font-semibold text-white placeholder-slate-400 focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/25"
+                  />
+                  <datalist id="admin-users-datalist"></datalist>
+                </div>
 
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="assignRole('full_admin')" class="px-3 py-2 rounded-xl bg-purple-500/25 border border-purple-400/40 text-purple-200 font-bold cursor-pointer">
-                  Cấp Toàn Diện
-                </button>
-                <button type="button" onclick="assignRole('vice_admin')" class="px-3 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold cursor-pointer">
-                  Cấp Phó QT
-                </button>
-                <button type="button" onclick="assignRole('third_admin')" class="px-3 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-bold cursor-pointer">
-                  Cấp Tam QT
-                </button>
-                <button type="button" onclick="assignRole('member')" class="px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-slate-200 font-bold cursor-pointer">
-                  Hạ Thành Viên
-                </button>
+                <!-- Live Matched User Card -->
+                <div id="admin-matched-user-box" class="mt-2 p-2.5 rounded-xl bg-slate-950/75 border border-white/10">
+                  <p class="text-[11px] text-slate-400">Nhập tên tài khoản để xem số dư & thao tác tặng tiền / tặng xu.</p>
+                </div>
               </div>
 
               <!-- Tặng tiền VNĐ -->
-              <div class="pt-2 border-t border-white/10 flex gap-2">
-                <input
-                  id="gift-vnd-amount"
-                  type="number"
-                  min="1"
-                  step="1000"
-                  placeholder="Số tiền VNĐ muốn tặng (vd: 50000)..."
-                  class="flex-1 rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white"
-                />
-                <button
-                  type="button"
-                  onclick="giftVndToUser()"
-                  class="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold cursor-pointer shrink-0"
-                >
-                  Tặng VNĐ
-                </button>
+              <div class="pt-2 border-t border-white/10 space-y-1.5">
+                <label for="gift-vnd-amount" class="block text-emerald-300 font-bold">💵 Tặng tiền VNĐ (nhập số tiền)</label>
+                <div class="flex gap-2">
+                  <input
+                    id="gift-vnd-amount"
+                    type="number"
+                    min="1"
+                    step="1000"
+                    placeholder="Nhập số VNĐ muốn tặng (vd: 50000)..."
+                    class="flex-1 rounded-xl bg-slate-950/85 border border-emerald-400/35 px-3 py-2.5 text-sm font-bold text-white placeholder-slate-400 focus:outline-none focus:border-emerald-300"
+                  />
+                  <button
+                    type="button"
+                    onclick="giftVndToUser()"
+                    class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-extrabold cursor-pointer shrink-0 hover:brightness-110 transition"
+                  >
+                    Tặng VNĐ
+                  </button>
+                </div>
               </div>
 
               <!-- Tặng Xu -->
-              <div class="flex gap-2">
-                <input
-                  id="gift-xu-amount"
-                  type="number"
-                  min="1"
-                  placeholder="Số Xu muốn tặng..."
-                  class="flex-1 rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white"
-                />
-                <button
-                  type="button"
-                  onclick="giftXuToUser()"
-                  class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold cursor-pointer shrink-0"
-                >
-                  Tặng Xu
-                </button>
+              <div class="space-y-1.5">
+                <label for="gift-xu-amount" class="block text-amber-300 font-bold">🪙 Tặng Xu (nhập số Xu)</label>
+                <div class="flex gap-2">
+                  <input
+                    id="gift-xu-amount"
+                    type="number"
+                    min="1"
+                    step="1"
+                    placeholder="Nhập số Xu muốn tặng (vd: 100)..."
+                    class="flex-1 rounded-xl bg-slate-950/85 border border-amber-400/35 px-3 py-2.5 text-sm font-bold text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                  />
+                  <button
+                    type="button"
+                    onclick="giftXuToUser()"
+                    class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 font-extrabold cursor-pointer shrink-0 hover:brightness-110 transition"
+                  >
+                    Tặng Xu
+                  </button>
+                </div>
+              </div>
+
+              <!-- Phân quyền chức danh -->
+              <div class="pt-2 border-t border-white/10 space-y-1.5">
+                <span class="block text-slate-300 font-semibold">Cấp chức danh cho tài khoản đang nhập ở trên:</span>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="assignRole('full_admin')" class="px-3 py-2 rounded-xl bg-purple-500/25 border border-purple-400/40 text-purple-200 font-bold cursor-pointer">
+                    Cấp Toàn Diện
+                  </button>
+                  <button type="button" onclick="assignRole('vice_admin')" class="px-3 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold cursor-pointer">
+                    Cấp Phó QT
+                  </button>
+                  <button type="button" onclick="assignRole('third_admin')" class="px-3 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-bold cursor-pointer">
+                    Cấp Tam QT
+                  </button>
+                  <button type="button" onclick="assignRole('member')" class="px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-slate-200 font-bold cursor-pointer">
+                    Hạ Thành Viên
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -1077,7 +1181,16 @@
           <div class="glass-card rounded-3xl p-5 space-y-4">
             <h3 class="text-base font-black text-white">📦 Sửa Tên & Giá Các Gói + Ảnh QR</h3>
             <div class="text-xs space-y-2">
-              <label class="block text-slate-300 font-semibold">URL ảnh QR nạp tiền tùy chỉnh (để trống sẽ dùng QR NGUYEN THE GIANG)</label>
+              <label class="block text-slate-300 font-semibold">Chọn ảnh QR từ thiết bị hoặc dán URL (để trống dùng QR NGUYEN THE GIANG)</label>
+              <div class="flex flex-wrap gap-2">
+                <label class="px-3 py-2 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-300/40 text-cyan-200 font-bold cursor-pointer">
+                  📁 Chọn ảnh từ máy
+                  <input type="file" accept="image/*" onchange="handleQrFileUpload(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="resetDefaultQrImage()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold cursor-pointer">
+                  QR Mặc định
+                </button>
+              </div>
               <div class="flex gap-2">
                 <input
                   id="admin-qr-url-input"
@@ -1290,8 +1403,8 @@
     /* =========================================================================
        1. CONSTANTS, NGUYEN THE GIANG QR IMAGE & STORAGE KEYS
        ========================================================================= */
-    const STORAGE_KEY = "ntg_supreme_portal_state_v3";
-    const SESSION_KEY = "ntg_supreme_portal_session_v3";
+    const STORAGE_KEY = "ntg_supreme_portal_state_v4";
+    const SESSION_KEY = "ntg_supreme_portal_session_v4";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const SHARED_LOCKET_LINK = "https://heylocket.xyz/g/QmB1hjaVwe";
 
@@ -1299,7 +1412,7 @@
     const SUPREME_PASSWORD_PLAIN = "Giang@2026";
     const SUPREME_PIN_PLAIN = "222008";
 
-    // Mã QR NGUYEN THE GIANG (nhận tiền từ mọi ứng dụng chuyển tiền)
+    // Mã QR NGUYEN THE GIANG mặc định
     const NGUYEN_THE_GIANG_QR_DATA_URL =
       "data:image/svg+xml;charset=UTF-8," +
       encodeURIComponent(`
@@ -1311,21 +1424,16 @@
             </linearGradient>
           </defs>
           <rect width="320" height="440" rx="24" fill="url(#bgWave)"/>
-          <!-- QR Frame -->
           <rect x="44" y="26" width="232" height="232" rx="18" fill="#ffffff" stroke="#1d4ed8" stroke-width="5"/>
-          <!-- Top-left Finder -->
           <rect x="64" y="46" width="54" height="54" rx="8" fill="#0f172a"/>
           <rect x="72" y="54" width="38" height="38" rx="4" fill="#ffffff"/>
           <rect x="80" y="62" width="22" height="22" rx="3" fill="#0f172a"/>
-          <!-- Top-right Finder -->
           <rect x="202" y="46" width="54" height="54" rx="8" fill="#0f172a"/>
           <rect x="210" y="54" width="38" height="38" rx="4" fill="#ffffff"/>
           <rect x="218" y="62" width="22" height="22" rx="3" fill="#0f172a"/>
-          <!-- Bottom-left Finder -->
           <rect x="64" y="184" width="54" height="54" rx="8" fill="#0f172a"/>
           <rect x="72" y="192" width="38" height="38" rx="4" fill="#ffffff"/>
           <rect x="80" y="200" width="22" height="22" rx="3" fill="#0f172a"/>
-          <!-- QR Matrix Modules -->
           <g fill="#0f172a">
             <rect x="130" y="48" width="12" height="12" rx="2"/>
             <rect x="148" y="48" width="12" height="12" rx="2"/>
@@ -1371,15 +1479,10 @@
             <rect x="208" y="226" width="12" height="14" rx="2"/>
             <rect x="230" y="228" width="16" height="12" rx="2"/>
           </g>
-          <!-- Center Avatar Badge -->
           <circle cx="160" cy="142" r="24" fill="#ffffff" stroke="#1d4ed8" stroke-width="3"/>
           <circle cx="160" cy="142" r="20" fill="#dbeafe"/>
           <text x="160" y="147" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="900" fill="#1e3a8a">NTG</text>
-
-          <!-- Account Name -->
           <text x="160" y="295" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="800" fill="#0f172a" letter-spacing="0.5">NGUYEN THE GIANG</text>
-
-          <!-- Payment Apps Pill Strip -->
           <rect x="34" y="316" width="252" height="40" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
           <text x="64" y="335" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="800" fill="#0284c7">Zalo</text>
           <text x="64" y="346" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="800" fill="#0284c7">Pay</text>
@@ -1390,8 +1493,6 @@
           <circle cx="192" cy="336" r="10" fill="#1e40af"/>
           <circle cx="222" cy="336" r="10" fill="#f97316"/>
           <text x="256" y="340" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="900" fill="#0f172a">50+</text>
-
-          <!-- Subtitle -->
           <text x="160" y="392" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#334155">QR nhận tiền từ mọi ứng dụng chuyển tiền</text>
         </svg>
       `);
@@ -1616,7 +1717,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("ntg_supreme_portal_state_v3");
         if (!raw) return createInitialState();
         const parsed = JSON.parse(raw);
         const base = createInitialState();
@@ -1625,6 +1726,7 @@
           ...parsed,
           users: { ...base.users, ...(parsed.users || {}) },
           packages: syncPackageDefaults(parsed.packages),
+          topupOrders: Array.isArray(parsed.topupOrders) ? parsed.topupOrders : [],
           qrImageUrl: parsed.qrImageUrl || NGUYEN_THE_GIANG_QR_DATA_URL,
           chat: { ...base.chat, ...(parsed.chat || {}) },
           settings: { ...base.settings, ...(parsed.settings || {}) },
@@ -1645,6 +1747,7 @@
     let state = loadState();
     let activeTab = "home";
     let topupCurrency = "VND";
+    let orderListFilter = "all";
     let packagePromoMap = {};
     let pendingChatAttachment = null;
     let welcomeTimeoutId = null;
@@ -1659,7 +1762,7 @@
         FirebaseSyncHook.onStateChange(state);
       } catch (err) {
         console.error("Failed to save state:", err);
-        showToast("Bộ nhớ trình duyệt đang đầy, hãy thử dùng file nhỏ hơn.", "warn");
+        showToast("Bộ nhớ trình duyệt đang đầy, hãy thử dùng ảnh dung lượng nhỏ hơn.", "warn");
       }
     }
 
@@ -1684,6 +1787,41 @@
       return ["supreme_admin", "full_admin", "vice_admin", "third_admin"].includes(user.role) || isSupremeAdmin(user);
     }
 
+    // Tìm tài khoản chính xác từ input gõ tay (khớp theo id, @handle, hoặc tên hiển thị)
+    function resolveUserFromTypedInput(rawQuery) {
+      const q = String(rawQuery || "").trim().toLowerCase().replace(/^@+/, "");
+      if (!q) return null;
+
+      // 1. Khớp chính xác theo id
+      if (state.users[rawQuery.trim()]) {
+        return state.users[rawQuery.trim()];
+      }
+
+      const allUsers = Object.values(state.users);
+
+      // 2. Khớp chính xác theo handle hoặc altHandles
+      const exactHandleMatch = allUsers.find((u) => {
+        const h = (u.handle || "").toLowerCase();
+        const alts = Array.isArray(u.altHandles) ? u.altHandles.map((a) => a.toLowerCase()) : [];
+        return h === q || alts.includes(q);
+      });
+      if (exactHandleMatch) return exactHandleMatch;
+
+      // 3. Khớp chính xác theo tên hiển thị
+      const exactNameMatch = allUsers.find((u) => (u.name || "").trim().toLowerCase() === q);
+      if (exactNameMatch) return exactNameMatch;
+
+      // 4. Khớp duy nhất nếu chỉ có 1 tài khoản chứa chuỗi đang gõ
+      const partialMatches = allUsers.filter(
+        (u) =>
+          (u.handle || "").toLowerCase().includes(q) ||
+          (u.name || "").toLowerCase().includes(q)
+      );
+      if (partialMatches.length === 1) return partialMatches[0];
+
+      return null;
+    }
+
     /* =========================================================================
        4. TOAST NOTIFICATIONS & 24-HOUR REAL-TIME CHAT RESET
        ========================================================================= */
@@ -1704,7 +1842,7 @@
         el.style.opacity = "0";
         el.style.transform = "translateY(8px)";
         setTimeout(() => el.remove(), 300);
-      }, 3200);
+      }, 3600);
     }
 
     function check24HourChatReset() {
@@ -1848,7 +1986,7 @@
 
     function restoreSavedSession() {
       try {
-        const localRaw = localStorage.getItem(SESSION_KEY);
+        const localRaw = localStorage.getItem(SESSION_KEY) || localStorage.getItem("ntg_supreme_portal_session_v3");
         if (localRaw) {
           const parsed = JSON.parse(localRaw);
           if (parsed && parsed.remember && parsed.userId && state.users[parsed.userId]) {
@@ -2213,8 +2351,8 @@
       document.getElementById("modal-user-handle").textContent = `@${target.handle}`;
       document.getElementById("modal-user-role").textContent = ROLE_LABELS[target.role] || "Thành viên";
       document.getElementById("modal-user-vnd").textContent = formatVnd(target.vnd);
-      document.getElementById("modal-user-xu").textContent = `${target.xu} Xu`;
-      document.getElementById("modal-user-gold").textContent = `${target.gold.toLocaleString("vi-VN")} Vàng`;
+      document.getElementById("modal-user-xu").textContent = `${Number(target.xu || 0)} Xu`;
+      document.getElementById("modal-user-gold").textContent = `${Number(target.gold || 0).toLocaleString("vi-VN")} Vàng`;
 
       const modal = document.getElementById("profile-modal");
       modal.classList.remove("hidden");
@@ -2525,18 +2663,18 @@
       if (payMethod === "VND") {
         const discountInfo = getDiscountInfoForPackage(pkg);
         const costVnd = discountInfo.finalVnd;
-        if (user.vnd < costVnd) {
+        if (Number(user.vnd || 0) < costVnd) {
           showToast(`Số dư VNĐ không đủ (cần ${formatVnd(costVnd)}). Hãy nạp thêm tiền!`, "warn");
           return;
         }
-        user.vnd -= costVnd;
+        user.vnd = Number(user.vnd || 0) - costVnd;
       } else {
         const costXu = Number(pkg.priceXu || 0);
-        if (user.xu < costXu) {
+        if (Number(user.xu || 0) < costXu) {
           showToast("Số dư Xu không đủ để mở gói này!", "warn");
           return;
         }
-        user.xu -= costXu;
+        user.xu = Number(user.xu || 0) - costXu;
       }
 
       activatePackageEffects(pkg);
@@ -2579,11 +2717,77 @@
     }
 
     /* =========================================================================
-       9. TOP-UP (VNĐ & XU) WITH NGUYEN THE GIANG QR & 1-TAP ADMIN APPROVAL
+       9. TOP-UP (VNĐ & XU), DIRECT QR EDITOR & RELIABLE ORDER APPROVAL
        ========================================================================= */
     function getActiveQrSource() {
       const custom = (state.qrImageUrl || "").trim();
       return custom || NGUYEN_THE_GIANG_QR_DATA_URL;
+    }
+
+    function handleQrFileUpload(e) {
+      const actor = getCurrentUser();
+      if (!isAnyAdmin(actor)) {
+        showToast("Chỉ Quản Trị mới có quyền đổi ảnh QR nạp tiền.", "error");
+        return;
+      }
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("Vui lòng chọn file ảnh hợp lệ (PNG, JPG, WebP...).", "warn");
+        e.target.value = "";
+        return;
+      }
+      if (file.size > 3 * 1024 * 1024) {
+        showToast("Ảnh QR nên nhỏ hơn 3MB để lưu nhanh và mượt.", "warn");
+        e.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.qrImageUrl = reader.result;
+        saveState();
+        updateTopupQrPreview();
+        const topupUrlInput = document.getElementById("topup-qr-url-input");
+        const adminUrlInput = document.getElementById("admin-qr-url-input");
+        if (topupUrlInput) topupUrlInput.value = "";
+        if (adminUrlInput) adminUrlInput.value = "";
+        showToast("Đã cập nhật ảnh QR nạp tiền từ thiết bị!", "success");
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    function saveQrFromTopupInput() {
+      const actor = getCurrentUser();
+      if (!isAnyAdmin(actor)) {
+        showToast("Chỉ Quản Trị mới có quyền đổi ảnh QR nạp tiền.", "error");
+        return;
+      }
+      const url = (document.getElementById("topup-qr-url-input")?.value || "").trim();
+      if (!url) {
+        showToast("Hãy dán link URL ảnh QR hoặc chọn file ảnh từ máy.", "warn");
+        return;
+      }
+      state.qrImageUrl = url;
+      saveState();
+      updateTopupQrPreview();
+      const adminUrlInput = document.getElementById("admin-qr-url-input");
+      if (adminUrlInput) adminUrlInput.value = url;
+      showToast("Đã cập nhật link ảnh QR nạp tiền!", "success");
+    }
+
+    function resetDefaultQrImage() {
+      const actor = getCurrentUser();
+      if (!isAnyAdmin(actor)) return;
+      state.qrImageUrl = NGUYEN_THE_GIANG_QR_DATA_URL;
+      saveState();
+      updateTopupQrPreview();
+      const topupUrlInput = document.getElementById("topup-qr-url-input");
+      const adminUrlInput = document.getElementById("admin-qr-url-input");
+      if (topupUrlInput) topupUrlInput.value = "";
+      if (adminUrlInput) adminUrlInput.value = "";
+      showToast("Đã khôi phục mã QR NGUYEN THE GIANG mặc định!", "info");
     }
 
     function setTopupCurrency(curr) {
@@ -2602,9 +2806,23 @@
       renderTopupSection();
     }
 
+    function setOrderListFilter(filterMode) {
+      orderListFilter = filterMode;
+      const ids = ["all", "pending", "approved"];
+      ids.forEach((f) => {
+        const btn = document.getElementById(`order-filter-${f}`);
+        if (!btn) return;
+        btn.className =
+          f === filterMode
+            ? "px-3 py-1.5 rounded-xl bg-cyan-400 text-slate-950 font-extrabold cursor-pointer"
+            : "px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 hover:bg-white/20 cursor-pointer";
+      });
+      renderTopupSection();
+    }
+
     function updateTopupQrPreview() {
       const user = getCurrentUser();
-      const amount = Math.max(1, Number(document.getElementById("topup-custom-amount").value || 0));
+      const amount = Math.max(1, Math.round(Number(document.getElementById("topup-custom-amount").value || 0)));
       const qrImg = document.getElementById("topup-qr-img");
       const noteEl = document.getElementById("topup-transfer-note");
       if (qrImg) {
@@ -2621,28 +2839,49 @@
 
     function createTopupOrder() {
       const user = getCurrentUser();
-      const amount = Math.max(1, Number(document.getElementById("topup-custom-amount").value || 0));
+      const amount = Math.max(1, Math.round(Number(document.getElementById("topup-custom-amount").value || 0)));
       if (!user || amount <= 0) {
         showToast("Số lượng nạp không hợp lệ.", "warn");
         return;
       }
 
       const order = {
-        id: "ord_" + Date.now(),
+        id: "ord_" + Date.now() + "_" + Math.floor(Math.random() * 900 + 100),
         userId: user.id,
         userName: user.name,
         userHandle: user.handle,
         currency: topupCurrency,
-        amount,
+        amount: Number(amount),
         note: `NAP ${user.handle.toUpperCase()} ${amount} ${topupCurrency}`,
         status: "pending",
         createdAt: Date.now()
       };
 
+      if (!Array.isArray(state.topupOrders)) {
+        state.topupOrders = [];
+      }
+
       state.topupOrders.unshift(order);
       saveState();
+      refreshAllUI();
       renderTopupSection();
-      showToast("Đã tạo đơn nạp chờ duyệt!", "success");
+      showToast(`Đã tạo đơn nạp ${topupCurrency === "VND" ? formatVnd(amount) : `${amount} Xu`} chờ Quản Trị duyệt!`, "success");
+    }
+
+    // Tìm chủ đơn nạp kể cả khi userId cũ hoặc đổi định dạng, khớp theo cả userId lẫn handle
+    function findOrderRecipient(order) {
+      if (!order) return null;
+      if (order.userId && state.users[order.userId]) {
+        return state.users[order.userId];
+      }
+      if (order.userHandle) {
+        const clean = String(order.userHandle).trim().toLowerCase().replace(/^@+/, "");
+        const byHandle = Object.values(state.users).find(
+          (u) => (u.handle || "").toLowerCase() === clean
+        );
+        if (byHandle) return byHandle;
+      }
+      return null;
     }
 
     function approveTopupOrder(orderId) {
@@ -2651,7 +2890,7 @@
         showToast("Chỉ Quản Trị mới có quyền duyệt đơn nạp.", "error");
         return;
       }
-      const order = state.topupOrders.find((o) => o.id === orderId);
+      const order = (state.topupOrders || []).find((o) => o.id === orderId);
       if (!order) {
         showToast("Không tìm thấy đơn nạp này.", "error");
         return;
@@ -2660,29 +2899,46 @@
         showToast("Đơn này đã được xử lý trước đó.", "info");
         return;
       }
-      const targetUser = state.users[order.userId];
+
+      const targetUser = findOrderRecipient(order);
       if (!targetUser) {
-        showToast("Không tìm thấy tài khoản nhận tiền của đơn nạp.", "error");
+        showToast(`Không tìm thấy tài khoản @${order.userHandle || order.userId} để cộng tiền.`, "error");
         return;
       }
 
+      const addAmount = Math.max(0, Number(order.amount || 0));
+      if (addAmount <= 0) {
+        showToast("Số tiền trong đơn nạp không hợp lệ.", "error");
+        return;
+      }
+
+      const isVnd = String(order.currency || "VND").toUpperCase() === "VND";
+      const beforeVal = isVnd ? Number(targetUser.vnd || 0) : Number(targetUser.xu || 0);
+      const afterVal = beforeVal + addAmount;
+
+      if (isVnd) {
+        targetUser.vnd = afterVal;
+      } else {
+        targetUser.xu = afterVal;
+      }
+
+      order.userId = targetUser.id;
       order.status = "approved";
       order.approvedAt = Date.now();
       order.approvedBy = actor.handle;
-
-      if (order.currency === "VND") {
-        targetUser.vnd = Number(targetUser.vnd || 0) + Number(order.amount || 0);
-      } else {
-        targetUser.xu = Number(targetUser.xu || 0) + Number(order.amount || 0);
-      }
 
       saveState();
       refreshAllUI();
       renderTopupSection();
       renderAdminPanel();
 
-      const addedText = order.currency === "VND" ? formatVnd(order.amount) : `${order.amount} Xu`;
-      showToast(`Đã duyệt & cộng ${addedText} cho @${targetUser.handle} (Số dư mới: ${formatVnd(targetUser.vnd)} | ${targetUser.xu} Xu)!`, "success");
+      const addedText = isVnd ? formatVnd(addAmount) : `${addAmount} Xu`;
+      const beforeText = isVnd ? formatVnd(beforeVal) : `${beforeVal} Xu`;
+      const afterText = isVnd ? formatVnd(afterVal) : `${afterVal} Xu`;
+      showToast(
+        `Đã duyệt & cộng ${addedText} cho @${targetUser.handle} (${beforeText} → ${afterText})!`,
+        "success"
+      );
     }
 
     function rejectTopupOrder(orderId) {
@@ -2691,10 +2947,13 @@
         showToast("Chỉ Quản Trị mới có quyền từ chối đơn nạp.", "error");
         return;
       }
-      const order = state.topupOrders.find((o) => o.id === orderId);
+      const order = (state.topupOrders || []).find((o) => o.id === orderId);
       if (!order || order.status !== "pending") return;
       order.status = "rejected";
+      order.rejectedAt = Date.now();
+      order.rejectedBy = actor.handle;
       saveState();
+      refreshAllUI();
       renderTopupSection();
       showToast("Đã từ chối đơn nạp.", "info");
     }
@@ -2702,6 +2961,13 @@
     function renderTopupSection() {
       const user = getCurrentUser();
       if (!user) return;
+
+      // Hiện khung đổi QR ngay tại phần Nạp Tiền cho mọi cấp Quản Trị
+      const qrEditorBox = document.getElementById("topup-qr-editor-box");
+      if (qrEditorBox) {
+        qrEditorBox.classList.toggle("hidden", !isAnyAdmin(user));
+      }
+
       const presetsBox = document.getElementById("topup-presets");
       const presets = topupCurrency === "VND" ? [20000, 50000, 100000, 200000, 500000] : [50, 100, 200, 500, 1000];
 
@@ -2722,60 +2988,105 @@
 
       updateTopupQrPreview();
 
-      const pendingOrders = state.topupOrders.filter((o) => o.status === "pending");
-      document.getElementById("pending-orders-count").textContent = `${pendingOrders.length} chờ duyệt`;
+      const allOrders = Array.isArray(state.topupOrders) ? state.topupOrders : [];
+      const userCanAdmin = isAnyAdmin(user);
+
+      // Quản trị thấy toàn bộ đơn của mọi tài khoản; thành viên thấy đơn của mình
+      const scopedOrders = userCanAdmin
+        ? allOrders
+        : allOrders.filter(
+            (o) =>
+              o.userId === user.id ||
+              (o.userHandle && o.userHandle.toLowerCase() === user.handle.toLowerCase())
+          );
+
+      const pendingCount = scopedOrders.filter((o) => o.status === "pending").length;
+      document.getElementById("pending-orders-count").textContent = `${pendingCount} chờ duyệt`;
+
+      const roleHintEl = document.getElementById("orders-role-hint");
+      if (roleHintEl) {
+        roleHintEl.textContent = userCanAdmin
+          ? "Chế độ Quản Trị: Hiển thị toàn bộ đơn nạp của mọi thành viên để bấm duyệt & cộng tiền ngay."
+          : "Hiển thị các đơn nạp của bạn và trạng thái duyệt từ Quản Trị.";
+      }
+
+      let filteredOrders = scopedOrders;
+      if (orderListFilter === "pending") {
+        filteredOrders = scopedOrders.filter((o) => o.status === "pending");
+      } else if (orderListFilter === "approved") {
+        filteredOrders = scopedOrders.filter((o) => o.status === "approved");
+      }
+
+      // Ưu tiên đưa đơn pending lên đầu danh sách để dễ nhìn thấy và duyệt ngay
+      const sortedOrders = [...filteredOrders].sort((a, b) => {
+        if (a.status === "pending" && b.status !== "pending") return -1;
+        if (a.status !== "pending" && b.status === "pending") return 1;
+        return Number(b.createdAt || 0) - Number(a.createdAt || 0);
+      });
 
       const listEl = document.getElementById("topup-orders-list");
-      const visibleOrders = isAnyAdmin(user)
-        ? state.topupOrders
-        : state.topupOrders.filter((o) => o.userId === user.id);
-
-      if (!visibleOrders.length) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">Chưa có đơn nạp tiền nào.</p>`;
+      if (!sortedOrders.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-8 text-center">Không có đơn nạp nào trong mục này.</p>`;
         return;
       }
 
-      listEl.innerHTML = visibleOrders
+      listEl.innerHTML = sortedOrders
         .map((o) => {
-          const owner = state.users[o.userId];
+          const owner = findOrderRecipient(o);
           const badgeMap = {
-            pending: "bg-amber-400/20 text-amber-200 border-amber-300/30",
-            approved: "bg-emerald-400/20 text-emerald-200 border-emerald-300/30",
-            rejected: "bg-rose-400/20 text-rose-200 border-rose-300/30"
+            pending: "bg-amber-400/20 text-amber-200 border-amber-300/40",
+            approved: "bg-emerald-400/20 text-emerald-200 border-emerald-300/40",
+            rejected: "bg-rose-400/20 text-rose-200 border-rose-300/40"
           };
           const statusText = {
-            pending: "Chờ duyệt",
-            approved: "Đã duyệt",
-            rejected: "Từ chối"
+            pending: "⏳ Chờ duyệt",
+            approved: "✅ Đã duyệt & cộng tiền",
+            rejected: "❌ Từ chối"
           };
-          const amtText = o.currency === "VND" ? formatVnd(o.amount) : `${o.amount} Xu`;
-          const ownerBalanceHint = owner
-            ? `<p class="text-[11px] text-slate-400 mt-1">Số dư @${escapeHtml(owner.handle)}: <strong class="text-emerald-300">${formatVnd(owner.vnd)}</strong> • <strong class="text-amber-300">${owner.xu} Xu</strong></p>`
-            : "";
+          const isVnd = String(o.currency || "VND").toUpperCase() === "VND";
+          const amtText = isVnd ? formatVnd(o.amount) : `${Number(o.amount || 0)} Xu`;
+          const timeText = o.createdAt ? new Date(o.createdAt).toLocaleString("vi-VN") : "";
 
-          const adminActions = isAnyAdmin(user) && o.status === "pending"
-            ? `<div class="flex gap-2 mt-2.5">
-                 <button type="button" onclick="approveTopupOrder('${o.id}')" class="flex-1 py-1.5 px-3 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer">
-                   Duyệt tiền ✓
-                 </button>
-                 <button type="button" onclick="rejectTopupOrder('${o.id}')" class="py-1.5 px-3 rounded-xl bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold text-xs cursor-pointer">
-                   Từ chối
-                 </button>
-               </div>`
-            : "";
+          const ownerBalanceHint = owner
+            ? `<p class="text-[11px] text-slate-300 mt-1">Số dư hiện tại của <strong>@${escapeHtml(owner.handle)}</strong>: <strong class="text-emerald-300">${formatVnd(owner.vnd)}</strong> • <strong class="text-amber-300">${Number(owner.xu || 0)} Xu</strong></p>`
+            : `<p class="text-[11px] text-rose-300 mt-1">⚠️ Cảnh báo: Không tìm thấy tài khoản @${escapeHtml(o.userHandle)}</p>`;
+
+          const adminActions =
+            userCanAdmin && o.status === "pending"
+              ? `<div class="flex gap-2 mt-3">
+                   <button
+                     type="button"
+                     onclick="approveTopupOrder('${o.id}')"
+                     class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-extrabold text-xs hover:brightness-110 transition cursor-pointer shadow-md shadow-emerald-500/20"
+                   >
+                     ✓ Duyệt & Cộng ${amtText}
+                   </button>
+                   <button
+                     type="button"
+                     onclick="rejectTopupOrder('${o.id}')"
+                     class="py-2 px-3 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-bold text-xs cursor-pointer"
+                   >
+                     Từ chối
+                   </button>
+                 </div>`
+              : "";
 
           return `
-            <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-white/10 text-xs">
+            <div class="p-3.5 rounded-2xl bg-slate-950/75 border ${o.status === "pending" ? "border-amber-400/45" : "border-white/10"} text-xs">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <span class="font-bold text-white">${escapeHtml(o.userName)}</span>
-                  <span class="text-slate-400">(@${escapeHtml(o.userHandle)})</span>
+                  <span class="font-extrabold text-white">${escapeHtml(o.userName || o.userHandle)}</span>
+                  <span class="text-cyan-300 font-mono">(@${escapeHtml(o.userHandle)})</span>
                 </div>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeMap[o.status]}">
-                  ${statusText[o.status]}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeMap[o.status] || badgeMap.pending}">
+                  ${statusText[o.status] || statusText.pending}
                 </span>
               </div>
-              <p class="mt-1 font-bold text-cyan-300">${amtText} • <span class="font-mono text-amber-200">${escapeHtml(o.note)}</span></p>
+              <p class="mt-1.5 font-extrabold text-sm text-cyan-300">
+                +${amtText}
+                <span class="text-xs font-mono font-semibold text-amber-200 ml-1">• ${escapeHtml(o.note)}</span>
+              </p>
+              ${timeText ? `<p class="text-[10px] text-slate-400 mt-0.5">Tạo lúc: ${timeText}</p>` : ""}
               ${ownerBalanceHint}
               ${adminActions}
             </div>
@@ -3536,27 +3847,88 @@
     }
 
     /* =========================================================================
-       13. ADMIN CONTROLS (ROLES, GIFT VND & GIFT XU, KEYS, PROMOS, PACKAGES, FLAGS, JSON)
+       13. ADMIN CONTROLS (TYPED TARGET ACCOUNT, GIFT VND & GIFT XU, KEYS, PROMOS, PACKAGES, FLAGS, JSON)
        ========================================================================= */
+    function handleAdminTargetTyping() {
+      const inputEl = document.getElementById("admin-target-user-input");
+      const boxEl = document.getElementById("admin-matched-user-box");
+      if (!inputEl || !boxEl) return;
+
+      const typed = inputEl.value.trim();
+      if (!typed) {
+        boxEl.innerHTML = `<p class="text-[11px] text-slate-400">Nhập tên tài khoản để xem số dư & thao tác tặng tiền / tặng xu.</p>`;
+        return;
+      }
+
+      const matched = resolveUserFromTypedInput(typed);
+      if (matched) {
+        boxEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="font-extrabold text-white text-xs">${escapeHtml(matched.name)} <span class="text-cyan-300 font-mono">(@${escapeHtml(matched.handle)})</span></p>
+              <p class="text-[11px] text-slate-400">${ROLE_LABELS[matched.role] || "Thành viên"}</p>
+            </div>
+            <div class="text-right text-[11px]">
+              <p class="font-extrabold text-emerald-300">${formatVnd(matched.vnd)}</p>
+              <p class="font-extrabold text-amber-300">${Number(matched.xu || 0)} Xu</p>
+            </div>
+          </div>
+        `;
+      } else {
+        const q = typed.toLowerCase().replace(/^@+/, "");
+        const candidates = Object.values(state.users).filter(
+          (u) =>
+            (u.handle || "").toLowerCase().includes(q) ||
+            (u.name || "").toLowerCase().includes(q)
+        );
+        if (candidates.length > 0) {
+          boxEl.innerHTML = `
+            <p class="text-[11px] text-amber-200 font-semibold mb-1.5">Gợi ý tài khoản khớp (chạm để chọn nhanh hoặc gõ tiếp):</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${candidates
+                .slice(0, 6)
+                .map(
+                  (u) => `
+                    <button
+                      type="button"
+                      onclick="selectAdminTypedUser('${escapeAttr(u.handle)}')"
+                      class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-cyan-400/25 border border-white/15 text-[11px] text-white font-semibold cursor-pointer"
+                    >
+                      ${escapeHtml(u.name)} (@${escapeHtml(u.handle)})
+                    </button>
+                  `
+                )
+                .join("")}
+            </div>
+          `;
+        } else {
+          boxEl.innerHTML = `<p class="text-[11px] text-rose-300 font-semibold">Không tìm thấy tài khoản khớp với "${escapeHtml(typed)}".</p>`;
+        }
+      }
+    }
+
+    function selectAdminTypedUser(handle) {
+      const inputEl = document.getElementById("admin-target-user-input");
+      if (!inputEl) return;
+      inputEl.value = handle;
+      handleAdminTargetTyping();
+    }
+
     function renderAdminPanel() {
       const actor = getCurrentUser();
       if (!isAnyAdmin(actor)) return;
 
-      const userSelect = document.getElementById("admin-target-user");
-      const prevSelectedId = userSelect.value;
-      userSelect.innerHTML = Object.values(state.users)
-        .map((u) => `<option value="${u.id}">${escapeHtml(u.name)} (@${escapeHtml(u.handle)}) — ${ROLE_LABELS[u.role]}</option>`)
-        .join("");
-
-      if (prevSelectedId && state.users[prevSelectedId]) {
-        userSelect.value = prevSelectedId;
+      const datalistEl = document.getElementById("admin-users-datalist");
+      if (datalistEl) {
+        datalistEl.innerHTML = Object.values(state.users)
+          .map(
+            (u) =>
+              `<option value="${escapeAttr(u.handle)}">${escapeHtml(u.name)} (@${escapeHtml(u.handle)}) — ${ROLE_LABELS[u.role] || "Thành viên"}</option>`
+          )
+          .join("");
       }
 
-      const selectedUser = state.users[userSelect.value] || actor;
-      const balanceHint = document.getElementById("admin-selected-user-balances");
-      if (balanceHint && selectedUser) {
-        balanceHint.textContent = `Số dư hiện tại của @${selectedUser.handle}: ${formatVnd(selectedUser.vnd)} • ${Number(selectedUser.xu || 0)} Xu • ${Number(selectedUser.gold || 0).toLocaleString("vi-VN")} Vàng`;
-      }
+      handleAdminTargetTyping();
 
       const keyPkgSelect = document.getElementById("new-key-pkg");
       keyPkgSelect.innerHTML = state.packages
@@ -3662,9 +4034,15 @@
 
     function assignRole(newRole) {
       const actor = getCurrentUser();
-      const targetId = document.getElementById("admin-target-user").value;
-      const target = state.users[targetId];
-      if (!target || !isAnyAdmin(actor)) return;
+      const typedTarget = document.getElementById("admin-target-user-input").value;
+      const target = resolveUserFromTypedInput(typedTarget);
+      if (!isAnyAdmin(actor)) return;
+
+      if (!target) {
+        showToast("Hãy nhập đúng tên tài khoản hoặc @nick cần cấp quyền.", "warn");
+        document.getElementById("admin-target-user-input").focus();
+        return;
+      }
 
       if (isSupremeAdmin(target)) {
         showToast("Không thể thay đổi hoặc tước quyền Quản Trị Tối Cao!", "error");
@@ -3688,20 +4066,32 @@
         showToast("Chỉ Quản Trị mới có quyền tặng VNĐ.", "error");
         return;
       }
-      const targetId = document.getElementById("admin-target-user").value;
-      const amount = Math.max(1, Math.round(Number(document.getElementById("gift-vnd-amount").value || 0)));
-      const target = state.users[targetId];
-      if (!target || amount <= 0) {
-        showToast("Vui lòng nhập số tiền VNĐ hợp lệ để tặng.", "warn");
+      const typedTarget = document.getElementById("admin-target-user-input").value;
+      const target = resolveUserFromTypedInput(typedTarget);
+      if (!target) {
+        showToast("Vui lòng nhập đúng tên tài khoản hoặc @nick người nhận trước khi tặng VNĐ.", "warn");
+        document.getElementById("admin-target-user-input").focus();
         return;
       }
-      target.vnd = Number(target.vnd || 0) + amount;
+      const amount = Math.max(0, Math.round(Number(document.getElementById("gift-vnd-amount").value || 0)));
+      if (amount <= 0) {
+        showToast("Vui lòng nhập số tiền VNĐ hợp lệ để tặng.", "warn");
+        document.getElementById("gift-vnd-amount").focus();
+        return;
+      }
+
+      const beforeVnd = Number(target.vnd || 0);
+      const afterVnd = beforeVnd + amount;
+      target.vnd = afterVnd;
       document.getElementById("gift-vnd-amount").value = "";
       saveState();
       refreshAllUI();
       renderAdminPanel();
       renderTopupSection();
-      showToast(`Đã tặng ${formatVnd(amount)} cho ${target.name} (@${target.handle})!`, "success");
+      showToast(
+        `Đã tặng ${formatVnd(amount)} cho @${target.handle} (${formatVnd(beforeVnd)} → ${formatVnd(afterVnd)})!`,
+        "success"
+      );
     }
 
     function giftXuToUser() {
@@ -3710,20 +4100,32 @@
         showToast("Chỉ Quản Trị mới có quyền tặng Xu.", "error");
         return;
       }
-      const targetId = document.getElementById("admin-target-user").value;
-      const amount = Math.max(1, Math.round(Number(document.getElementById("gift-xu-amount").value || 0)));
-      const target = state.users[targetId];
-      if (!target || amount <= 0) {
-        showToast("Nhập số Xu hợp lệ để tặng.", "warn");
+      const typedTarget = document.getElementById("admin-target-user-input").value;
+      const target = resolveUserFromTypedInput(typedTarget);
+      if (!target) {
+        showToast("Vui lòng nhập đúng tên tài khoản hoặc @nick người nhận trước khi tặng Xu.", "warn");
+        document.getElementById("admin-target-user-input").focus();
         return;
       }
-      target.xu = Number(target.xu || 0) + amount;
+      const amount = Math.max(0, Math.round(Number(document.getElementById("gift-xu-amount").value || 0)));
+      if (amount <= 0) {
+        showToast("Vui lòng nhập số Xu hợp lệ để tặng.", "warn");
+        document.getElementById("gift-xu-amount").focus();
+        return;
+      }
+
+      const beforeXu = Number(target.xu || 0);
+      const afterXu = beforeXu + amount;
+      target.xu = afterXu;
       document.getElementById("gift-xu-amount").value = "";
       saveState();
       refreshAllUI();
       renderAdminPanel();
       renderTopupSection();
-      showToast(`Đã tặng ${amount} Xu cho ${target.name} (@${target.handle})!`, "success");
+      showToast(
+        `Đã tặng ${amount} Xu cho @${target.handle} (${beforeXu} Xu → ${afterXu} Xu)!`,
+        "success"
+      );
     }
 
     function createKeyItem() {
@@ -3926,6 +4328,22 @@
       document.getElementById("drawer-avatar-img").src = user.avatar;
       document.getElementById("drawer-user-name").textContent = user.name;
       document.getElementById("drawer-user-code").textContent = `@${user.handle} • ${roleText}`;
+
+      // Hiển thị badge số đơn chờ duyệt ngay trên nút Nạp tiền & Menu nếu có đơn pending
+      const pendingCount = isAnyAdmin(user)
+        ? (state.topupOrders || []).filter((o) => o.status === "pending").length
+        : (state.topupOrders || []).filter((o) => o.status === "pending" && o.userId === user.id).length;
+
+      const headerBadge = document.getElementById("header-pending-badge");
+      const drawerBadge = document.getElementById("drawer-pending-badge");
+      if (headerBadge) {
+        headerBadge.textContent = String(pendingCount);
+        headerBadge.classList.toggle("hidden", pendingCount === 0);
+      }
+      if (drawerBadge) {
+        drawerBadge.textContent = String(pendingCount);
+        drawerBadge.classList.toggle("hidden", pendingCount === 0);
+      }
 
       document.getElementById("nav-vault-btn").classList.toggle("hidden", !isSupremeAdmin(user));
       document.getElementById("nav-admin-btn").classList.toggle("hidden", !isAnyAdmin(user));
