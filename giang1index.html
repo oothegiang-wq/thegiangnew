@@ -2,206 +2,1076 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nguyễn Thế Giang</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Giang • Kho Gói & Kích Hoạt</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-black: #05080d;
+      --bg-dark: #0a101a;
+      --bg-card: #0e1726;
+      --ice-blue: #67e8f9;
+      --ice-bright: #a5f3fc;
+      --ice-deep: #0284c7;
+      --ice-border: rgba(103, 232, 249, 0.35);
+      --ice-glow: 0 0 22px rgba(103, 232, 249, 0.25);
+      --text-main: #f0f9ff;
+      --text-sub: #94a3b8;
+      --success: #34d399;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(103, 232, 249, 0.18), transparent 52%),
+        linear-gradient(180deg, #060b14 0%, #04060a 100%);
+      color: var(--text-main);
       min-height: 100vh;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #121024;
-      color: #fff;
+      padding-bottom: 96px;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+    }
+
+    .topbar {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .box {
-      width: 100%;
-      max-width: 400px;
-      background: #1e1a38;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 20px;
-      padding: 24px;
-    }
-    .logo {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 14px;
-      border-radius: 20px;
-      background: #7c3aed;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 38px;
-      font-weight: 800;
-    }
-    h1, h2 { text-align: center; margin-bottom: 8px; }
-    p.sub { text-align: center; color: #cbd5e1; font-size: 14px; margin-bottom: 18px; }
-    label { display: block; font-size: 13px; margin-bottom: 6px; color: #e2e8f0; }
-    input {
-      width: 100%;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
       padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(14, 23, 38, 0.88);
+      border: 1px solid var(--ice-border);
+      box-shadow: var(--ice-glow);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: var(--ice-bright);
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .btn-ghost {
+      background: rgba(103, 232, 249, 0.1);
+      color: var(--ice-bright);
+      border: 1px solid var(--ice-border);
       border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: #100d20;
-      color: #fff;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 16px 13px 40px;
+      border-radius: 16px;
+      border: 1px solid var(--ice-border);
+      background: rgba(10, 16, 26, 0.92);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      box-shadow: inset 0 0 12px rgba(103, 232, 249, 0.08);
+    }
+
+    .search-input:focus {
+      border-color: var(--ice-blue);
+      box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.16);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
       font-size: 15px;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pkg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pkg-card {
+      background: linear-gradient(165deg, rgba(16, 28, 46, 0.95), rgba(8, 12, 20, 0.98));
+      border: 1px solid var(--ice-border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--ice-glow);
+    }
+
+    .pkg-card[data-code*="#003"] {
+      padding: 14px 15px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(16, 36, 56, 0.94), rgba(9, 15, 25, 0.98));
+    }
+
+    .pkg-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .pkg-code {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--bg-black);
+      background: linear-gradient(90deg, var(--ice-blue), var(--ice-bright));
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .pkg-tag {
+      font-size: 11.5px;
+      color: var(--ice-bright);
+      background: rgba(103, 232, 249, 0.1);
+      border: 1px solid rgba(103, 232, 249, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .app-banner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+      padding: 10px;
+      border-radius: 16px;
+      background: rgba(5, 8, 13, 0.75);
+      border: 1px solid rgba(103, 232, 249, 0.18);
+    }
+
+    .app-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .app-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .ic-locket { background: linear-gradient(135deg, #f59e0b, #fde047); color: #111; }
+    .ic-spotify { background: linear-gradient(135deg, #10b981, #065f46); color: #fff; }
+    .ic-youtube { background: linear-gradient(135deg, #ef4444, #7f1d1d); color: #fff; }
+    .ic-soundcloud { background: linear-gradient(135deg, #fb923c, #c2410c); color: #fff; }
+
+    .pkg-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .pkg-desc {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.45;
       margin-bottom: 14px;
     }
-    button {
-      width: 100%;
-      padding: 12px;
+
+    .pkg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(103, 232, 249, 0.15);
+    }
+
+    .pkg-price {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ice-bright);
+    }
+
+    .btn-ice {
+      background: linear-gradient(135deg, var(--ice-bright), var(--ice-blue));
+      color: #041018;
       border: none;
-      border-radius: 12px;
-      background: #7c3aed;
-      color: #fff;
-      font-size: 15px;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(103, 232, 249, 0.28);
+    }
+
+    .btn-ice:active {
+      transform: scale(0.98);
+    }
+
+    .empty-search {
+      text-align: center;
+      padding: 36px 18px;
+      border-radius: 20px;
+      border: 1px dashed var(--ice-border);
+      color: var(--text-sub);
+      font-size: 13.5px;
+      display: none;
+    }
+
+    .pay-card {
+      background: linear-gradient(165deg, rgba(15, 27, 45, 0.96), rgba(7, 11, 18, 0.99));
+      border: 1px solid var(--ice-border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--ice-glow);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(5, 8, 13, 0.85);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid rgba(103, 232, 249, 0.2);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      margin-top: 6px;
     }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-gray { background: #334155; }
-    .err { color: #f87171; font-size: 13px; text-align: center; min-height: 18px; margin-top: 8px; }
-    .info { background: rgba(255,255,255,0.06); padding: 12px; border-radius: 12px; text-align: center; margin-bottom: 14px; font-size: 14px; }
-    .hidden { display: none; }
+
+    .tab-btn.active {
+      background: rgba(103, 232, 249, 0.18);
+      color: var(--ice-bright);
+      border: 1px solid rgba(103, 232, 249, 0.35);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .summary-box {
+      background: rgba(6, 11, 20, 0.85);
+      border: 1px solid rgba(103, 232, 249, 0.22);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: var(--text-sub);
+    }
+
+    .summary-row:last-child {
+      margin-bottom: 0;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(103, 232, 249, 0.22);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ice-bright);
+    }
+
+    .voucher-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .voucher-input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--ice-border);
+      background: var(--bg-black);
+      color: #fff;
+      font-size: 13.5px;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .status-msg {
+      font-size: 12px;
+      min-height: 18px;
+      margin-bottom: 12px;
+    }
+
+    .qr-wrap {
+      margin-top: 12px;
+      text-align: center;
+      background: rgba(6, 11, 20, 0.92);
+      border: 1px solid var(--ice-border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .qr-img {
+      width: 210px;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid var(--ice-bright);
+      background: #fff;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .qr-owner {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .qr-amount-under {
+      margin-top: 6px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ice-bright);
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .guide-list li {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(6, 11, 20, 0.8);
+      border: 1px solid rgba(103, 232, 249, 0.18);
+    }
+
+    .guide-list b {
+      color: var(--ice-bright);
+    }
+
+    .final-sheet {
+      background-color: #071320;
+      background-image:
+        radial-gradient(circle at top, rgba(103, 232, 249, 0.18), rgba(5, 8, 13, 0.92) 72%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cpath fill='%2367e8f9' fill-opacity='0.16' d='M34 56.5l-3.4-3.1C18.5 42.4 10.5 35.1 10.5 26.2 10.5 19 16.1 13.5 23.3 13.5c4.1 0 8.1 1.9 10.7 5 2.6-3.1 6.6-5 10.7-5 7.2 0 12.8 5.5 12.8 12.7 0 8.9-8 16.2-20.1 27.2L34 56.5z'/%3E%3C/svg%3E");
+      background-size: cover, 68px 68px;
+      border: 1.5px solid var(--ice-blue);
+      border-radius: 26px;
+      padding: 20px 16px;
+      box-shadow: 0 0 36px rgba(103, 232, 249, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .heart-floating-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .heart-float-item {
+      position: absolute;
+      bottom: -24px;
+      color: rgba(165, 243, 252, 0.34);
+      animation: floatHeartUp 6.5s linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatHeartUp {
+      0% { transform: translateY(0) scale(0.85); opacity: 0; }
+      20% { opacity: 0.85; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(-440px) scale(1.15); opacity: 0; }
+    }
+
+    .final-sheet > *:not(.heart-floating-layer) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(103, 232, 249, 0.14);
+      border: 1px solid var(--ice-border);
+      color: var(--ice-bright);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .heart-quote-banner {
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 18px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.36), rgba(6, 182, 212, 0.18), rgba(15, 23, 42, 0.92));
+      border: 1.5px solid #a5f3fc;
+      box-shadow:
+        0 0 24px rgba(103, 232, 249, 0.5),
+        0 10px 24px rgba(0, 0, 0, 0.55),
+        inset 0 0 14px rgba(224, 242, 254, 0.24);
+      animation: quoteCardPulse 2.4s ease-in-out infinite;
+    }
+
+    .heart-quote-text {
+      display: inline-block;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      line-height: 1.3;
+      background: linear-gradient(90deg, #ffffff 0%, #a5f3fc 45%, #fef08a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 10px rgba(103, 232, 249, 0.7));
+      animation: quoteTextScale 2.4s ease-in-out infinite;
+    }
+
+    @keyframes quoteCardPulse {
+      0%, 100% {
+        box-shadow: 0 0 18px rgba(103, 232, 249, 0.4), 0 10px 24px rgba(0, 0, 0, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 32px rgba(165, 243, 252, 0.75), 0 12px 28px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    @keyframes quoteTextScale {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .the-giang-banner {
+      margin: 12px 0 16px;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.28), rgba(103, 232, 249, 0.22), rgba(2, 132, 199, 0.28));
+      border: 1px solid var(--ice-blue);
+      text-align: center;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .ios-card {
+      background: rgba(6, 11, 20, 0.88);
+      border: 1px solid rgba(103, 232, 249, 0.25);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .ios-card h4 {
+      font-size: 13.5px;
+      color: var(--ice-bright);
+      margin-bottom: 10px;
+    }
+
+    .ios-card ul {
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    .ios-card li {
+      margin-bottom: 6px;
+    }
+
+    .floating-chat-bubble {
+      position: fixed !important;
+      right: 16px !important;
+      bottom: 18px !important;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(135deg, var(--ice-bright), var(--ice-deep));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 20px rgba(103, 232, 249, 0.55);
+      z-index: 2147483647 !important;
+      cursor: pointer;
+      border: none;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .floating-chat-bubble img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #0f172a;
+    }
+
+    .chat-badge-dot {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #38bdf8;
+      color: #041018;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #05080d;
+    }
   </style>
 </head>
 <body>
-  <div id="loginBox" class="box">
-    <div class="logo">G</div>
-    <h1>Nguyễn Thế Giang</h1>
-    <p class="sub">Mỗi key chỉ dùng được 1 lần</p>
-    <form id="loginForm">
-      <label for="nick">Biệt danh</label>
-      <input id="nick" type="text" placeholder="Nhập biệt danh..." />
-      <label for="keyInput">Mã truy cập</label>
-      <input id="keyInput" type="text" placeholder="Nhập mã key..." />
-      <button type="submit">Đăng nhập</button>
-      <div id="errMsg" class="err"></div>
-    </form>
+  <div class="app-container">
+    <header class="topbar">
+      <div>
+        <div class="brand-title">❄️ GIANG ICE STORE</div>
+        <div class="brand-sub">Chọn gói • Áp mã • Kích hoạt nhanh</div>
+      </div>
+      <button id="backBtn" class="btn-ghost" style="display: none;" onclick="handleBackButton()">← Quay lại</button>
+    </header>
+
+    <div id="searchWrap" class="search-box">
+      <span class="search-icon">🔍</span>
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="Tìm gói (#001, #002, #003, Locket, Spotify...)"
+        oninput="filterPackages()"
+      />
+    </div>
+
+    <!-- MÀN 1: DANH SÁCH 3 GÓI -->
+    <section id="screen-packages" class="screen active">
+      <div id="pkgList" class="pkg-list">
+        <!-- Gói #001 -->
+        <article class="pkg-card" data-code="#001 001" data-name="locket gold spotify youtube soundcloud">
+          <div class="pkg-top-row">
+            <span class="pkg-code">#001</span>
+            <span class="pkg-tag">❄️ Combo Full 4 App</span>
+          </div>
+          <div class="app-banner">
+            <div class="app-item"><div class="app-icon ic-locket">💛</div><span>Locket</span></div>
+            <div class="app-item"><div class="app-icon ic-spotify">🎧</div><span>Spotify</span></div>
+            <div class="app-item"><div class="app-icon ic-youtube">▶️</div><span>YouTube</span></div>
+            <div class="app-item"><div class="app-icon ic-soundcloud">☁️</div><span>SoundCloud</span></div>
+          </div>
+          <h2 class="pkg-title">Locket Gold + Spotify + YouTube + SoundCloud</h2>
+          <p class="pkg-desc">Mở khóa trọn bộ tính năng nâng cao cho Locket Gold, Spotify, YouTube và SoundCloud.</p>
+          <div class="pkg-footer">
+            <div>
+              <div style="font-size: 11px; color: var(--text-sub);">Giá gói #001</div>
+              <div class="pkg-price">50.000đ</div>
+            </div>
+            <button class="btn-ice" onclick="selectPackage('#001', 'Locket Gold + Spotify + YouTube + SoundCloud', 50000)">Chọn gói này</button>
+          </div>
+        </article>
+
+        <!-- Gói #002 -->
+        <article class="pkg-card" data-code="#002 002" data-name="locket gold spotify youtube soundcloud">
+          <div class="pkg-top-row">
+            <span class="pkg-code">#002</span>
+            <span class="pkg-tag">⚡ Gói Tiết Kiệm</span>
+          </div>
+          <div class="app-banner">
+            <div class="app-item"><div class="app-icon ic-locket">💛</div><span>Locket</span></div>
+            <div class="app-item"><div class="app-icon ic-spotify">🎧</div><span>Spotify</span></div>
+            <div class="app-item"><div class="app-icon ic-youtube">▶️</div><span>YouTube</span></div>
+            <div class="app-item"><div class="app-icon ic-soundcloud">☁️</div><span>SoundCloud</span></div>
+          </div>
+          <h2 class="pkg-title">Locket Gold + Spotify + YouTube + SoundCloud</h2>
+          <p class="pkg-desc">Trải nghiệm đầy đủ bộ ứng dụng Locket Gold, Spotify, YouTube và SoundCloud với chi phí tối ưu.</p>
+          <div class="pkg-footer">
+            <div>
+              <div style="font-size: 11px; color: var(--text-sub);">Giá gói #002</div>
+              <div class="pkg-price">20.000đ</div>
+            </div>
+            <button class="btn-ice" onclick="selectPackage('#002', 'Locket Gold + Spotify + YouTube + SoundCloud', 20000)">Chọn gói này</button>
+          </div>
+        </article>
+
+        <!-- Gói #003 (Miễn phí - chỉ hiện mã nhận gói - key 222008 dùng nhiều lần) -->
+        <article class="pkg-card" data-code="#003 003 222008" data-name="003 mien phi free 222008">
+          <div class="pkg-top-row">
+            <span class="pkg-code">#003</span>
+            <span class="pkg-tag">🎁 Miễn Phí • Dùng Nhiều Lần</span>
+          </div>
+          <div class="pkg-footer" style="border-top: none; padding-top: 2px; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <div style="font-size: 11.5px; color: var(--text-sub);">Mã nhận gói: <b>#003</b></div>
+              <div class="pkg-price">Miễn phí</div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; width: 100%;">
+              <input
+                type="text"
+                id="pkg003KeyInput"
+                placeholder="Nhập key gói #003"
+                style="flex: 1; background: var(--bg-black); border: 1px solid var(--ice-border); border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none;"
+              />
+              <button class="btn-ice" onclick="redeemPkg003WithKey()">Nhận gói</button>
+            </div>
+            <div id="pkg003Msg" style="font-size: 12px; width: 100%; min-height: 16px;"></div>
+          </div>
+        </article>
+      </div>
+
+      <div id="emptySearch" class="empty-search">Không tìm thấy gói phù hợp. Thử tìm <b>#001</b>, <b>#002</b> hoặc <b>#003</b>.</div>
+    </section>
+
+    <!-- MÀN 2: THANH TOÁN & MÃ GIẢM GIÁ -->
+    <section id="screen-payment" class="screen">
+      <div class="pay-card">
+        <div class="tabs">
+          <button id="tabBtnPay" class="tab-btn active" onclick="switchTab('pay')">💳 Thanh toán</button>
+          <button id="tabBtnGuide" class="tab-btn" onclick="switchTab('guide')">📘 Hướng dẫn</button>
+        </div>
+
+        <div id="tab-pay" class="tab-panel active">
+          <div class="summary-box">
+            <div class="summary-row">
+              <span>Gói đã chọn:</span>
+              <strong id="payPkgLabel" style="color: #fff;">—</strong>
+            </div>
+            <div class="summary-row">
+              <span>Giá gốc:</span>
+              <span id="payBasePrice">0đ</span>
+            </div>
+            <div class="summary-row">
+              <span>Giảm giá:</span>
+              <span id="payDiscountText" style="color: var(--success);">0đ (0%)</span>
+            </div>
+            <div class="summary-row">
+              <span>Cần thanh toán:</span>
+              <span id="payFinalPrice">0đ</span>
+            </div>
+          </div>
+
+          <div class="voucher-row">
+            <input type="text" id="voucherInput" class="voucher-input" placeholder="Nhập mã giảm giá (10% - 100%)" />
+            <button class="btn-ice" onclick="applyVoucher()">Áp mã</button>
+          </div>
+          <div id="voucherStatus" class="status-msg"></div>
+
+          <div class="qr-wrap">
+            <img src="./IMG_8766.jpeg" alt="QR Thanh Toán NGUYEN THE GIANG" class="qr-img" />
+            <div class="qr-owner">NGUYEN THE GIANG</div>
+            <div id="qrAmountDisplay" class="qr-amount-under">Số tiền: 0đ</div>
+          </div>
+        </div>
+
+        <div id="tab-guide" class="tab-panel">
+          <ul class="guide-list">
+            <li><b>Bước 1:</b> Nhập mã giảm giá hợp lệ (từ <b>10% đến 90%</b> sẽ tự động trừ trực tiếp vào số tiền hiển thị ngay dưới mã QR).</li>
+            <li><b>Bước 2:</b> Quét mã QR của <b>NGUYEN THE GIANG</b> và chuyển đúng số tiền hiển thị dưới mã QR.</li>
+            <li><b>Bước 3:</b> Nếu có mã <b>100%</b>, hệ thống sẽ chuyển thẳng tới màn hình đích của gói.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN 3: ĐÍCH RIÊNG TỪNG GÓI (NỀN TRÁI TIM • KHÔNG ĐẾM NGƯỢC 20S) -->
+    <section id="screen-final" class="screen">
+      <div class="final-sheet">
+        <div class="heart-floating-layer" aria-hidden="true">
+          <span class="heart-float-item" style="left: 10%; font-size: 16px; animation-delay: 0s;">🩵</span>
+          <span class="heart-float-item" style="left: 28%; font-size: 22px; animation-delay: 1.4s;">💙</span>
+          <span class="heart-float-item" style="left: 52%; font-size: 18px; animation-delay: 2.7s;">🤍</span>
+          <span class="heart-float-item" style="left: 73%; font-size: 24px; animation-delay: 0.8s;">🩵</span>
+          <span class="heart-float-item" style="left: 88%; font-size: 15px; animation-delay: 3.6s;">💙</span>
+        </div>
+
+        <div style="text-align: center;">
+          <div class="brand-badge">✅ KÍCH HOẠT THÀNH CÔNG</div>
+          <h2 style="font-size: 20px; font-weight: 800; color: #fff;">Trải nghiệm ngay hôm nay!</h2>
+          <p id="finalPkgSubtitle" style="font-size: 12.5px; color: var(--text-sub); margin-top: 4px;">
+            Liên kết cấu hình riêng cho gói của bạn đã sẵn sàng
+          </p>
+        </div>
+
+        <div class="heart-quote-banner">
+          <span class="heart-quote-text">✨ 🩵 Có Làm Mới Cho Ăn Nhé 🩵 ✨</span>
+        </div>
+
+        <div class="the-giang-banner" onclick="triggerPackageTarget()">
+          <span>🌐</span>
+          <span>The Giang</span>
+          <span>👆</span>
+        </div>
+
+        <div class="ios-card">
+          <h4>📲 Hướng dẫn cài cấu hình trên iPhone / iOS</h4>
+          <ul>
+            <li>Nếu trình duyệt hỏi <b>"Trang web này đang cố tải về một hồ sơ cấu hình"</b>, hãy chọn <b>Cho phép (Allow)</b>.</li>
+            <li>Mở <b>Cài đặt (Settings)</b> → chọn <b>Đã tải về hồ sơ (Profile Downloaded)</b> ở ngay đầu trang.</li>
+            <li>Nhấn <b>Cài đặt (Install)</b> ở góc trên bên phải và nhập mật mã máy để hoàn tất.</li>
+            <li>Vào lại <b>Cài đặt chung → Giới thiệu → Cài đặt tin cậy chứng nhận</b> và bật tin cậy nếu được yêu cầu.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <div id="innerBox" class="box hidden">
-    <div class="logo">G</div>
-    <h2 id="helloText">Chào bạn</h2>
-    <p class="sub">Đang tự động mở liên kết...</p>
-    <div id="statusBox" class="info">Đang mở link...</div>
-    <button id="claimBtn" type="button">Nhận</button>
-    <button id="backBtn" type="button" class="btn-gray">Quay lại</button>
-  </div>
+  <!-- Bong bóng chat cố định mọi bước -->
+  <button
+    class="floating-chat-bubble"
+    title="Liên hệ Facebook"
+    aria-label="Liên hệ Facebook"
+    onclick="openFacebookChat()"
+  >
+    <img src="./avatar.jpg" alt="Avatar Giang" onerror="this.style.display='none'; this.parentElement.innerHTML='💬';" />
+    <span class="chat-badge-dot">f</span>
+  </button>
 
   <script>
-    const VALID_KEYS = ["CHYYTHOIOK", "KEYGIANG01", "KEYGIANG02","Chi","Thegiang","02/02/2008","GIANG","HAYHAY","2/2/2008"];
-    const TARGET_URL = "https://heylocket.xyz/g/QmB1hjaVwe";
-    const USED_KEYS_STORAGE = "giang_used_keys_v1";
+    // Cấu hình mã hóa Base64 nhẹ cho link đích từng gói (thay chuỗi Base64 theo link thực tế của bạn)
+    const ENCODED_TARGETS = {
+      "#001": "aHR0cHM6Ly9oZXlsb2NrZXQueHl6L2cvUW1CMWhqYVZ3ZQ==",
+      "#002": "aHR0cHM6Ly9leGFtcGxlLmNvbS9kaWNoLWdvLWkwMDI=",
+      "#003": "aHR0cHM6Ly9leGFtcGxlLmNvbS9kaWNoLWdvLWkwMDM="
+    };
 
-    const loginBox = document.getElementById("loginBox");
-    const innerBox = document.getElementById("innerBox");
-    const loginForm = document.getElementById("loginForm");
-    const nick = document.getElementById("nick");
-    const keyInput = document.getElementById("keyInput");
-    const errMsg = document.getElementById("errMsg");
-    const helloText = document.getElementById("helloText");
-    const statusBox = document.getElementById("statusBox");
-    const claimBtn = document.getElementById("claimBtn");
-    const backBtn = document.getElementById("backBtn");
+    // Mã hóa nhẹ mã giảm giá (từ 10% đến 90% và 100%)
+    const ENCODED_VOUCHERS = {
+      "R0lBTkc5MA==": 90,
+      "R0lBTkc4MA==": 80,
+      "R0lBTkc3MA==": 70,
+      "R0lBTkc2MA==": 60,
+      "R0lBTkc1MA==": 50,
+      "R0lBTkc0MA==": 40,
+      "R0lBTkMzMA==": 30,
+      "R0lBTkcyMA==": 20,
+      "R0lBTkcxMA==": 10,
+      "RlJFRTEwMA==": 100
+    };
 
-    let exitTimer = null;
+    const ENCODED_PKG_003_KEY = "MjIyMDA4"; // 222008
+    const FB_PROFILE_URL = "https://www.facebook.com/";
+    const USED_VOUCHER_STORAGE_KEY = "giang_used_vouchers_v1";
+    const SESSION_TOKEN_KEY = "giang_session_token_v1";
 
-    function getUsedKeys() {
+    let currentPkg = null;
+    let currentDiscountPercent = 0;
+
+    function decodeB64(b64) {
       try {
-        const raw = localStorage.getItem(USED_KEYS_STORAGE);
-        const list = raw ? JSON.parse(raw) : [];
-        return Array.isArray(list) ? list : [];
-      } catch {
+        return atob(b64);
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function encodeB64(str) {
+      try {
+        return btoa(str);
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function formatVND(amount) {
+      return Math.max(0, Math.round(amount)).toLocaleString("vi-VN") + "đ";
+    }
+
+    function getUsedVouchers() {
+      try {
+        const raw = localStorage.getItem(USED_VOUCHER_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
         return [];
       }
     }
 
-    function saveUsedKey(k) {
-      const list = getUsedKeys();
-      if (!list.includes(k)) {
-        list.push(k);
-        try {
-          localStorage.setItem(USED_KEYS_STORAGE, JSON.stringify(list));
-        } catch {}
+    function markVoucherUsed(code) {
+      const list = getUsedVouchers();
+      if (!list.includes(code)) {
+        list.push(code);
+        localStorage.setItem(USED_VOUCHER_STORAGE_KEY, JSON.stringify(list));
       }
     }
 
-    function goLogin() {
-      if (exitTimer) {
-        clearInterval(exitTimer);
-        exitTimer = null;
-      }
-      innerBox.classList.add("hidden");
-      loginBox.classList.remove("hidden");
-      keyInput.value = "";
-      errMsg.textContent = "";
+    function issueSessionToken(pkgCode) {
+      const token = `${pkgCode}|${Date.now()}|${Math.random().toString(36).slice(2, 9)}`;
+      sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+      return token;
     }
 
-    function openTargetLink() {
-      const opened = window.open(TARGET_URL, "_blank", "noopener,noreferrer");
-      if (!opened) {
-        window.location.href = TARGET_URL;
+    function hasValidSessionToken() {
+      const t = sessionStorage.getItem(SESSION_TOKEN_KEY);
+      return typeof t === "string" && t.includes("|");
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add("active");
+
+      const backBtn = document.getElementById("backBtn");
+      const searchWrap = document.getElementById("searchWrap");
+
+      if (screenId === "screen-packages") {
+        backBtn.style.display = "none";
+        searchWrap.style.display = "block";
+      } else {
+        backBtn.style.display = "inline-block";
+        searchWrap.style.display = "none";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleBackButton() {
+      const finalActive = document.getElementById("screen-final").classList.contains("active");
+      if (finalActive) {
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+        showScreen("screen-packages");
+        return;
+      }
+      showScreen("screen-packages");
+    }
+
+    function filterPackages() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cards = document.querySelectorAll(".pkg-card");
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const code = (card.dataset.code || "").toLowerCase();
+        const name = (card.dataset.name || "").toLowerCase();
+        const match = !q || code.includes(q) || name.includes(q);
+        card.style.display = match ? "" : "none";
+        if (match) visibleCount++;
+      });
+
+      document.getElementById("emptySearch").style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    function selectPackage(code, name, price) {
+      currentPkg = { code, name, price };
+      currentDiscountPercent = 0;
+      issueSessionToken(code);
+
+      document.getElementById("voucherInput").value = "";
+      document.getElementById("voucherStatus").textContent = "";
+      document.getElementById("payPkgLabel").textContent = `${code} • ${name}`;
+      document.getElementById("payBasePrice").textContent = formatVND(price);
+
+      updatePaymentSummary();
+      switchTab("pay");
+      showScreen("screen-payment");
+    }
+
+    function updatePaymentSummary() {
+      if (!currentPkg) return;
+      const base = currentPkg.price;
+      const discountAmount = Math.round((base * currentDiscountPercent) / 100);
+      const finalAmount = Math.max(0, base - discountAmount);
+
+      document.getElementById("payDiscountText").textContent =
+        `-${formatVND(discountAmount)} (${currentDiscountPercent}%)`;
+      document.getElementById("payFinalPrice").textContent = formatVND(finalAmount);
+      document.getElementById("qrAmountDisplay").textContent = `Số tiền: ${formatVND(finalAmount)}`;
+    }
+
+    function applyVoucher() {
+      if (!currentPkg) return;
+      const inputEl = document.getElementById("voucherInput");
+      const statusEl = document.getElementById("voucherStatus");
+      const rawCode = inputEl.value.trim().toUpperCase();
+
+      if (!rawCode) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Vui lòng nhập mã giảm giá.";
+        return;
+      }
+
+      const usedList = getUsedVouchers();
+      if (usedList.includes(rawCode)) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Mã giảm giá này đã được sử dụng trên trình duyệt này.";
+        return;
+      }
+
+      const encoded = encodeB64(rawCode);
+      const percent = ENCODED_VOUCHERS[encoded];
+
+      if (!percent) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Mã giảm giá không hợp lệ.";
+        return;
+      }
+
+      markVoucherUsed(rawCode);
+      currentDiscountPercent = percent;
+      updatePaymentSummary();
+
+      if (percent >= 100) {
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = "Áp mã 100% thành công! Đang chuyển tới trang đích...";
+        setTimeout(() => {
+          enterFinalScreen();
+        }, 350);
+      } else {
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = `Áp mã giảm ${percent}% thành công! Số tiền đã cập nhật dưới mã QR.`;
       }
     }
 
-    function startExitCountdown() {
-      if (exitTimer) {
-        clearInterval(exitTimer);
-        exitTimer = null;
+    function redeemPkg003WithKey() {
+      const inputEl = document.getElementById("pkg003KeyInput");
+      const msgEl = document.getElementById("pkg003Msg");
+      const enteredKey = inputEl.value.trim();
+      const validKey = decodeB64(ENCODED_PKG_003_KEY);
+
+      if (enteredKey !== validKey) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = "Key gói #003 không chính xác.";
+        return;
       }
-      let sec = 10;
-      statusBox.textContent = "Đã mở link. Tự thoát sau " + sec + "s...";
-      exitTimer = setInterval(() => {
-        sec -= 1;
-        statusBox.textContent = "Đã mở link. Tự thoát sau " + Math.max(0, sec) + "s...";
-        if (sec <= 0) {
-          clearInterval(exitTimer);
-          exitTimer = null;
-          goLogin();
-        }
-      }, 1000);
+
+      currentPkg = {
+        code: "#003",
+        name: "Gói miễn phí #003",
+        price: 0
+      };
+      inputEl.value = "";
+      msgEl.style.color = "var(--success)";
+      msgEl.textContent = "Xác nhận key thành công! Đang mở trang đích gói #003...";
+
+      setTimeout(() => {
+        enterFinalScreen();
+      }, 250);
     }
 
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = nick.value.trim();
-      const k = keyInput.value.trim().toUpperCase();
+    function enterFinalScreen() {
+      if (!currentPkg) {
+        currentPkg = { code: "#001", name: "Locket Gold + Spotify + YouTube + SoundCloud", price: 50000 };
+      }
+      issueSessionToken(currentPkg.code);
+      document.getElementById("finalPkgSubtitle").textContent =
+        `Đang kích hoạt cho gói ${currentPkg.code} • ${currentPkg.name}`;
+      showScreen("screen-final");
+      triggerPackageTarget();
+    }
 
-      if (!name) {
-        errMsg.textContent = "Vui lòng nhập biệt danh.";
+    function triggerPackageTarget() {
+      if (!hasValidSessionToken() || !currentPkg) {
+        showScreen("screen-packages");
         return;
       }
-      if (!k) {
-        errMsg.textContent = "Vui lòng nhập mã key.";
-        return;
+      const b64Target = ENCODED_TARGETS[currentPkg.code] || ENCODED_TARGETS["#001"];
+      const url = decodeB64(b64Target);
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
       }
-      if (!VALID_KEYS.includes(k)) {
-        errMsg.textContent = "Liên hệ admin Giang để lấy key";
-        return;
-      }
-      if (getUsedKeys().includes(k)) {
-        errMsg.textContent = "Key này đã được sử dụng. Liên hệ admin Giang để lấy key mới.";
-        return;
-      }
+    }
 
-      saveUsedKey(k);
-      errMsg.textContent = "";
-      helloText.textContent = "Chào " + name;
-      loginBox.classList.add("hidden");
-      innerBox.classList.remove("hidden");
-      claimBtn.disabled = true;
-      claimBtn.textContent = "Đã nhận";
+    function switchTab(tab) {
+      document.getElementById("tabBtnPay").classList.toggle("active", tab === "pay");
+      document.getElementById("tabBtnGuide").classList.toggle("active", tab === "guide");
+      document.getElementById("tab-pay").classList.toggle("active", tab === "pay");
+      document.getElementById("tab-guide").classList.toggle("active", tab === "guide");
+    }
 
-      openTargetLink();
-      startExitCountdown();
+    function openFacebookChat() {
+      window.open(FB_PROFILE_URL, "_blank", "noopener,noreferrer");
+    }
+
+    // Chống chia sẻ link hoặc nhảy thẳng vào màn hình đích khi chưa có phiên hợp lệ
+    window.addEventListener("hashchange", () => {
+      if (window.location.hash.includes("final") && !hasValidSessionToken()) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        showScreen("screen-packages");
+      }
     });
 
-    claimBtn.addEventListener("click", openTargetLink);
-    backBtn.addEventListener("click", goLogin);
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("share") || params.has("final") || window.location.hash.includes("final")) {
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+        history.replaceState(null, "", window.location.pathname);
+        showScreen("screen-packages");
+      }
+    });
   </script>
 </body>
 </html>
