@@ -165,10 +165,10 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full px-3 pointer-events-none"></div>
 
   <!-- =====================================================================
-       LOGIN VIEW (SHOWN WHEN NOT AUTHENTICATED)
+       AUTH VIEW: ĐĂNG NHẬP & TẠO TÀI KHOẢN (WITH SUPREME ADMIN PIN 222008)
        ===================================================================== -->
   <section id="login-view" class="relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-6">
-    <div class="w-full max-w-lg glass-card rainbow-border-animated rounded-3xl p-6 sm:p-8 space-y-6">
+    <div class="w-full max-w-md glass-card rainbow-border-animated rounded-3xl p-6 sm:p-8 space-y-6">
       <div class="text-center space-y-2">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tracking-wide text-cyan-200">
           <span>❄️</span>
@@ -178,48 +178,95 @@
         <h1 class="text-2xl sm:text-3xl font-black tracking-tight neon-text-rainbow">
           NGUYỄN THẾ GIANG PORTAL
         </h1>
-        <p class="text-xs sm:text-sm text-slate-300">
-          Quản Trị Tối Cao: <span class="font-bold text-pink-300">nguyenthegiang22</span> / <span class="font-bold text-cyan-300">thegiang2008</span>
+        <p id="auth-subtitle" class="text-xs sm:text-sm text-slate-300">
+          Đăng nhập tài khoản để tiếp tục
         </p>
       </div>
 
-      <form id="login-form" class="space-y-4">
+      <!-- Chuyển đổi Tab Đăng Nhập / Tạo Tài Khoản -->
+      <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-950/75 border border-white/10">
+        <button
+          type="button"
+          id="auth-tab-login"
+          onclick="switchAuthMode('login')"
+          class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-pink-500 to-cyan-400 text-slate-950 transition cursor-pointer"
+        >
+          Đăng Nhập
+        </button>
+        <button
+          type="button"
+          id="auth-tab-register"
+          onclick="switchAuthMode('register')"
+          class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white transition cursor-pointer"
+        >
+          Tạo Tài Khoản
+        </button>
+      </div>
+
+      <!-- FORM ĐĂNG NHẬP -->
+      <form id="login-form" class="space-y-4" novalidate>
         <div>
           <label for="login-identifier" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-            Tên nick / Mã nick / ID Quản Trị hoặc Key
+            Tài khoản
           </label>
           <input
             id="login-identifier"
             type="text"
-            required
-            placeholder="VD: nguyenthegiang22, thegiang2008 hoặc tên nick của bạn..."
+            autocomplete="username"
+            placeholder="Nhập tên tài khoản..."
             class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 transition"
           />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="login-display-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Tên hiển thị (tùy chọn)
-            </label>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Mật khẩu
+          </label>
+          <div class="relative">
             <input
-              id="login-display-name"
-              type="text"
-              placeholder="VD: Minh Khôi..."
-              class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-400/30 transition"
+              id="login-password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Nhập mật khẩu..."
+              class="w-full rounded-2xl bg-slate-950/75 border border-white/15 pl-4 pr-11 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-400/30 transition"
             />
+            <button
+              type="button"
+              data-toggle-pw="login-password"
+              aria-label="Hiện hoặc ẩn mật khẩu"
+              class="toggle-pw-btn absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm px-1.5 py-1 cursor-pointer"
+            >
+              👁️
+            </button>
           </div>
-          <div>
-            <label for="login-key" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Mã Key kích hoạt gói (nếu có)
-            </label>
-            <input
-              id="login-key"
-              type="text"
-              placeholder="VD: VIP-KEY-2026..."
-              class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-400/30 transition"
-            />
-          </div>
+        </div>
+
+        <!-- Mã PIN bắt buộc khi đăng nhập tài khoản Quản Trị Tối Cao -->
+        <div id="supreme-pin-group" class="hidden">
+          <label for="login-pin" class="block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1.5">
+            Mã PIN Quản Trị Tối Cao
+          </label>
+          <input
+            id="login-pin"
+            type="password"
+            inputmode="numeric"
+            maxlength="12"
+            autocomplete="one-time-code"
+            placeholder="Nhập mã PIN..."
+            class="w-full rounded-2xl bg-slate-950/85 border border-amber-400/40 px-4 py-3 text-sm font-mono tracking-widest text-amber-200 placeholder-slate-500 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 transition"
+          />
+        </div>
+
+        <div>
+          <label for="login-key" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Mã Key kích hoạt gói (tùy chọn)
+          </label>
+          <input
+            id="login-key"
+            type="text"
+            placeholder="Nhập mã Key nếu có..."
+            class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-400/30 transition"
+          />
         </div>
 
         <div class="flex items-center justify-between pt-1">
@@ -230,24 +277,119 @@
               checked
               class="w-4 h-4 rounded accent-pink-500 cursor-pointer"
             />
-            <span class="font-medium">Lưu cho lần sau</span>
+            <span class="font-medium">Ghi nhớ đăng nhập</span>
           </label>
-          <span class="text-xs text-slate-400">Tự nhớ phiên đăng nhập</span>
+          <button
+            type="button"
+            onclick="switchAuthMode('register')"
+            class="text-xs font-semibold text-cyan-300 hover:underline cursor-pointer"
+          >
+            Chưa có tài khoản? Tạo mới
+          </button>
         </div>
 
+        <p id="login-error-msg" role="alert" class="hidden rounded-xl bg-rose-500/15 border border-rose-400/40 px-3.5 py-2 text-xs font-semibold text-rose-200"></p>
+
         <button
+          id="login-submit-btn"
           type="submit"
           class="w-full rounded-2xl py-3.5 px-5 font-bold text-sm sm:text-base text-white bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-400 hover:brightness-110 active:scale-[0.99] shadow-lg shadow-pink-500/25 transition cursor-pointer"
         >
-          Đăng Nhập Hệ Thống ✨
+          Đăng Nhập ✨
         </button>
       </form>
 
-      <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 text-xs text-slate-300 space-y-1">
-        <p class="font-semibold text-amber-300">💡 Hướng dẫn nhanh:</p>
-        <p>• Nhập <code class="text-cyan-300">nguyenthegiang22</code> hoặc <code class="text-cyan-300">thegiang2008</code> để vào thẳng quyền <strong>Quản Trị Tối Cao</strong>.</p>
-        <p>• Nhập tên bất kỳ để tạo/đăng nhập tài khoản thành viên và lưu phiên tự động nếu bật <strong>Lưu cho lần sau</strong>.</p>
-      </div>
+      <!-- FORM TẠO TÀI KHOẢN -->
+      <form id="register-form" class="hidden space-y-4" novalidate>
+        <div>
+          <label for="reg-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Tên tài khoản mới
+          </label>
+          <input
+            id="reg-username"
+            type="text"
+            autocomplete="username"
+            placeholder="Viết liền không dấu..."
+            class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 transition"
+          />
+        </div>
+
+        <div>
+          <label for="reg-display-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Tên hiển thị (tùy chọn)
+          </label>
+          <input
+            id="reg-display-name"
+            type="text"
+            maxlength="40"
+            placeholder="Tên hiển thị trong hệ thống..."
+            class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-400/30 transition"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="reg-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              Mật khẩu
+            </label>
+            <div class="relative">
+              <input
+                id="reg-password"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Tối thiểu 4 ký tự..."
+                class="w-full rounded-2xl bg-slate-950/75 border border-white/15 pl-3.5 pr-10 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-pink-400 transition"
+              />
+              <button
+                type="button"
+                data-toggle-pw="reg-password"
+                class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs px-1 py-1 cursor-pointer"
+              >
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-password-confirm" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              Nhập lại mật khẩu
+            </label>
+            <div class="relative">
+              <input
+                id="reg-password-confirm"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Xác nhận mật khẩu..."
+                class="w-full rounded-2xl bg-slate-950/75 border border-white/15 pl-3.5 pr-10 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-pink-400 transition"
+              />
+              <button
+                type="button"
+                data-toggle-pw="reg-password-confirm"
+                class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs px-1 py-1 cursor-pointer"
+              >
+                👁️
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p id="register-error-msg" role="alert" class="hidden rounded-xl bg-rose-500/15 border border-rose-400/40 px-3.5 py-2 text-xs font-semibold text-rose-200"></p>
+
+        <button
+          id="register-submit-btn"
+          type="submit"
+          class="w-full rounded-2xl py-3.5 px-5 font-bold text-sm sm:text-base text-white bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 hover:brightness-110 active:scale-[0.99] shadow-lg shadow-cyan-500/25 transition cursor-pointer"
+        >
+          Tạo Tài Khoản & Vào Hệ Thống ✨
+        </button>
+
+        <p class="text-center text-xs text-slate-400">
+          Đã có tài khoản?
+          <button type="button" onclick="switchAuthMode('login')" class="text-cyan-300 font-semibold hover:underline cursor-pointer">
+            Quay lại Đăng Nhập
+          </button>
+        </p>
+      </form>
     </div>
   </section>
 
@@ -260,7 +402,7 @@
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs sm:text-sm font-medium text-white">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="px-2 py-0.5 rounded-full bg-black/25 font-bold">Xin chào</span>
-          <span>Chào mừng đến hệ thống của <strong>Quản Trị Tối Cao Nguyễn Thế Giang</strong> (<code>nguyenthegiang22</code> / <code>thegiang2008</code>)!</span>
+          <span>Chào mừng bạn đến với hệ thống <strong>Nguyễn Thế Giang Portal</strong>!</span>
           <span id="welcome-countdown" class="px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">10s</span>
         </div>
         <button
@@ -451,7 +593,7 @@
           <div class="space-y-2 max-w-2xl">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-pink-200">
               <span>👑</span>
-              <span>Quản Trị Tối Cao: Nguyễn Thế Giang (nguyenthegiang22 / thegiang2008)</span>
+              <span>Quản Trị Tối Cao: Nguyễn Thế Giang</span>
             </div>
             <h2 class="text-2xl sm:text-3xl font-black text-white">
               Hệ Thống Gói Dịch Vụ & Tiện Ích Đa Năng
@@ -501,7 +643,7 @@
             <input
               id="discount-code-input"
               type="text"
-              placeholder="Nhập mã giảm giá (VD: GIANG10)..."
+              placeholder="Nhập mã giảm giá..."
               class="flex-1 sm:w-52 rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
             />
             <button
@@ -787,7 +929,7 @@
             <div>
               <h2 class="text-xl sm:text-2xl font-black text-pink-300">🔐 Kho Media Riêng Của Quản Trị Tối Cao</h2>
               <p class="text-xs sm:text-sm text-slate-300">
-                Mọi ảnh và video gửi trong thanh chat đều tự động lưu tại đây để chỉ Quản Trị Tối Cao (<code>nguyenthegiang22</code> / <code>thegiang2008</code>) xem lại & kiểm duyệt, kể cả khi chat chung đã reset sau 24 giờ.
+                Mọi ảnh và video gửi trong thanh chat đều tự động lưu tại đây để chỉ Quản Trị Tối Cao xem lại & kiểm duyệt, kể cả khi chat chung đã reset sau 24 giờ.
               </p>
             </div>
             <button
@@ -862,7 +1004,7 @@
             <h3 class="text-base font-black text-white">🔑 Tạo Key & Mã Giảm Giá</h3>
             <div class="space-y-3 text-xs">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input id="new-key-code" type="text" placeholder="Mã Key (VD: VIP50)" class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white" />
+                <input id="new-key-code" type="text" placeholder="Mã Key mới..." class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white" />
                 <select id="new-key-pkg" class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white"></select>
                 <select id="new-key-mode" class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white">
                   <option value="single">1 lần dùng</option>
@@ -875,12 +1017,12 @@
               <div id="admin-keys-list" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
 
               <div class="pt-2 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input id="new-promo-code" type="text" placeholder="Mã giảm (VD: GIAM20)" class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white" />
+                <input id="new-promo-code" type="text" placeholder="Mã giảm mới..." class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white" />
                 <select id="new-promo-type" class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white">
                   <option value="percent">Giảm theo %</option>
                   <option value="fixed">Giảm số tiền (VNĐ)</option>
                 </select>
-                <input id="new-promo-val" type="number" min="1" placeholder="Giá trị (VD: 20)" class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white" />
+                <input id="new-promo-val" type="number" min="1" placeholder="Giá trị..." class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white" />
               </div>
               <button type="button" onclick="createPromoCode()" class="w-full py-2 rounded-xl bg-amber-400/25 border border-amber-300/40 text-amber-200 font-extrabold cursor-pointer">
                 + Tạo Mã Giảm Giá
@@ -1112,10 +1254,13 @@
 
     // Supreme Admin identifiers (inviolable)
     const SUPREME_HANDLES = ["nguyenthegiang22", "thegiang2008"];
+    // SHA-256 hash of default Supreme Admin password ("Giang@2026")
+    const SUPREME_PASSWORD_HASH = "e0e74157379184802a38b7f4b2390b1089d81a8493c987448b51b84e22b5b8c2";
+    // SHA-256 hash of Supreme Admin PIN ("222008")
+    const SUPREME_PIN_HASH = "758d2d945cb8e3336e8c8154e3be6cd927462739cf46118051a89bf53e23f60f";
 
     /**
      * Placeholder hook for optional Firebase Realtime / Firestore synchronization.
-     * Replace or wire `syncStateToFirebase` / `listenFirebaseUpdates` when deploying with Firebase.
      */
     const FirebaseSyncHook = {
       enabled: false,
@@ -1127,7 +1272,6 @@
       },
       onStateChange(nextState) {
         if (!this.enabled) return;
-        // Hook placeholder: push `nextState` to your Firebase room/node here.
       }
     };
 
@@ -1220,7 +1364,6 @@
           idx++;
         }
       }
-      // Pinnacle 52nd skin costing exactly 1,000,000 Game Gold
       skins.push({
         id: "skin_52_supreme_gold",
         name: "Chí Tôn Hoàng Kim Vô Cực",
@@ -1246,6 +1389,8 @@
             altHandles: ["thegiang2008"],
             name: "Nguyễn Thế Giang",
             role: "supreme_admin",
+            passwordHash: SUPREME_PASSWORD_HASH,
+            pinHash: SUPREME_PIN_HASH,
             avatar: "https://placehold.co/200x200/1e1b4b/facc15?text=NTG",
             vnd: 500000,
             xu: 500,
@@ -1263,14 +1408,8 @@
           }
         },
         packages: JSON.parse(JSON.stringify(DEFAULT_PACKAGES)),
-        keys: [
-          { code: "GIANG-VIP50", packageId: "pkg_50k", mode: "multi", active: true, usedCount: 0 },
-          { code: "TICHXANH-100", packageId: "pkg_blue_tick", mode: "single", active: true, usedCount: 0 }
-        ],
-        promos: [
-          { code: "GIANG10", type: "percent", value: 10, active: true },
-          { code: "GIAM5K", type: "fixed", value: 5000, active: true }
-        ],
+        keys: [],
+        promos: [],
         topupOrders: [],
         qrImageUrl: "https://placehold.co/240x240/090d16/22d3ee?text=QR+NTG",
         chat: {
@@ -1288,7 +1427,7 @@
             }
           ]
         },
-        privateMediaVault: [], // Only visible to supreme_admin
+        privateMediaVault: [],
         settings: {
           allowText: true,
           allowImage: true,
@@ -1330,10 +1469,12 @@
     let activeTab = "home";
     let topupCurrency = "VND";
     let appliedPromoCode = "";
-    let pendingChatAttachment = null; // { kind: 'image'|'video', dataUrl, name }
+    let pendingChatAttachment = null;
     let welcomeTimeoutId = null;
     let welcomeIntervalId = null;
     let gpsWatchId = null;
+    let loginFailCount = 0;
+    let loginLockedUntil = 0;
 
     function saveState() {
       try {
@@ -1453,40 +1594,280 @@
     }
 
     /* =========================================================================
-       6. AUTHENTICATION, REMEMBER SESSION & 10s WELCOME BANNER
+       6. AUTHENTICATION, SUPREME PIN (222008), REGISTRATION & 10s BANNER
        ========================================================================= */
-    function handleLoginSubmit(e) {
-      e.preventDefault();
-      const rawId = document.getElementById("login-identifier").value.trim();
-      const customName = document.getElementById("login-display-name").value.trim();
-      const keyCode = document.getElementById("login-key").value.trim();
-      const remember = document.getElementById("login-remember").checked;
+    async function sha256Hex(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(String(text));
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
 
-      if (!rawId) {
-        showToast("Vui lòng nhập tên nick hoặc ID đăng nhập.", "warn");
+    function normalizeLoginHandle(raw) {
+      return String(raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^@+/, "")
+        .replace(/\s+/g, "_");
+    }
+
+    function setAuthError(boxId, msg) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      if (!msg) {
+        box.textContent = "";
+        box.classList.add("hidden");
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    function syncSupremePinVisibility() {
+      const idVal = normalizeLoginHandle(document.getElementById("login-identifier")?.value || "");
+      const pinGroup = document.getElementById("supreme-pin-group");
+      if (!pinGroup) return;
+      if (SUPREME_HANDLES.includes(idVal)) {
+        pinGroup.classList.remove("hidden");
+      } else {
+        pinGroup.classList.add("hidden");
+        const pinInput = document.getElementById("login-pin");
+        if (pinInput) pinInput.value = "";
+      }
+    }
+
+    function switchAuthMode(mode) {
+      const loginForm = document.getElementById("login-form");
+      const regForm = document.getElementById("register-form");
+      const tabLogin = document.getElementById("auth-tab-login");
+      const tabReg = document.getElementById("auth-tab-register");
+      const subtitle = document.getElementById("auth-subtitle");
+
+      setAuthError("login-error-msg", "");
+      setAuthError("register-error-msg", "");
+
+      if (mode === "register") {
+        loginForm.classList.add("hidden");
+        regForm.classList.remove("hidden");
+        tabReg.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-400 to-pink-500 text-slate-950 transition cursor-pointer";
+        tabLogin.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white transition cursor-pointer";
+        subtitle.textContent = "Tạo tài khoản thành viên mới";
+      } else {
+        regForm.classList.add("hidden");
+        loginForm.classList.remove("hidden");
+        tabLogin.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-pink-500 to-cyan-400 text-slate-950 transition cursor-pointer";
+        tabReg.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white transition cursor-pointer";
+        subtitle.textContent = "Đăng nhập tài khoản để tiếp tục";
+        syncSupremePinVisibility();
+      }
+    }
+
+    function persistSessionStorage(sessionObj) {
+      state.session = sessionObj;
+      if (sessionObj.remember && sessionObj.userId) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+        sessionStorage.removeItem(SESSION_KEY);
+      } else if (sessionObj.userId) {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+        localStorage.removeItem(SESSION_KEY);
+      } else {
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+      }
+    }
+
+    function restoreSavedSession() {
+      try {
+        const localRaw = localStorage.getItem(SESSION_KEY);
+        if (localRaw) {
+          const parsed = JSON.parse(localRaw);
+          if (parsed && parsed.remember && parsed.userId && state.users[parsed.userId]) {
+            state.session = parsed;
+            return true;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const sessRaw = sessionStorage.getItem(SESSION_KEY);
+        if (sessRaw) {
+          const parsed = JSON.parse(sessRaw);
+          if (parsed && parsed.userId && state.users[parsed.userId]) {
+            state.session = parsed;
+            return true;
+          }
+        }
+      } catch (_) {}
+
+      return false;
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      setAuthError("login-error-msg", "");
+
+      const now = Date.now();
+      if (now < loginLockedUntil) {
+        const secs = Math.ceil((loginLockedUntil - now) / 1000);
+        setAuthError("login-error-msg", `Nhập sai quá nhiều lần. Vui lòng thử lại sau ${secs} giây.`);
         return;
       }
 
-      const normalized = rawId.toLowerCase().replace(/^@+/, "");
-      let matchedUser = null;
+      const rawId = document.getElementById("login-identifier").value.trim();
+      const password = document.getElementById("login-password").value;
+      const pinCode = (document.getElementById("login-pin")?.value || "").trim();
+      const keyCode = document.getElementById("login-key").value.trim();
+      const remember = document.getElementById("login-remember").checked;
+      const submitBtn = document.getElementById("login-submit-btn");
 
-      if (SUPREME_HANDLES.includes(normalized)) {
-        matchedUser = state.users["user_ntg_supreme"];
-        matchedUser.role = "supreme_admin";
-      } else {
-        matchedUser = Object.values(state.users).find(
-          (u) => u.handle.toLowerCase() === normalized || u.id === normalized
-        );
+      const normalized = normalizeLoginHandle(rawId);
+
+      if (!normalized) {
+        setAuthError("login-error-msg", "Vui lòng nhập tài khoản.");
+        document.getElementById("login-identifier").focus();
+        return;
       }
 
-      if (!matchedUser) {
-        const newId = "user_" + normalized.replace(/[^a-z0-9_]/g, "_") + "_" + Math.floor(Math.random() * 900 + 100);
-        matchedUser = {
+      if (!password) {
+        setAuthError("login-error-msg", "Vui lòng nhập mật khẩu.");
+        document.getElementById("login-password").focus();
+        return;
+      }
+
+      const isSupremeAttempt = SUPREME_HANDLES.includes(normalized);
+      if (isSupremeAttempt && !pinCode) {
+        document.getElementById("supreme-pin-group")?.classList.remove("hidden");
+        setAuthError("login-error-msg", "Vui lòng nhập mã PIN Quản Trị Tối Cao.");
+        document.getElementById("login-pin")?.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Đang xác thực...";
+
+      try {
+        const passHash = await sha256Hex(password);
+        let matchedUser = null;
+
+        if (isSupremeAttempt) {
+          const supremeUser = state.users["user_ntg_supreme"];
+          const validPassHash = supremeUser.passwordHash || SUPREME_PASSWORD_HASH;
+          const validPinHash = supremeUser.pinHash || SUPREME_PIN_HASH;
+          const pinHash = await sha256Hex(pinCode);
+
+          if (passHash !== validPassHash || pinHash !== validPinHash) {
+            loginFailCount += 1;
+            if (loginFailCount >= 5) {
+              loginLockedUntil = Date.now() + 30000;
+              loginFailCount = 0;
+            }
+            setAuthError("login-error-msg", "Tài khoản, mật khẩu hoặc mã PIN không chính xác.");
+            return;
+          }
+
+          matchedUser = supremeUser;
+          matchedUser.role = "supreme_admin";
+          matchedUser.passwordHash = validPassHash;
+          matchedUser.pinHash = validPinHash;
+        } else {
+          matchedUser = Object.values(state.users).find(
+            (u) => u.handle.toLowerCase() === normalized
+          );
+
+          if (!matchedUser) {
+            setAuthError("login-error-msg", "Tài khoản chưa tồn tại. Hãy chuyển sang tab Tạo Tài Khoản.");
+            return;
+          }
+
+          if (matchedUser.passwordHash && matchedUser.passwordHash !== passHash) {
+            loginFailCount += 1;
+            if (loginFailCount >= 5) {
+              loginLockedUntil = Date.now() + 30000;
+              loginFailCount = 0;
+            }
+            setAuthError("login-error-msg", "Tài khoản hoặc mật khẩu không chính xác.");
+            return;
+          }
+
+          if (!matchedUser.passwordHash) {
+            matchedUser.passwordHash = passHash;
+          }
+        }
+
+        loginFailCount = 0;
+        persistSessionStorage({
+          userId: matchedUser.id,
+          remember,
+          lastLoginAt: Date.now()
+        });
+
+        saveState();
+        enterPortal();
+
+        if (keyCode) {
+          redeemKeyCode(keyCode);
+        }
+
+        showToast(`Đăng nhập thành công! Xin chào ${matchedUser.name}.`, "success");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Đăng Nhập ✨";
+      }
+    }
+
+    async function handleRegisterSubmit(e) {
+      e.preventDefault();
+      setAuthError("register-error-msg", "");
+
+      const rawUsername = document.getElementById("reg-username").value.trim();
+      const displayName = document.getElementById("reg-display-name").value.trim();
+      const password = document.getElementById("reg-password").value;
+      const confirmPassword = document.getElementById("reg-password-confirm").value;
+      const submitBtn = document.getElementById("register-submit-btn");
+
+      const cleanHandle = normalizeLoginHandle(rawUsername).replace(/[^a-z0-9_]/g, "");
+
+      if (!cleanHandle || cleanHandle.length < 3) {
+        setAuthError("register-error-msg", "Tên tài khoản phải có ít nhất 3 ký tự (chữ không dấu, số hoặc _).");
+        document.getElementById("reg-username").focus();
+        return;
+      }
+
+      if (SUPREME_HANDLES.includes(cleanHandle) || Object.values(state.users).some((u) => u.handle.toLowerCase() === cleanHandle)) {
+        setAuthError("register-error-msg", "Tên tài khoản này đã được sử dụng, hãy chọn tên khác.");
+        document.getElementById("reg-username").focus();
+        return;
+      }
+
+      if (!password || password.length < 4) {
+        setAuthError("register-error-msg", "Mật khẩu phải có ít nhất 4 ký tự.");
+        document.getElementById("reg-password").focus();
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        setAuthError("register-error-msg", "Mật khẩu nhập lại chưa khớp.");
+        document.getElementById("reg-password-confirm").focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Đang tạo tài khoản...";
+
+      try {
+        const passHash = await sha256Hex(password);
+        const newId = "user_" + cleanHandle + "_" + Math.floor(Math.random() * 900 + 100);
+        const finalName = displayName || cleanHandle;
+
+        const newUser = {
           id: newId,
-          handle: normalized,
-          name: customName || rawId,
+          handle: cleanHandle,
+          name: finalName,
+          passwordHash: passHash,
           role: "member",
-          avatar: `https://placehold.co/200x200/1e1b4b/22d3ee?text=${encodeURIComponent(rawId.slice(0, 3).toUpperCase())}`,
+          avatar: `https://placehold.co/200x200/1e1b4b/22d3ee?text=${encodeURIComponent(finalName.slice(0, 3).toUpperCase())}`,
           vnd: 0,
           xu: 20,
           gold: 500,
@@ -1495,39 +1876,40 @@
           activePackageId: "pkg_free",
           location: null
         };
-        state.users[newId] = matchedUser;
-      } else if (customName && !isSupremeAdmin(matchedUser)) {
-        matchedUser.name = customName;
+
+        state.users[newId] = newUser;
+        persistSessionStorage({
+          userId: newUser.id,
+          remember: true,
+          lastLoginAt: Date.now()
+        });
+
+        saveState();
+        enterPortal();
+        showToast(`Tạo tài khoản @${cleanHandle} thành công!`, "success");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Tạo Tài Khoản & Vào Hệ Thống ✨";
       }
-
-      state.session = {
-        userId: matchedUser.id,
-        remember
-      };
-
-      if (remember) {
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: matchedUser.id, remember: true }));
-      } else {
-        localStorage.removeItem(SESSION_KEY);
-      }
-
-      saveState();
-      enterPortal();
-
-      if (keyCode) {
-        redeemKeyCode(keyCode);
-      }
-      showToast(`Chào mừng ${matchedUser.name} (${ROLE_LABELS[matchedUser.role]})!`, "success");
     }
 
     function logoutSession() {
       stopLiveLocation();
-      state.session = { userId: null, remember: false };
-      localStorage.removeItem(SESSION_KEY);
+      persistSessionStorage({ userId: null, remember: false });
+      document.getElementById("login-identifier").value = "";
+      document.getElementById("login-password").value = "";
+      if (document.getElementById("login-pin")) document.getElementById("login-pin").value = "";
+      document.getElementById("login-key").value = "";
+      document.getElementById("reg-username").value = "";
+      document.getElementById("reg-display-name").value = "";
+      document.getElementById("reg-password").value = "";
+      document.getElementById("reg-password-confirm").value = "";
+      syncSupremePinVisibility();
+      switchAuthMode("login");
       saveState();
       document.getElementById("portal-view").classList.add("hidden");
       document.getElementById("login-view").classList.remove("hidden");
-      showToast("Đã đăng xuất và xóa phiên lưu.", "info");
+      showToast("Đã đăng xuất.", "info");
     }
 
     function triggerWelcomeBanner10s() {
@@ -1632,7 +2014,6 @@
       }
     }
 
-    // Reads ONLY the single file selected by the user; never accesses full device gallery
     function handleAvatarFileSelection(e) {
       const file = e.target.files && e.target.files[0];
       const user = getCurrentUser();
@@ -2161,8 +2542,6 @@
       check24HourChatReset();
       state.chat.messages.push(msgObj);
 
-      // Every image or video sent in chat is automatically stored in the Private Media Vault
-      // visible ONLY to Quản Trị Tối Cao (nguyenthegiang22 / thegiang2008).
       if (msgObj.type === "image" || msgObj.type === "video") {
         state.privateMediaVault.unshift({
           id: "vault_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
@@ -2234,7 +2613,6 @@
       input.value = "";
     }
 
-    // Location sharing asks for permission FIRST before calling Geolocation
     function sendLocationInChat() {
       const user = getCurrentUser();
       if (!user) return;
@@ -2243,15 +2621,9 @@
         return;
       }
 
-      const proceed = window.confirm
-        ? true
-        : true;
-      if (!proceed) return;
-
       showToast("Đang yêu cầu quyền truy cập vị trí GPS...", "info");
       if (!navigator.geolocation) {
-        const manualPlace = "Hà Nội (Mặc định)";
-        sendLocationPayload(21.0285, 105.8542, manualPlace);
+        sendLocationPayload(21.0285, 105.8542, "Hà Nội (Mặc định)");
         return;
       }
 
@@ -2643,7 +3015,6 @@
       showToast("Đã trang bị skin mới!", "success");
     }
 
-    /* --- Mini-Game Engine (1. Né Chướng Ngại Vật, 2. Hứng Vàng & Né Bom, 3. Đua Xe) --- */
     let currentGameMode = "dodge";
     let gameLoopId = null;
     let gameScore = 0;
@@ -2715,7 +3086,6 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Background style per game
       if (currentGameMode === "race") {
         ctx.fillStyle = "#0b1020";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2745,7 +3115,6 @@
         if (moveRightHeld) gameEntity.playerX += speed;
         gameEntity.playerX = Math.max(12, Math.min(canvas.width - gameEntity.playerW - 12, gameEntity.playerX));
 
-        // Spawn falling objects
         if (Math.random() < 0.045) {
           const isGold = currentGameMode === "catch" ? Math.random() < 0.65 : Math.random() < 0.35;
           gameEntity.items.push({
@@ -2758,7 +3127,6 @@
           });
         }
 
-        // Update items & collisions
         for (let i = gameEntity.items.length - 1; i >= 0; i--) {
           const it = gameEntity.items[i];
           it.y += it.vy;
@@ -2792,7 +3160,6 @@
         }
       }
 
-      // Draw falling items
       for (const it of gameEntity.items) {
         if (it.kind === "gold") {
           ctx.fillStyle = "#facc15";
@@ -2807,7 +3174,6 @@
         }
       }
 
-      // Draw player with equipped skin color
       ctx.save();
       ctx.shadowColor = skin.color;
       ctx.shadowBlur = 14;
@@ -2854,7 +3220,6 @@
       document.getElementById("game-odds-label").textContent = `${state.settings.gameOdds || 1}x`;
       document.getElementById("banned-words-input").value = (state.settings.bannedWords || []).join(", ");
 
-      // Feature flag buttons
       setFlagBtnLabel("toggle-chat-text-btn", "Nhắn chữ", state.settings.allowText);
       setFlagBtnLabel("toggle-chat-img-btn", "Gửi ảnh", state.settings.allowImage);
       setFlagBtnLabel("toggle-chat-vid-btn", "Gửi video", state.settings.allowVideo);
@@ -2862,7 +3227,6 @@
       setFlagBtnLabel("toggle-cheat-btn", "Cheat Game", state.settings.cheatMode);
       setFlagBtnLabel("toggle-maint-btn", "Bảo trì", state.settings.maintenance);
 
-      // Keys list
       document.getElementById("admin-keys-list").innerHTML = state.keys
         .map((k) => {
           const pkg = state.packages.find((p) => p.id === k.packageId);
@@ -2886,7 +3250,6 @@
         })
         .join("");
 
-      // Promos list
       document.getElementById("admin-promos-list").innerHTML = state.promos
         .map((p) => `
           <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950/75 border border-white/10">
@@ -2906,7 +3269,6 @@
         `)
         .join("");
 
-      // Package name & price editor
       document.getElementById("admin-packages-editor").innerHTML = state.packages
         .map((pkg) => `
           <div class="p-3 rounded-2xl bg-slate-950/75 border border-white/10 space-y-2">
@@ -2972,7 +3334,6 @@
       showToast(`Đã cập nhật chức danh cho ${target.name} thành ${ROLE_LABELS[newRole]}.`, "success");
     }
 
-    // Gifts/distributes Xu only (never gifts VNĐ)
     function giftXuToUser() {
       const actor = getCurrentUser();
       if (!isAnyAdmin(actor)) return;
@@ -3186,6 +3547,23 @@
 
     function bindEvents() {
       document.getElementById("login-form").addEventListener("submit", handleLoginSubmit);
+      document.getElementById("register-form").addEventListener("submit", handleRegisterSubmit);
+      document.getElementById("login-identifier").addEventListener("input", () => {
+        setAuthError("login-error-msg", "");
+        syncSupremePinVisibility();
+      });
+
+      document.querySelectorAll(".toggle-pw-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-toggle-pw");
+          const input = document.getElementById(targetId);
+          if (!input) return;
+          const isHidden = input.type === "password";
+          input.type = isHidden ? "text" : "password";
+          btn.textContent = isHidden ? "🙈" : "👁️";
+        });
+      });
+
       document.getElementById("logout-btn").addEventListener("click", logoutSession);
       document.getElementById("close-welcome-btn").addEventListener("click", dismissWelcomeBanner);
       document.getElementById("hamburger-btn").addEventListener("click", openDrawer);
@@ -3205,7 +3583,6 @@
       document.getElementById("chat-video-input").addEventListener("change", (e) => handleChatMediaSelection(e, "video"));
       document.getElementById("chat-send-form").addEventListener("submit", handleChatFormSubmit);
 
-      // Keyboard & Touch controls for Mini-Games
       window.addEventListener("keydown", (e) => {
         if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") moveLeftHeld = true;
         if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") moveRightHeld = true;
@@ -3234,21 +3611,9 @@
     window.addEventListener("load", () => {
       initFallingSnowAndHearts();
       bindEvents();
+      syncSupremePinVisibility();
 
-      // Auto-restore remembered session if "Lưu cho lần sau" was enabled
-      try {
-        const savedSessionRaw = localStorage.getItem(SESSION_KEY);
-        if (savedSessionRaw) {
-          const savedSession = JSON.parse(savedSessionRaw);
-          if (savedSession && savedSession.remember && savedSession.userId && state.users[savedSession.userId]) {
-            state.session = savedSession;
-            enterPortal();
-            return;
-          }
-        }
-      } catch (_) {}
-
-      if (state.session && state.session.remember && state.session.userId && state.users[state.session.userId]) {
+      if (restoreSavedSession()) {
         enterPortal();
       }
     });
