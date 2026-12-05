@@ -953,8 +953,13 @@
       "#003": "aHR0cHM6Ly9leGFtcGxlLmNvbS9kaWNoLWdvLWkwMDM="
     };
 
-    // Mã giảm giá 100% dùng NHIỀU LẦN (Base64 của "THEGIANG#8")
-    const MULTI_USE_VOUCHER_B64 = "VEhFR0lBTkcjOA==";
+    // Các mã giảm giá dùng NHIỀU LẦN cho gói #001 & #002:
+    // - THEGIANG#8 -> 100%
+    // - GIANG#50 (nhập Giang#50 hay GIANG#50 đều nhận) -> 50%
+    const MULTI_USE_VOUCHERS_B64 = {
+      "VEhFR0lBTkcjOA==": 100, // THEGIANG#8
+      "R0lBTkcjNTA=": 50      // GIANG#50 (Giang#50)
+    };
 
     // 20 mã giảm giá dùng 1 LẦN xoay quanh tên Giang có ký tự đặc biệt (10% - 100%)
     const SINGLE_USE_VOUCHERS_B64 = {
@@ -983,37 +988,13 @@
     // Key nhận hàng dùng NHIỀU LẦN cho gói #001 & #002 (Base64 của "L99")
     const MULTI_USE_ORDER_KEY_B64 = "TDk5";
 
-    // 20 Key nhận hàng dùng 1 LẦN cho gói #001 & #002
-    const SINGLE_USE_ORDER_KEYS_B64 = [
-      "S0VZX0dJQU5HIzAx",     // KEY_GIANG#01
-      "Ry5LRVkjMDIr",         // G.KEY#02+
-      "QEdJQU5HIzAzKg==",     // @GIANG#03*
-      "R0lBTkctS0VZI000IQ==".replace("MDA=", "MDQ="), // GIANG-KEY#04! -> fix clean below
-      "VEhFR0lBTkcjMDUr",     // THEGIANG#05+
-      "QEcuR0lBTkcjMDY=",     // @G.GIANG#06
-      "S0VZKkdJQU5HIzA3",     // KEY*GIANG#07
-      "R0lBTkdfMDgjSUNFIQ==", // GIANG_08#ICE!
-      "QEdJQU5HKjA5Kw==",     // @GIANG*09+
-      "VEhFR0lBTkdfMTAj",     // THEGIANG_10#
-      "QFRIRUdJQU5HKjExIQ==", // @THEGIANG*11!
-      "R0lBTkdfS0VZI1Ey".replace("MTI=", "MTI="),
-      "VEhFRy5LRVkqMTM=",     // THEG.KEY*13
-      "QEtFWV9HSUFORyMxNA==", // @KEY_GIANG#14
-      "RyNLRVkxNSo=",         // G#KEY15*
-      "R0lBTkdfMDYjVklQIQ==", // GIANG_06#VIP!
-      "QFRIRUdJQU5HIzE3Kw==", // @THEGIANG#17+
-      "S0VZLkdpQU5HKjE4".replace("R2lBTkc=", "R0lBTkc="),
-      "VEhFR19LRVkjMTkh",     // THEG_KEY#19!
-      "QEdJQU5HIzIwKk1BWA=="  // @GIANG#20*MAX
-    ];
-
     // Key riêng gói #003 dùng NHIỀU LẦN (Base64 của "222008")
     const ENCODED_PKG_003_KEY = "MjIyMDA4";
 
     const FB_PROFILE_URL = "https://www.facebook.com/";
-    const USED_VOUCHER_STORAGE_KEY = "giang_used_vouchers_v2";
-    const USED_ORDER_KEY_STORAGE_KEY = "giang_used_order_keys_v2";
-    const SESSION_TOKEN_KEY = "giang_session_token_v2";
+    const USED_VOUCHER_STORAGE_KEY = "giang_used_vouchers_v3";
+    const USED_ORDER_KEY_STORAGE_KEY = "giang_used_order_keys_v3";
+    const SESSION_TOKEN_KEY = "giang_session_token_v3";
 
     let currentPkg = null;
     let currentDiscountPercent = 0;
@@ -1034,7 +1015,7 @@
       }
     }
 
-    // Chuẩn hóa danh sách 20 key dùng 1 lần chính xác từ chuỗi gốc
+    // Danh sách 20 key dùng 1 LẦN cho gói #001 & #002
     const SINGLE_USE_KEY_SET_B64 = new Set([
       encodeB64("KEY_GIANG#01"),
       encodeB64("G.KEY#02+"),
@@ -1163,7 +1144,7 @@
       document.getElementById("qrAmountDisplay").textContent = `Số tiền: ${formatVND(finalAmount)}`;
     }
 
-    // Áp dụng mã giảm giá (hỗ trợ THEGIANG#8 dùng nhiều lần + 20 mã dùng 1 lần)
+    // Áp dụng mã giảm giá (THEGIANG#8 100% nhiều lần, Giang#50 50% nhiều lần + 20 mã dùng 1 lần)
     function applyVoucher() {
       if (!currentPkg) return;
       const inputEl = document.getElementById("voucherInput");
@@ -1178,15 +1159,22 @@
 
       const encoded = encodeB64(rawCode);
 
-      // 1. Kiểm tra mã 100% dùng nhiều lần (THEGIANG#8)
-      if (encoded === MULTI_USE_VOUCHER_B64) {
-        currentDiscountPercent = 100;
+      // 1. Kiểm tra các mã dùng nhiều lần (THEGIANG#8 -> 100%, Giang#50 -> 50%)
+      if (Object.prototype.hasOwnProperty.call(MULTI_USE_VOUCHERS_B64, encoded)) {
+        const multiPercent = MULTI_USE_VOUCHERS_B64[encoded];
+        currentDiscountPercent = multiPercent;
         updatePaymentSummary();
-        statusEl.style.color = "var(--success)";
-        statusEl.textContent = "Áp mã 100% thành công! Đang chuyển tới cài đặt cấu hình...";
-        setTimeout(() => {
-          enterPackageDestination(false);
-        }, 300);
+
+        if (multiPercent >= 100) {
+          statusEl.style.color = "var(--success)";
+          statusEl.textContent = "Áp mã 100% thành công! Đang chuyển tới cài đặt cấu hình...";
+          setTimeout(() => {
+            enterPackageDestination(false);
+          }, 300);
+        } else {
+          statusEl.style.color = "var(--success)";
+          statusEl.textContent = `Áp mã giảm ${multiPercent}% thành công! Số tiền đã cập nhật dưới mã QR.`;
+        }
         return;
       }
 
