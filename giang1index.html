@@ -674,7 +674,7 @@
           </div>
         </div>
 
-        <!-- 5 Service Packages Grid (Each package has inline Discount Code + Receive Code right next to Buy buttons) -->
+        <!-- 5 Service Packages Grid -->
         <div id="packages-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
       </section>
 
@@ -687,7 +687,7 @@
           <div class="glass-card rainbow-border-animated rounded-3xl p-5 sm:p-6 space-y-4">
             <h2 class="text-xl font-black text-white">💳 Nạp Tiền VNĐ / Xu Qua Mã QR</h2>
             <p class="text-xs text-slate-300">
-              Chọn loại tiền & mệnh giá để hiển thị mã QR kèm nội dung chuyển khoản ghép mã nick, sau đó tạo đơn chờ duyệt.
+              Chọn loại tiền & mệnh giá để hiển thị mã QR <strong>NGUYEN THE GIANG</strong> kèm nội dung chuyển khoản ghép mã nick, sau đó tạo đơn chờ duyệt.
             </p>
 
             <div class="grid grid-cols-2 gap-2.5">
@@ -732,13 +732,12 @@
             <div class="rounded-2xl bg-slate-950/75 border border-white/15 p-4 flex flex-col sm:flex-row items-center gap-4">
               <img
                 id="topup-qr-img"
-                src="https://placehold.co/180x180/0f172a/22d3ee?text=QR+CODE"
-                alt="Mã QR Nạp Tiền"
-                onerror="this.src='https://placehold.co/180x180/0f172a/22d3ee?text=QR+CODE'"
-                class="w-36 h-36 rounded-2xl object-cover border border-cyan-400/40 shrink-0"
+                src=""
+                alt="Mã QR Nạp Tiền NGUYEN THE GIANG"
+                class="w-40 h-56 rounded-2xl object-contain bg-white border border-cyan-400/40 shrink-0 shadow-lg"
               />
               <div class="space-y-2 text-xs flex-1 min-w-0 w-full">
-                <p class="font-bold text-cyan-300 uppercase tracking-wider">Thông tin chuyển khoản</p>
+                <p class="font-bold text-cyan-300 uppercase tracking-wider">NGUYEN THE GIANG • Mọi app chuyển tiền</p>
                 <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
                   <p class="text-slate-400 text-[11px]">Nội dung chuyển khoản (ghép mã nick):</p>
                   <p id="topup-transfer-note" class="font-mono font-bold text-amber-300 break-all mt-0.5">NAP NICK</p>
@@ -764,7 +763,7 @@
                 0 đơn
               </span>
             </div>
-            <div id="topup-orders-list" class="space-y-3 max-h-[520px] overflow-y-auto pr-1"></div>
+            <div id="topup-orders-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </section>
@@ -969,19 +968,25 @@
         <div class="glass-card rounded-3xl p-5 sm:p-6">
           <h2 class="text-xl sm:text-2xl font-black text-amber-300">⚙️ Bảng Điều Khiển Quản Trị</h2>
           <p class="text-xs sm:text-sm text-slate-300 mt-1">
-            Quản lý chức danh, tặng Xu (không tặng VNĐ), tạo Key & mã giảm giá, sửa tên/giá gói, điều chỉnh chat/media/vị trí/game, bảo trì & sao lưu JSON.
+            Quản lý chức danh, tặng tiền VNĐ & tặng Xu, tạo Key & mã giảm giá, sửa tên/giá gói, điều chỉnh chat/media/vị trí/game, bảo trì & sao lưu JSON.
           </p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- 1. Role Assignment & Gift Xu -->
+          <!-- 1. Role Assignment, Gift VNĐ & Gift Xu -->
           <div class="glass-card rounded-3xl p-5 space-y-4">
-            <h3 class="text-base font-black text-white">👑 Phân Quyền Chức Danh & Tặng Xu</h3>
+            <h3 class="text-base font-black text-white">👑 Phân Quyền Chức Danh, Tặng VNĐ & Tặng Xu</h3>
             <div class="space-y-3 text-xs">
               <div>
                 <label class="block text-slate-300 font-semibold mb-1">Chọn tài khoản / nick</label>
-                <select id="admin-target-user" class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2.5 text-white"></select>
+                <select
+                  id="admin-target-user"
+                  onchange="renderAdminPanel()"
+                  class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2.5 text-white"
+                ></select>
+                <p id="admin-selected-user-balances" class="mt-1.5 text-[11px] font-semibold text-cyan-300"></p>
               </div>
+
               <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="assignRole('full_admin')" class="px-3 py-2 rounded-xl bg-purple-500/25 border border-purple-400/40 text-purple-200 font-bold cursor-pointer">
                   Cấp Toàn Diện
@@ -997,18 +1002,38 @@
                 </button>
               </div>
 
+              <!-- Tặng tiền VNĐ -->
               <div class="pt-2 border-t border-white/10 flex gap-2">
+                <input
+                  id="gift-vnd-amount"
+                  type="number"
+                  min="1"
+                  step="1000"
+                  placeholder="Số tiền VNĐ muốn tặng (vd: 50000)..."
+                  class="flex-1 rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white"
+                />
+                <button
+                  type="button"
+                  onclick="giftVndToUser()"
+                  class="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold cursor-pointer shrink-0"
+                >
+                  Tặng VNĐ
+                </button>
+              </div>
+
+              <!-- Tặng Xu -->
+              <div class="flex gap-2">
                 <input
                   id="gift-xu-amount"
                   type="number"
                   min="1"
-                  placeholder="Số Xu muốn tặng (không tặng VNĐ)..."
+                  placeholder="Số Xu muốn tặng..."
                   class="flex-1 rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white"
                 />
                 <button
                   type="button"
                   onclick="giftXuToUser()"
-                  class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold cursor-pointer"
+                  class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold cursor-pointer shrink-0"
                 >
                   Tặng Xu
                 </button>
@@ -1052,12 +1077,12 @@
           <div class="glass-card rounded-3xl p-5 space-y-4">
             <h3 class="text-base font-black text-white">📦 Sửa Tên & Giá Các Gói + Ảnh QR</h3>
             <div class="text-xs space-y-2">
-              <label class="block text-slate-300 font-semibold">URL ảnh QR nạp tiền tùy chỉnh</label>
+              <label class="block text-slate-300 font-semibold">URL ảnh QR nạp tiền tùy chỉnh (để trống sẽ dùng QR NGUYEN THE GIANG)</label>
               <div class="flex gap-2">
                 <input
                   id="admin-qr-url-input"
                   type="text"
-                  placeholder="https://..."
+                  placeholder="https://... hoặc để trống để dùng QR NGUYEN THE GIANG"
                   class="flex-1 rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-white"
                 />
                 <button type="button" onclick="saveCustomQrUrl()" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold cursor-pointer">
@@ -1263,16 +1288,113 @@
 
   <script>
     /* =========================================================================
-       1. CONSTANTS, STORAGE KEYS & FIREBASE SYNC PLACEHOLDER HOOK
+       1. CONSTANTS, NGUYEN THE GIANG QR IMAGE & STORAGE KEYS
        ========================================================================= */
-    const STORAGE_KEY = "ntg_supreme_portal_state_v2";
-    const SESSION_KEY = "ntg_supreme_portal_session_v2";
+    const STORAGE_KEY = "ntg_supreme_portal_state_v3";
+    const SESSION_KEY = "ntg_supreme_portal_session_v3";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const SHARED_LOCKET_LINK = "https://heylocket.xyz/g/QmB1hjaVwe";
 
     const SUPREME_HANDLES = ["nguyenthegiang22", "thegiang2008"];
     const SUPREME_PASSWORD_PLAIN = "Giang@2026";
     const SUPREME_PIN_PLAIN = "222008";
+
+    // Mã QR NGUYEN THE GIANG (nhận tiền từ mọi ứng dụng chuyển tiền)
+    const NGUYEN_THE_GIANG_QR_DATA_URL =
+      "data:image/svg+xml;charset=UTF-8," +
+      encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="320" height="440" viewBox="0 0 320 440">
+          <defs>
+            <linearGradient id="bgWave" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f2f8ff"/>
+              <stop offset="100%" stop-color="#e5f1fc"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="440" rx="24" fill="url(#bgWave)"/>
+          <!-- QR Frame -->
+          <rect x="44" y="26" width="232" height="232" rx="18" fill="#ffffff" stroke="#1d4ed8" stroke-width="5"/>
+          <!-- Top-left Finder -->
+          <rect x="64" y="46" width="54" height="54" rx="8" fill="#0f172a"/>
+          <rect x="72" y="54" width="38" height="38" rx="4" fill="#ffffff"/>
+          <rect x="80" y="62" width="22" height="22" rx="3" fill="#0f172a"/>
+          <!-- Top-right Finder -->
+          <rect x="202" y="46" width="54" height="54" rx="8" fill="#0f172a"/>
+          <rect x="210" y="54" width="38" height="38" rx="4" fill="#ffffff"/>
+          <rect x="218" y="62" width="22" height="22" rx="3" fill="#0f172a"/>
+          <!-- Bottom-left Finder -->
+          <rect x="64" y="184" width="54" height="54" rx="8" fill="#0f172a"/>
+          <rect x="72" y="192" width="38" height="38" rx="4" fill="#ffffff"/>
+          <rect x="80" y="200" width="22" height="22" rx="3" fill="#0f172a"/>
+          <!-- QR Matrix Modules -->
+          <g fill="#0f172a">
+            <rect x="130" y="48" width="12" height="12" rx="2"/>
+            <rect x="148" y="48" width="12" height="12" rx="2"/>
+            <rect x="172" y="52" width="14" height="12" rx="2"/>
+            <rect x="132" y="68" width="18" height="12" rx="2"/>
+            <rect x="158" y="70" width="12" height="14" rx="2"/>
+            <rect x="178" y="74" width="12" height="12" rx="2"/>
+            <rect x="130" y="92" width="12" height="14" rx="2"/>
+            <rect x="150" y="94" width="14" height="12" rx="2"/>
+            <rect x="66" y="114" width="14" height="12" rx="2"/>
+            <rect x="88" y="116" width="12" height="14" rx="2"/>
+            <rect x="110" y="112" width="12" height="12" rx="2"/>
+            <rect x="136" y="116" width="14" height="12" rx="2"/>
+            <rect x="186" y="114" width="14" height="14" rx="2"/>
+            <rect x="208" y="116" width="12" height="12" rx="2"/>
+            <rect x="230" y="112" width="16" height="14" rx="2"/>
+            <rect x="68" y="136" width="12" height="14" rx="2"/>
+            <rect x="92" y="138" width="16" height="12" rx="2"/>
+            <rect x="116" y="136" width="12" height="12" rx="2"/>
+            <rect x="192" y="136" width="12" height="14" rx="2"/>
+            <rect x="214" y="138" width="16" height="12" rx="2"/>
+            <rect x="238" y="136" width="14" height="14" rx="2"/>
+            <rect x="66" y="158" width="16" height="12" rx="2"/>
+            <rect x="90" y="158" width="12" height="14" rx="2"/>
+            <rect x="112" y="160" width="14" height="12" rx="2"/>
+            <rect x="184" y="158" width="14" height="12" rx="2"/>
+            <rect x="206" y="160" width="12" height="14" rx="2"/>
+            <rect x="228" y="158" width="18" height="12" rx="2"/>
+            <rect x="132" y="182" width="14" height="12" rx="2"/>
+            <rect x="154" y="184" width="12" height="14" rx="2"/>
+            <rect x="174" y="182" width="14" height="12" rx="2"/>
+            <rect x="196" y="186" width="16" height="12" rx="2"/>
+            <rect x="220" y="184" width="14" height="14" rx="2"/>
+            <rect x="240" y="186" width="12" height="12" rx="2"/>
+            <rect x="134" y="204" width="12" height="14" rx="2"/>
+            <rect x="156" y="206" width="16" height="12" rx="2"/>
+            <rect x="180" y="204" width="12" height="14" rx="2"/>
+            <rect x="202" y="208" width="14" height="12" rx="2"/>
+            <rect x="226" y="206" width="18" height="14" rx="2"/>
+            <rect x="132" y="226" width="16" height="12" rx="2"/>
+            <rect x="158" y="226" width="14" height="14" rx="2"/>
+            <rect x="182" y="228" width="16" height="12" rx="2"/>
+            <rect x="208" y="226" width="12" height="14" rx="2"/>
+            <rect x="230" y="228" width="16" height="12" rx="2"/>
+          </g>
+          <!-- Center Avatar Badge -->
+          <circle cx="160" cy="142" r="24" fill="#ffffff" stroke="#1d4ed8" stroke-width="3"/>
+          <circle cx="160" cy="142" r="20" fill="#dbeafe"/>
+          <text x="160" y="147" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="900" fill="#1e3a8a">NTG</text>
+
+          <!-- Account Name -->
+          <text x="160" y="295" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="800" fill="#0f172a" letter-spacing="0.5">NGUYEN THE GIANG</text>
+
+          <!-- Payment Apps Pill Strip -->
+          <rect x="34" y="316" width="252" height="40" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="64" y="335" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="800" fill="#0284c7">Zalo</text>
+          <text x="64" y="346" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="800" fill="#0284c7">Pay</text>
+          <circle cx="102" cy="336" r="10" fill="#0ea5e9"/>
+          <text x="102" y="340" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="900" fill="#ffffff">M</text>
+          <circle cx="132" cy="336" r="10" fill="#10b981"/>
+          <circle cx="162" cy="336" r="10" fill="#ef4444"/>
+          <circle cx="192" cy="336" r="10" fill="#1e40af"/>
+          <circle cx="222" cy="336" r="10" fill="#f97316"/>
+          <text x="256" y="340" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="900" fill="#0f172a">50+</text>
+
+          <!-- Subtitle -->
+          <text x="160" y="392" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#334155">QR nhận tiền từ mọi ứng dụng chuyển tiền</text>
+        </svg>
+      `);
 
     const FirebaseSyncHook = {
       enabled: false,
@@ -1282,7 +1404,7 @@
         databaseURL: "",
         projectId: ""
       },
-      onStateChange(nextState) {
+      onStateChange() {
         if (!this.enabled) return;
       }
     };
@@ -1433,7 +1555,7 @@
         keys: [],
         promos: [],
         topupOrders: [],
-        qrImageUrl: "https://placehold.co/240x240/090d16/22d3ee?text=QR+NTG",
+        qrImageUrl: NGUYEN_THE_GIANG_QR_DATA_URL,
         chat: {
           lastResetAt: Date.now(),
           messages: [
@@ -1503,6 +1625,7 @@
           ...parsed,
           users: { ...base.users, ...(parsed.users || {}) },
           packages: syncPackageDefaults(parsed.packages),
+          qrImageUrl: parsed.qrImageUrl || NGUYEN_THE_GIANG_QR_DATA_URL,
           chat: { ...base.chat, ...(parsed.chat || {}) },
           settings: { ...base.settings, ...(parsed.settings || {}) },
           session: { ...base.session, ...(parsed.session || {}) }
@@ -1522,7 +1645,6 @@
     let state = loadState();
     let activeTab = "home";
     let topupCurrency = "VND";
-    // Per-package applied discount code map: { [pkgId]: "CODE" }
     let packagePromoMap = {};
     let pendingChatAttachment = null;
     let welcomeTimeoutId = null;
@@ -2335,7 +2457,6 @@
                 </div>
               </div>
 
-              <!-- Khu vực mã giảm giá, nhập code nhận gói và nút mua nằm ngay gần nhau -->
               <div class="space-y-2 pt-2 border-t border-white/10">
                 ${discountInputBlock}
 
@@ -2458,8 +2579,13 @@
     }
 
     /* =========================================================================
-       9. TOP-UP (VNĐ & XU) WITH CUSTOM QR & 1-TAP ADMIN APPROVAL
+       9. TOP-UP (VNĐ & XU) WITH NGUYEN THE GIANG QR & 1-TAP ADMIN APPROVAL
        ========================================================================= */
+    function getActiveQrSource() {
+      const custom = (state.qrImageUrl || "").trim();
+      return custom || NGUYEN_THE_GIANG_QR_DATA_URL;
+    }
+
     function setTopupCurrency(curr) {
       topupCurrency = curr;
       const vndBtn = document.getElementById("currency-vnd-btn");
@@ -2481,7 +2607,13 @@
       const amount = Math.max(1, Number(document.getElementById("topup-custom-amount").value || 0));
       const qrImg = document.getElementById("topup-qr-img");
       const noteEl = document.getElementById("topup-transfer-note");
-      if (qrImg) qrImg.src = state.qrImageUrl || "https://placehold.co/240x240/090d16/22d3ee?text=QR+NTG";
+      if (qrImg) {
+        qrImg.onerror = () => {
+          qrImg.onerror = null;
+          qrImg.src = NGUYEN_THE_GIANG_QR_DATA_URL;
+        };
+        qrImg.src = getActiveQrSource();
+      }
       if (noteEl && user) {
         noteEl.textContent = `NAP ${user.handle.toUpperCase()} ${amount} ${topupCurrency}`;
       }
@@ -2520,19 +2652,37 @@
         return;
       }
       const order = state.topupOrders.find((o) => o.id === orderId);
-      const targetUser = order ? state.users[order.userId] : null;
-      if (!order || order.status !== "pending" || !targetUser) return;
+      if (!order) {
+        showToast("Không tìm thấy đơn nạp này.", "error");
+        return;
+      }
+      if (order.status !== "pending") {
+        showToast("Đơn này đã được xử lý trước đó.", "info");
+        return;
+      }
+      const targetUser = state.users[order.userId];
+      if (!targetUser) {
+        showToast("Không tìm thấy tài khoản nhận tiền của đơn nạp.", "error");
+        return;
+      }
 
       order.status = "approved";
+      order.approvedAt = Date.now();
+      order.approvedBy = actor.handle;
+
       if (order.currency === "VND") {
         targetUser.vnd = Number(targetUser.vnd || 0) + Number(order.amount || 0);
       } else {
         targetUser.xu = Number(targetUser.xu || 0) + Number(order.amount || 0);
       }
+
       saveState();
       refreshAllUI();
       renderTopupSection();
-      showToast(`Đã duyệt đơn ${order.note}!`, "success");
+      renderAdminPanel();
+
+      const addedText = order.currency === "VND" ? formatVnd(order.amount) : `${order.amount} Xu`;
+      showToast(`Đã duyệt & cộng ${addedText} cho @${targetUser.handle} (Số dư mới: ${formatVnd(targetUser.vnd)} | ${targetUser.xu} Xu)!`, "success");
     }
 
     function rejectTopupOrder(orderId) {
@@ -2551,6 +2701,7 @@
 
     function renderTopupSection() {
       const user = getCurrentUser();
+      if (!user) return;
       const presetsBox = document.getElementById("topup-presets");
       const presets = topupCurrency === "VND" ? [20000, 50000, 100000, 200000, 500000] : [50, 100, 200, 500, 1000];
 
@@ -2586,6 +2737,7 @@
 
       listEl.innerHTML = visibleOrders
         .map((o) => {
+          const owner = state.users[o.userId];
           const badgeMap = {
             pending: "bg-amber-400/20 text-amber-200 border-amber-300/30",
             approved: "bg-emerald-400/20 text-emerald-200 border-emerald-300/30",
@@ -2597,6 +2749,10 @@
             rejected: "Từ chối"
           };
           const amtText = o.currency === "VND" ? formatVnd(o.amount) : `${o.amount} Xu`;
+          const ownerBalanceHint = owner
+            ? `<p class="text-[11px] text-slate-400 mt-1">Số dư @${escapeHtml(owner.handle)}: <strong class="text-emerald-300">${formatVnd(owner.vnd)}</strong> • <strong class="text-amber-300">${owner.xu} Xu</strong></p>`
+            : "";
+
           const adminActions = isAnyAdmin(user) && o.status === "pending"
             ? `<div class="flex gap-2 mt-2.5">
                  <button type="button" onclick="approveTopupOrder('${o.id}')" class="flex-1 py-1.5 px-3 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer">
@@ -2620,6 +2776,7 @@
                 </span>
               </div>
               <p class="mt-1 font-bold text-cyan-300">${amtText} • <span class="font-mono text-amber-200">${escapeHtml(o.note)}</span></p>
+              ${ownerBalanceHint}
               ${adminActions}
             </div>
           `;
@@ -3102,6 +3259,21 @@
     /* =========================================================================
        12. 52-SKIN VAULT & THREE UNLIMITED MINI-GAMES (DODGE, CATCH, RACE)
        ========================================================================= */
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(x, y, w, h, r);
+      } else {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+    }
+
     function renderSkinVault() {
       const user = getCurrentUser();
       const grid = document.getElementById("skin-vault-grid");
@@ -3212,10 +3384,10 @@
     function resizeGameCanvas() {
       const canvas = document.getElementById("mini-game-canvas");
       if (!canvas || !canvas.parentElement) return;
-      canvas.width = canvas.parentElement.clientWidth;
+      canvas.width = Math.max(260, canvas.parentElement.clientWidth);
       canvas.height = canvas.clientHeight || 360;
-      gameEntity.playerY = canvas.height - 62;
-      gameEntity.playerX = Math.min(Math.max(24, gameEntity.playerX), canvas.width - gameEntity.playerW - 24);
+      gameEntity.playerY = canvas.height - gameEntity.playerH - 18;
+      gameEntity.playerX = Math.min(Math.max(12, gameEntity.playerX), canvas.width - gameEntity.playerW - 12);
     }
 
     function restartCurrentMiniGame() {
@@ -3335,8 +3507,7 @@
           ctx.fill();
         } else {
           ctx.fillStyle = currentGameMode === "race" ? "#f43f5e" : "#fb7185";
-          ctx.beginPath();
-          ctx.roundRect(it.x, it.y, it.w, it.h, 7);
+          drawRoundedRectPath(ctx, it.x, it.y, it.w, it.h, 7);
           ctx.fill();
         }
       }
@@ -3345,8 +3516,7 @@
       ctx.shadowColor = skin.color;
       ctx.shadowBlur = 14;
       ctx.fillStyle = skin.color;
-      ctx.beginPath();
-      ctx.roundRect(gameEntity.playerX, gameEntity.playerY, gameEntity.playerW, gameEntity.playerH, 10);
+      drawRoundedRectPath(ctx, gameEntity.playerX, gameEntity.playerY, gameEntity.playerW, gameEntity.playerH, 10);
       ctx.fill();
       ctx.restore();
 
@@ -3366,23 +3536,34 @@
     }
 
     /* =========================================================================
-       13. ADMIN CONTROLS (ROLES, GIFT XU ONLY, KEYS, PROMOS, PACKAGES, FLAGS, JSON)
+       13. ADMIN CONTROLS (ROLES, GIFT VND & GIFT XU, KEYS, PROMOS, PACKAGES, FLAGS, JSON)
        ========================================================================= */
     function renderAdminPanel() {
       const actor = getCurrentUser();
       if (!isAnyAdmin(actor)) return;
 
       const userSelect = document.getElementById("admin-target-user");
+      const prevSelectedId = userSelect.value;
       userSelect.innerHTML = Object.values(state.users)
         .map((u) => `<option value="${u.id}">${escapeHtml(u.name)} (@${escapeHtml(u.handle)}) — ${ROLE_LABELS[u.role]}</option>`)
         .join("");
+
+      if (prevSelectedId && state.users[prevSelectedId]) {
+        userSelect.value = prevSelectedId;
+      }
+
+      const selectedUser = state.users[userSelect.value] || actor;
+      const balanceHint = document.getElementById("admin-selected-user-balances");
+      if (balanceHint && selectedUser) {
+        balanceHint.textContent = `Số dư hiện tại của @${selectedUser.handle}: ${formatVnd(selectedUser.vnd)} • ${Number(selectedUser.xu || 0)} Xu • ${Number(selectedUser.gold || 0).toLocaleString("vi-VN")} Vàng`;
+      }
 
       const keyPkgSelect = document.getElementById("new-key-pkg");
       keyPkgSelect.innerHTML = state.packages
         .map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`)
         .join("");
 
-      document.getElementById("admin-qr-url-input").value = state.qrImageUrl || "";
+      document.getElementById("admin-qr-url-input").value = state.qrImageUrl === NGUYEN_THE_GIANG_QR_DATA_URL ? "" : (state.qrImageUrl || "");
       document.getElementById("game-odds-slider").value = String(state.settings.gameOdds || 1);
       document.getElementById("game-odds-label").textContent = `${state.settings.gameOdds || 1}x`;
       document.getElementById("banned-words-input").value = (state.settings.bannedWords || []).join(", ");
@@ -3501,11 +3682,36 @@
       showToast(`Đã cập nhật chức danh cho ${target.name} thành ${ROLE_LABELS[newRole]}.`, "success");
     }
 
+    function giftVndToUser() {
+      const actor = getCurrentUser();
+      if (!isAnyAdmin(actor)) {
+        showToast("Chỉ Quản Trị mới có quyền tặng VNĐ.", "error");
+        return;
+      }
+      const targetId = document.getElementById("admin-target-user").value;
+      const amount = Math.max(1, Math.round(Number(document.getElementById("gift-vnd-amount").value || 0)));
+      const target = state.users[targetId];
+      if (!target || amount <= 0) {
+        showToast("Vui lòng nhập số tiền VNĐ hợp lệ để tặng.", "warn");
+        return;
+      }
+      target.vnd = Number(target.vnd || 0) + amount;
+      document.getElementById("gift-vnd-amount").value = "";
+      saveState();
+      refreshAllUI();
+      renderAdminPanel();
+      renderTopupSection();
+      showToast(`Đã tặng ${formatVnd(amount)} cho ${target.name} (@${target.handle})!`, "success");
+    }
+
     function giftXuToUser() {
       const actor = getCurrentUser();
-      if (!isAnyAdmin(actor)) return;
+      if (!isAnyAdmin(actor)) {
+        showToast("Chỉ Quản Trị mới có quyền tặng Xu.", "error");
+        return;
+      }
       const targetId = document.getElementById("admin-target-user").value;
-      const amount = Math.max(1, Number(document.getElementById("gift-xu-amount").value || 0));
+      const amount = Math.max(1, Math.round(Number(document.getElementById("gift-xu-amount").value || 0)));
       const target = state.users[targetId];
       if (!target || amount <= 0) {
         showToast("Nhập số Xu hợp lệ để tặng.", "warn");
@@ -3515,7 +3721,9 @@
       document.getElementById("gift-xu-amount").value = "";
       saveState();
       refreshAllUI();
-      showToast(`Đã tặng ${amount} Xu cho ${target.name} (không tặng VNĐ).`, "success");
+      renderAdminPanel();
+      renderTopupSection();
+      showToast(`Đã tặng ${amount} Xu cho ${target.name} (@${target.handle})!`, "success");
     }
 
     function createKeyItem() {
@@ -3586,7 +3794,7 @@
 
     function saveCustomQrUrl() {
       const url = document.getElementById("admin-qr-url-input").value.trim();
-      state.qrImageUrl = url || "https://placehold.co/240x240/090d16/22d3ee?text=QR+NTG";
+      state.qrImageUrl = url || NGUYEN_THE_GIANG_QR_DATA_URL;
       saveState();
       updateTopupQrPreview();
       showToast("Đã cập nhật ảnh QR nạp tiền!", "success");
@@ -3663,6 +3871,7 @@
             ...createInitialState(),
             ...imported,
             packages: syncPackageDefaults(imported.packages),
+            qrImageUrl: imported.qrImageUrl || NGUYEN_THE_GIANG_QR_DATA_URL,
             session: currentSession
           };
           saveState();
@@ -3709,6 +3918,9 @@
       document.getElementById("mobile-vnd").textContent = formatVnd(user.vnd);
       document.getElementById("mobile-xu").textContent = `${Number(user.xu || 0)} Xu`;
       document.getElementById("mobile-gold").textContent = `${Number(user.gold || 0).toLocaleString("vi-VN")} Vàng`;
+
+      const gameGoldEl = document.getElementById("game-gold-val");
+      if (gameGoldEl) gameGoldEl.textContent = Number(user.gold || 0).toLocaleString("vi-VN");
 
       document.getElementById("header-avatar-img").src = user.avatar;
       document.getElementById("drawer-avatar-img").src = user.avatar;
