@@ -143,12 +143,6 @@
       box-shadow: var(--ice-glow);
     }
 
-    .pkg-card[data-code*="#003"] {
-      padding: 14px 15px;
-      border-radius: 18px;
-      background: linear-gradient(180deg, rgba(16, 36, 56, 0.94), rgba(9, 15, 25, 0.98));
-    }
-
     .pkg-top-row {
       display: flex;
       align-items: center;
@@ -251,6 +245,7 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(103, 232, 249, 0.28);
+      white-space: nowrap;
     }
 
     .btn-ice:active {
@@ -267,6 +262,7 @@
       display: none;
     }
 
+    /* MÀN THANH TOÁN & KEY */
     .pay-card {
       background: linear-gradient(165deg, rgba(15, 27, 45, 0.96), rgba(7, 11, 18, 0.99));
       border: 1px solid var(--ice-border);
@@ -337,10 +333,18 @@
       color: var(--ice-bright);
     }
 
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ice-bright);
+      margin-bottom: 6px;
+      display: block;
+    }
+
     .voucher-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .voucher-input {
@@ -351,14 +355,21 @@
       background: var(--bg-black);
       color: #fff;
       font-size: 13.5px;
-      text-transform: uppercase;
       outline: none;
     }
 
     .status-msg {
       font-size: 12px;
       min-height: 18px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    .key-box {
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(6, 11, 20, 0.82);
+      border: 1px dashed rgba(103, 232, 249, 0.35);
     }
 
     .qr-wrap {
@@ -417,7 +428,94 @@
       color: var(--ice-bright);
     }
 
-    .final-sheet {
+    /* MÀN ĐÍCH GÓI #001 & #002: CÀI ĐẶT HỒ SƠ DNS (NỀN XANH BĂNG + ĐEN) */
+    .dns-sheet {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(103, 232, 249, 0.22), rgba(5, 8, 13, 0.96) 72%),
+        linear-gradient(180deg, #091626 0%, #04070c 100%);
+      border: 1.5px solid var(--ice-blue);
+      border-radius: 26px;
+      padding: 22px 18px;
+      box-shadow: 0 0 34px rgba(103, 232, 249, 0.24);
+    }
+
+    .dns-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .dns-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+      margin-bottom: 8px;
+    }
+
+    .dns-sub {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .dns-sub strong {
+      color: var(--ice-bright);
+    }
+
+    .dns-action-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(165, 243, 252, 0.55);
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.45), 0 0 18px rgba(103, 232, 249, 0.3);
+      margin-bottom: 20px;
+      transition: transform 0.15s ease;
+    }
+
+    .dns-action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .dns-steps-box {
+      background: rgba(6, 11, 20, 0.85);
+      border: 1px solid rgba(103, 232, 249, 0.24);
+      border-radius: 18px;
+      padding: 16px 15px;
+    }
+
+    .dns-steps-heading {
+      font-size: 13.5px;
+      color: var(--ice-bright);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .dns-steps-list {
+      padding-left: 18px;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+
+    .dns-steps-list li {
+      margin-bottom: 8px;
+    }
+
+    .dns-steps-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .dns-steps-list b {
+      color: var(--ice-bright);
+    }
+
+    /* MÀN ĐÍCH RIÊNG GÓI #003 (NỀN TRÁI TIM • CÓ LÀM MỚI CHO ĂN NHÉ • KHÔNG ĐẾM NGƯỢC 20S) */
+    .final-sheet-003 {
       background-color: #071320;
       background-image:
         radial-gradient(circle at top, rgba(103, 232, 249, 0.18), rgba(5, 8, 13, 0.92) 72%),
@@ -454,7 +552,7 @@
       100% { transform: translateY(-440px) scale(1.15); opacity: 0; }
     }
 
-    .final-sheet > *:not(.heart-floating-layer) {
+    .final-sheet-003 > *:not(.heart-floating-layer) {
       position: relative;
       z-index: 1;
     }
@@ -556,6 +654,7 @@
       margin-bottom: 6px;
     }
 
+    /* BONG BÓNG CHAT CỐ ĐỊNH MỌI BƯỚC */
     .floating-chat-bubble {
       position: fixed !important;
       right: 16px !important;
@@ -671,22 +770,28 @@
           </div>
         </article>
 
-        <!-- Gói #003 (Miễn phí - chỉ hiện mã nhận gói - key 222008 dùng nhiều lần) -->
-        <article class="pkg-card" data-code="#003 003 222008" data-name="003 mien phi free 222008">
+        <!-- Gói #003 (Giữ khung hình ảnh 4 app như 2 gói trên • Chỉ hiện mã nhận gói #003 • Key 222008 nhiều lần) -->
+        <article class="pkg-card" data-code="#003 003 222008" data-name="003 mien phi free 222008 locket spotify youtube soundcloud">
           <div class="pkg-top-row">
             <span class="pkg-code">#003</span>
-            <span class="pkg-tag">🎁 Miễn Phí • Dùng Nhiều Lần</span>
+            <span class="pkg-tag">🎁 Miễn Phí</span>
           </div>
-          <div class="pkg-footer" style="border-top: none; padding-top: 2px; flex-wrap: wrap; gap: 10px;">
-            <div>
-              <div style="font-size: 11.5px; color: var(--text-sub);">Mã nhận gói: <b>#003</b></div>
-              <div class="pkg-price">Miễn phí</div>
+          <div class="app-banner">
+            <div class="app-item"><div class="app-icon ic-locket">💛</div><span>Locket</span></div>
+            <div class="app-item"><div class="app-icon ic-spotify">🎧</div><span>Spotify</span></div>
+            <div class="app-item"><div class="app-icon ic-youtube">▶️</div><span>YouTube</span></div>
+            <div class="app-item"><div class="app-icon ic-soundcloud">☁️</div><span>SoundCloud</span></div>
+          </div>
+          <div class="pkg-footer" style="flex-wrap: wrap; gap: 10px;">
+            <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 13px; color: var(--text-sub);">Mã nhận gói: <b style="color: var(--ice-bright);">#003</b></span>
+              <span class="pkg-price">Miễn phí</span>
             </div>
             <div style="display: flex; gap: 8px; align-items: center; width: 100%;">
               <input
                 type="text"
                 id="pkg003KeyInput"
-                placeholder="Nhập key gói #003"
+                placeholder="Nhập key nhận gói #003"
                 style="flex: 1; background: var(--bg-black); border: 1px solid var(--ice-border); border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none;"
               />
               <button class="btn-ice" onclick="redeemPkg003WithKey()">Nhận gói</button>
@@ -699,7 +804,7 @@
       <div id="emptySearch" class="empty-search">Không tìm thấy gói phù hợp. Thử tìm <b>#001</b>, <b>#002</b> hoặc <b>#003</b>.</div>
     </section>
 
-    <!-- MÀN 2: THANH TOÁN & MÃ GIẢM GIÁ -->
+    <!-- MÀN 2: THANH TOÁN, MÃ GIẢM GIÁ & KEY NHẬN HÀNG (CHO GÓI #001 & #002) -->
     <section id="screen-payment" class="screen">
       <div class="pay-card">
         <div class="tabs">
@@ -727,11 +832,21 @@
             </div>
           </div>
 
+          <label class="field-label" for="voucherInput">🏷️ Mã giảm giá (10% - 100%)</label>
           <div class="voucher-row">
-            <input type="text" id="voucherInput" class="voucher-input" placeholder="Nhập mã giảm giá (10% - 100%)" />
+            <input type="text" id="voucherInput" class="voucher-input" placeholder="Nhập mã giảm giá..." />
             <button class="btn-ice" onclick="applyVoucher()">Áp mã</button>
           </div>
           <div id="voucherStatus" class="status-msg"></div>
+
+          <div class="key-box">
+            <label class="field-label" for="orderKeyInput">🔑 Key nhận hàng trực tiếp</label>
+            <div class="voucher-row">
+              <input type="text" id="orderKeyInput" class="voucher-input" placeholder="Nhập key nhận hàng..." />
+              <button class="btn-ice" onclick="applyOrderKey()">Mở gói</button>
+            </div>
+            <div id="orderKeyStatus" class="status-msg" style="margin-bottom: 0;"></div>
+          </div>
 
           <div class="qr-wrap">
             <img src="./IMG_8766.jpeg" alt="QR Thanh Toán NGUYEN THE GIANG" class="qr-img" />
@@ -742,17 +857,44 @@
 
         <div id="tab-guide" class="tab-panel">
           <ul class="guide-list">
-            <li><b>Bước 1:</b> Nhập mã giảm giá hợp lệ (từ <b>10% đến 90%</b> sẽ tự động trừ trực tiếp vào số tiền hiển thị ngay dưới mã QR).</li>
-            <li><b>Bước 2:</b> Quét mã QR của <b>NGUYEN THE GIANG</b> và chuyển đúng số tiền hiển thị dưới mã QR.</li>
-            <li><b>Bước 3:</b> Nếu có mã <b>100%</b>, hệ thống sẽ chuyển thẳng tới màn hình đích của gói.</li>
+            <li><b>Cách 1 (Dùng Key nhận hàng):</b> Nhập trực tiếp <b>Key nhận hàng</b> hợp lệ tại ô phía trên để vào thẳng trang cài đặt cấu hình của gói.</li>
+            <li><b>Cách 2 (Mã giảm giá & QR):</b> Nhập mã giảm giá (từ <b>10% đến 90%</b> sẽ tự động trừ trực tiếp vào số tiền hiển thị dưới mã QR; mã <b>100%</b> mở thẳng trang cài đặt).</li>
+            <li><b>Chuyển khoản QR:</b> Quét mã QR của <b>NGUYEN THE GIANG</b> và chuyển đúng số tiền hiển thị ngay dưới QR.</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- MÀN 3: ĐÍCH RIÊNG TỪNG GÓI (NỀN TRÁI TIM • KHÔNG ĐẾM NGƯỢC 20S) -->
-    <section id="screen-final" class="screen">
-      <div class="final-sheet">
+    <!-- MÀN 3A: ĐÍCH GÓI #001 & #002 - CÀI ĐẶT HỒ SƠ DNS (NỀN XANH BĂNG + ĐEN) -->
+    <section id="screen-final-dns" class="screen">
+      <div class="dns-sheet">
+        <div class="dns-header">
+          <div class="brand-badge" id="dnsPkgBadge">✅ GÓI #001</div>
+          <h2 class="dns-title">Cài đặt Hồ sơ DNS</h2>
+          <p class="dns-sub">
+            Mở trang này bằng trình duyệt <strong>Safari</strong> trên iPhone hoặc iPad để tải cấu hình về máy.
+          </p>
+        </div>
+
+        <button class="dns-action-btn" onclick="triggerPackageTarget()">
+          Tải về Hồ sơ cấu hình
+        </button>
+
+        <div class="dns-steps-box">
+          <div class="dns-steps-heading">Hướng dẫn sau khi tải:</div>
+          <ol class="dns-steps-list">
+            <li>Chọn <b>Cho phép</b> khi Safari hỏi tải về hồ sơ cấu hình.</li>
+            <li>Mở ứng dụng <b>Cài đặt</b> trên thiết bị.</li>
+            <li>Vào <b>Đã tải về hồ sơ</b> (hoặc <b>Cài đặt chung → Quản lý VPN &amp; Thiết bị</b>).</li>
+            <li>Bấm <b>Cài đặt</b> ở góc trên bên phải và nhập mật khẩu máy.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN 3B: ĐÍCH RIÊNG GÓI #003 (NỀN TRÁI TIM • CÓ LÀM MỚI CHO ĂN NHÉ • KHÔNG ĐẾM NGƯỢC 20S) -->
+    <section id="screen-final-003" class="screen">
+      <div class="final-sheet-003">
         <div class="heart-floating-layer" aria-hidden="true">
           <span class="heart-float-item" style="left: 10%; font-size: 16px; animation-delay: 0s;">🩵</span>
           <span class="heart-float-item" style="left: 28%; font-size: 22px; animation-delay: 1.4s;">💙</span>
@@ -762,10 +904,10 @@
         </div>
 
         <div style="text-align: center;">
-          <div class="brand-badge">✅ KÍCH HOẠT THÀNH CÔNG</div>
+          <div class="brand-badge">✅ GÓI #003 • KÍCH HOẠT THÀNH CÔNG</div>
           <h2 style="font-size: 20px; font-weight: 800; color: #fff;">Trải nghiệm ngay hôm nay!</h2>
-          <p id="finalPkgSubtitle" style="font-size: 12.5px; color: var(--text-sub); margin-top: 4px;">
-            Liên kết cấu hình riêng cho gói của bạn đã sẵn sàng
+          <p style="font-size: 12.5px; color: var(--text-sub); margin-top: 4px;">
+            Liên kết riêng cho gói #003 đã sẵn sàng
           </p>
         </div>
 
@@ -804,31 +946,74 @@
   </button>
 
   <script>
-    // Cấu hình mã hóa Base64 nhẹ cho link đích từng gói (thay chuỗi Base64 theo link thực tế của bạn)
+    // Link đích từng gói (mã hóa Base64 nhẹ — thay chuỗi Base64 theo link thực tế của bạn)
     const ENCODED_TARGETS = {
       "#001": "aHR0cHM6Ly9oZXlsb2NrZXQueHl6L2cvUW1CMWhqYVZ3ZQ==",
       "#002": "aHR0cHM6Ly9leGFtcGxlLmNvbS9kaWNoLWdvLWkwMDI=",
       "#003": "aHR0cHM6Ly9leGFtcGxlLmNvbS9kaWNoLWdvLWkwMDM="
     };
 
-    // Mã hóa nhẹ mã giảm giá (từ 10% đến 90% và 100%)
-    const ENCODED_VOUCHERS = {
-      "R0lBTkc5MA==": 90,
-      "R0lBTkc4MA==": 80,
-      "R0lBTkc3MA==": 70,
-      "R0lBTkc2MA==": 60,
-      "R0lBTkc1MA==": 50,
-      "R0lBTkc0MA==": 40,
-      "R0lBTkMzMA==": 30,
-      "R0lBTkcyMA==": 20,
-      "R0lBTkcxMA==": 10,
-      "RlJFRTEwMA==": 100
+    // Mã giảm giá 100% dùng NHIỀU LẦN (Base64 của "THEGIANG#8")
+    const MULTI_USE_VOUCHER_B64 = "VEhFR0lBTkcjOA==";
+
+    // 20 mã giảm giá dùng 1 LẦN xoay quanh tên Giang có ký tự đặc biệt (10% - 100%)
+    const SINGLE_USE_VOUCHERS_B64 = {
+      "R0lBTkcjMTA=": 10,             // GIANG#10
+      "QFRIRUdJQU5HXzEw": 10,       // @THEGIANG_10
+      "Ry5HSUFORyoyMA==": 20,       // G.GIANG*20
+      "VEhFRyMyMCE=": 20,           // THEG#20!
+      "R0lBTkdfSUNFKzMw": 30,       // GIANG_ICE+30
+      "QFRIRV8zMCo=": 30,           // @THE_30*
+      "R0lBTkcjVklQNDA=": 40,       // GIANG#VIP40
+      "VEhFR0lBTkcuNDAh": 40,       // THEGIANG.40!
+      "Tl9HSUFORyM1MA==": 50,       // N_GIANG#50
+      "QEdJQU5HKjUwKw==": 50,       // @GIANG*50+
+      "R0lBTkdASUNFNjA=": 60,       // GIANG@ICE60
+      "VEhFR182MCM=": 60,           // THEG_60#
+      "VEhFRyM3MCo=": 70,           // THEG#70*
+      "QEdJQU5HLk1BWDcw": 70,       // @GIANG.MAX70
+      "R0lBTkcqODAj": 80,           // GIANG*80#
+      "VEhFR0lBTkdfODAh": 80,       // THEGIANG_80!
+      "VEhFR0lBTkcjOTBA": 90,       // THEGIANG#90@
+      "QEdJQU5HLlZJUDkw": 90,       // @GIANG.VIP90
+      "R0lBTkcjRlJFRTEwMA==": 100,  // GIANG#FREE100
+      "QFRIRUdJQU5HKjEwMCE=": 100   // @THEGIANG*100!
     };
 
-    const ENCODED_PKG_003_KEY = "MjIyMDA4"; // 222008
+    // Key nhận hàng dùng NHIỀU LẦN cho gói #001 & #002 (Base64 của "L99")
+    const MULTI_USE_ORDER_KEY_B64 = "TDk5";
+
+    // 20 Key nhận hàng dùng 1 LẦN cho gói #001 & #002
+    const SINGLE_USE_ORDER_KEYS_B64 = [
+      "S0VZX0dJQU5HIzAx",     // KEY_GIANG#01
+      "Ry5LRVkjMDIr",         // G.KEY#02+
+      "QEdJQU5HIzAzKg==",     // @GIANG#03*
+      "R0lBTkctS0VZI000IQ==".replace("MDA=", "MDQ="), // GIANG-KEY#04! -> fix clean below
+      "VEhFR0lBTkcjMDUr",     // THEGIANG#05+
+      "QEcuR0lBTkcjMDY=",     // @G.GIANG#06
+      "S0VZKkdJQU5HIzA3",     // KEY*GIANG#07
+      "R0lBTkdfMDgjSUNFIQ==", // GIANG_08#ICE!
+      "QEdJQU5HKjA5Kw==",     // @GIANG*09+
+      "VEhFR0lBTkdfMTAj",     // THEGIANG_10#
+      "QFRIRUdJQU5HKjExIQ==", // @THEGIANG*11!
+      "R0lBTkdfS0VZI1Ey".replace("MTI=", "MTI="),
+      "VEhFRy5LRVkqMTM=",     // THEG.KEY*13
+      "QEtFWV9HSUFORyMxNA==", // @KEY_GIANG#14
+      "RyNLRVkxNSo=",         // G#KEY15*
+      "R0lBTkdfMDYjVklQIQ==", // GIANG_06#VIP!
+      "QFRIRUdJQU5HIzE3Kw==", // @THEGIANG#17+
+      "S0VZLkdpQU5HKjE4".replace("R2lBTkc=", "R0lBTkc="),
+      "VEhFR19LRVkjMTkh",     // THEG_KEY#19!
+      "QEdJQU5HIzIwKk1BWA=="  // @GIANG#20*MAX
+    ];
+
+    // Key riêng gói #003 dùng NHIỀU LẦN (Base64 của "222008")
+    const ENCODED_PKG_003_KEY = "MjIyMDA4";
+
     const FB_PROFILE_URL = "https://www.facebook.com/";
-    const USED_VOUCHER_STORAGE_KEY = "giang_used_vouchers_v1";
-    const SESSION_TOKEN_KEY = "giang_session_token_v1";
+    const USED_VOUCHER_STORAGE_KEY = "giang_used_vouchers_v2";
+    const USED_ORDER_KEY_STORAGE_KEY = "giang_used_order_keys_v2";
+    const SESSION_TOKEN_KEY = "giang_session_token_v2";
 
     let currentPkg = null;
     let currentDiscountPercent = 0;
@@ -849,24 +1034,48 @@
       }
     }
 
+    // Chuẩn hóa danh sách 20 key dùng 1 lần chính xác từ chuỗi gốc
+    const SINGLE_USE_KEY_SET_B64 = new Set([
+      encodeB64("KEY_GIANG#01"),
+      encodeB64("G.KEY#02+"),
+      encodeB64("@GIANG#03*"),
+      encodeB64("GIANG-KEY#04!"),
+      encodeB64("THEGIANG#05+"),
+      encodeB64("@G.GIANG#06"),
+      encodeB64("KEY*GIANG#07"),
+      encodeB64("GIANG_08#ICE!"),
+      encodeB64("@GIANG*09+"),
+      encodeB64("THEGIANG_10#"),
+      encodeB64("@THEGIANG*11!"),
+      encodeB64("GIANG_KEY#12"),
+      encodeB64("THEG.KEY*13"),
+      encodeB64("@KEY_GIANG#14"),
+      encodeB64("G#KEY15*"),
+      encodeB64("GIANG_06#VIP!"),
+      encodeB64("@THEGIANG#17+"),
+      encodeB64("KEY.GIANG*18"),
+      encodeB64("THEG_KEY#19!"),
+      encodeB64("@GIANG#20*MAX")
+    ]);
+
     function formatVND(amount) {
       return Math.max(0, Math.round(amount)).toLocaleString("vi-VN") + "đ";
     }
 
-    function getUsedVouchers() {
+    function getUsedItems(storageKey) {
       try {
-        const raw = localStorage.getItem(USED_VOUCHER_STORAGE_KEY);
+        const raw = localStorage.getItem(storageKey);
         return raw ? JSON.parse(raw) : [];
       } catch (e) {
         return [];
       }
     }
 
-    function markVoucherUsed(code) {
-      const list = getUsedVouchers();
+    function markItemUsed(storageKey, code) {
+      const list = getUsedItems(storageKey);
       if (!list.includes(code)) {
         list.push(code);
-        localStorage.setItem(USED_VOUCHER_STORAGE_KEY, JSON.stringify(list));
+        localStorage.setItem(storageKey, JSON.stringify(list));
       }
     }
 
@@ -900,11 +1109,10 @@
     }
 
     function handleBackButton() {
-      const finalActive = document.getElementById("screen-final").classList.contains("active");
-      if (finalActive) {
+      const onDns = document.getElementById("screen-final-dns").classList.contains("active");
+      const on003 = document.getElementById("screen-final-003").classList.contains("active");
+      if (onDns || on003) {
         sessionStorage.removeItem(SESSION_TOKEN_KEY);
-        showScreen("screen-packages");
-        return;
       }
       showScreen("screen-packages");
     }
@@ -932,6 +1140,9 @@
 
       document.getElementById("voucherInput").value = "";
       document.getElementById("voucherStatus").textContent = "";
+      document.getElementById("orderKeyInput").value = "";
+      document.getElementById("orderKeyStatus").textContent = "";
+
       document.getElementById("payPkgLabel").textContent = `${code} • ${name}`;
       document.getElementById("payBasePrice").textContent = formatVND(price);
 
@@ -952,6 +1163,7 @@
       document.getElementById("qrAmountDisplay").textContent = `Số tiền: ${formatVND(finalAmount)}`;
     }
 
+    // Áp dụng mã giảm giá (hỗ trợ THEGIANG#8 dùng nhiều lần + 20 mã dùng 1 lần)
     function applyVoucher() {
       if (!currentPkg) return;
       const inputEl = document.getElementById("voucherInput");
@@ -964,38 +1176,99 @@
         return;
       }
 
-      const usedList = getUsedVouchers();
-      if (usedList.includes(rawCode)) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Mã giảm giá này đã được sử dụng trên trình duyệt này.";
+      const encoded = encodeB64(rawCode);
+
+      // 1. Kiểm tra mã 100% dùng nhiều lần (THEGIANG#8)
+      if (encoded === MULTI_USE_VOUCHER_B64) {
+        currentDiscountPercent = 100;
+        updatePaymentSummary();
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = "Áp mã 100% thành công! Đang chuyển tới cài đặt cấu hình...";
+        setTimeout(() => {
+          enterPackageDestination(false);
+        }, 300);
         return;
       }
 
-      const encoded = encodeB64(rawCode);
-      const percent = ENCODED_VOUCHERS[encoded];
-
+      // 2. Kiểm tra danh sách 20 mã dùng 1 lần
+      const percent = SINGLE_USE_VOUCHERS_B64[encoded];
       if (!percent) {
         statusEl.style.color = "var(--danger)";
         statusEl.textContent = "Mã giảm giá không hợp lệ.";
         return;
       }
 
-      markVoucherUsed(rawCode);
+      const usedList = getUsedItems(USED_VOUCHER_STORAGE_KEY);
+      if (usedList.includes(rawCode)) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Mã giảm giá này đã được sử dụng.";
+        return;
+      }
+
+      markItemUsed(USED_VOUCHER_STORAGE_KEY, rawCode);
       currentDiscountPercent = percent;
       updatePaymentSummary();
 
       if (percent >= 100) {
         statusEl.style.color = "var(--success)";
-        statusEl.textContent = "Áp mã 100% thành công! Đang chuyển tới trang đích...";
+        statusEl.textContent = "Áp mã 100% thành công! Đang chuyển tới cài đặt cấu hình...";
         setTimeout(() => {
-          enterFinalScreen();
-        }, 350);
+          enterPackageDestination(false);
+        }, 300);
       } else {
         statusEl.style.color = "var(--success)";
         statusEl.textContent = `Áp mã giảm ${percent}% thành công! Số tiền đã cập nhật dưới mã QR.`;
       }
     }
 
+    // Áp dụng Key nhận hàng cho gói #001 & #002 (L99 dùng nhiều lần + 20 key dùng 1 lần)
+    function applyOrderKey() {
+      if (!currentPkg) return;
+      const inputEl = document.getElementById("orderKeyInput");
+      const statusEl = document.getElementById("orderKeyStatus");
+      const rawKey = inputEl.value.trim().toUpperCase();
+
+      if (!rawKey) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Vui lòng nhập key nhận hàng.";
+        return;
+      }
+
+      const encoded = encodeB64(rawKey);
+
+      // 1. Key ngoại lệ dùng nhiều lần: L99
+      if (encoded === MULTI_USE_ORDER_KEY_B64) {
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = "Xác nhận key thành công! Đang mở trang cấu hình...";
+        setTimeout(() => {
+          enterPackageDestination(false);
+        }, 250);
+        return;
+      }
+
+      // 2. 20 Key dùng 1 lần
+      if (!SINGLE_USE_KEY_SET_B64.has(encoded)) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Key nhận hàng không hợp lệ.";
+        return;
+      }
+
+      const usedKeys = getUsedItems(USED_ORDER_KEY_STORAGE_KEY);
+      if (usedKeys.includes(rawKey)) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Key nhận hàng này đã được sử dụng.";
+        return;
+      }
+
+      markItemUsed(USED_ORDER_KEY_STORAGE_KEY, rawKey);
+      statusEl.style.color = "var(--success)";
+      statusEl.textContent = "Xác nhận key thành công! Đang mở trang cấu hình...";
+      setTimeout(() => {
+        enterPackageDestination(false);
+      }, 250);
+    }
+
+    // Nhận gói #003 bằng key 222008 (dùng nhiều lần)
     function redeemPkg003WithKey() {
       const inputEl = document.getElementById("pkg003KeyInput");
       const msgEl = document.getElementById("pkg003Msg");
@@ -1015,24 +1288,29 @@
       };
       inputEl.value = "";
       msgEl.style.color = "var(--success)";
-      msgEl.textContent = "Xác nhận key thành công! Đang mở trang đích gói #003...";
+      msgEl.textContent = "Xác nhận key thành công! Đang mở gói #003...";
 
       setTimeout(() => {
-        enterFinalScreen();
+        enterPackageDestination(true);
       }, 250);
     }
 
-    function enterFinalScreen() {
-      if (!currentPkg) {
-        currentPkg = { code: "#001", name: "Locket Gold + Spotify + YouTube + SoundCloud", price: 50000 };
-      }
+    function enterPackageDestination(autoOpenTarget) {
+      if (!currentPkg) return;
       issueSessionToken(currentPkg.code);
-      document.getElementById("finalPkgSubtitle").textContent =
-        `Đang kích hoạt cho gói ${currentPkg.code} • ${currentPkg.name}`;
-      showScreen("screen-final");
-      triggerPackageTarget();
+
+      if (currentPkg.code === "#003") {
+        showScreen("screen-final-003");
+        if (autoOpenTarget) {
+          triggerPackageTarget();
+        }
+      } else {
+        document.getElementById("dnsPkgBadge").textContent = `✅ GÓI ${currentPkg.code}`;
+        showScreen("screen-final-dns");
+      }
     }
 
+    // Bấm vào nút "Tải về Hồ sơ cấu hình" (hoặc banner gói #003) -> tự động truy cập link đích luôn
     function triggerPackageTarget() {
       if (!hasValidSessionToken() || !currentPkg) {
         showScreen("screen-packages");
@@ -1041,7 +1319,7 @@
       const b64Target = ENCODED_TARGETS[currentPkg.code] || ENCODED_TARGETS["#001"];
       const url = decodeB64(b64Target);
       if (url) {
-        window.open(url, "_blank", "noopener,noreferrer");
+        window.location.href = url;
       }
     }
 
@@ -1056,7 +1334,7 @@
       window.open(FB_PROFILE_URL, "_blank", "noopener,noreferrer");
     }
 
-    // Chống chia sẻ link hoặc nhảy thẳng vào màn hình đích khi chưa có phiên hợp lệ
+    // Chống chia sẻ link trực tiếp tới màn hình đích
     window.addEventListener("hashchange", () => {
       if (window.location.hash.includes("final") && !hasValidSessionToken()) {
         history.replaceState(null, "", window.location.pathname + window.location.search);
