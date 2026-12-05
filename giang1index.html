@@ -3,1350 +3,1854 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Giang • Kho Gói & Kích Hoạt</title>
+  <title>Giang Portal • Hệ Thống Dịch Vụ, Vòng Quay & Mini-Game</title>
   <style>
     :root {
-      --bg-black: #05080d;
-      --bg-dark: #0a101a;
-      --bg-card: #0e1726;
-      --ice-blue: #67e8f9;
-      --ice-bright: #a5f3fc;
-      --ice-deep: #0284c7;
-      --ice-border: rgba(103, 232, 249, 0.35);
-      --ice-glow: 0 0 22px rgba(103, 232, 249, 0.25);
-      --text-main: #f0f9ff;
+      --bg-dark: #090d16;
+      --card-bg: rgba(17, 25, 40, 0.86);
+      --border-glass: rgba(255, 255, 255, 0.12);
+      --primary: #3b82f6;
+      --accent: #a855f7;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --text-main: #f8fafc;
       --text-sub: #94a3b8;
-      --success: #34d399;
-      --danger: #f87171;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 50% -10%, rgba(103, 232, 249, 0.18), transparent 52%),
-        linear-gradient(180deg, #060b14 0%, #04060a 100%);
+      background: radial-gradient(circle at top left, #1e1b4b, #090d16 55%, #06131c);
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: 96px;
       overflow-x: hidden;
-    }
-
-    .app-container {
-      width: 100%;
-      max-width: 460px;
-      margin: 0 auto;
-      padding: 16px 14px 28px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding: 12px 14px;
-      border-radius: 18px;
-      background: rgba(14, 23, 38, 0.88);
-      border: 1px solid var(--ice-border);
-      box-shadow: var(--ice-glow);
-      backdrop-filter: blur(12px);
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      color: var(--ice-bright);
-    }
-
-    .brand-sub {
-      font-size: 11.5px;
-      color: var(--text-sub);
-      margin-top: 2px;
-    }
-
-    .btn-ghost {
-      background: rgba(103, 232, 249, 0.1);
-      color: var(--ice-bright);
-      border: 1px solid var(--ice-border);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .search-box {
       position: relative;
-      margin-bottom: 16px;
     }
 
-    .search-input {
-      width: 100%;
-      padding: 13px 16px 13px 40px;
-      border-radius: 16px;
-      border: 1px solid var(--ice-border);
-      background: rgba(10, 16, 26, 0.92);
-      color: var(--text-main);
-      font-size: 14px;
-      outline: none;
-      box-shadow: inset 0 0 12px rgba(103, 232, 249, 0.08);
-    }
-
-    .search-input:focus {
-      border-color: var(--ice-blue);
-      box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.16);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 15px;
-      opacity: 0.85;
+    /* Hiệu ứng nền sao / tuyết / tim nhẹ */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
       pointer-events: none;
+      z-index: 0;
     }
 
-    .screen {
-      display: none;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .screen.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .pkg-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .pkg-card {
-      background: linear-gradient(165deg, rgba(16, 28, 46, 0.95), rgba(8, 12, 20, 0.98));
-      border: 1px solid var(--ice-border);
-      border-radius: 22px;
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
       padding: 16px;
-      box-shadow: var(--ice-glow);
     }
 
-    .pkg-top-row {
+    /* Banner chào mừng 10 giây */
+    #welcomeBanner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      background: linear-gradient(135deg, #6d28d9, #2563eb);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.45);
+      border: 1px solid rgba(255,255,255,0.25);
+      font-weight: 600;
+      font-size: 14px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 10px;
+      animation: slideDown 0.4s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translate(-50%, -20px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
     }
 
-    .pkg-code {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--bg-black);
-      background: linear-gradient(90deg, var(--ice-blue), var(--ice-bright));
-      padding: 4px 10px;
-      border-radius: 999px;
+    /* Logo G tím */
+    .logo-g {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #9333ea, #4f46e5);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 24px;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(147, 51, 234, 0.6);
       flex-shrink: 0;
     }
 
-    .pkg-tag {
-      font-size: 11px;
-      color: var(--ice-bright);
-      background: rgba(103, 232, 249, 0.1);
-      border: 1px solid rgba(103, 232, 249, 0.25);
-      padding: 4px 10px;
-      border-radius: 999px;
-      text-align: right;
-    }
-
-    .app-banner {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-      padding: 10px;
-      border-radius: 16px;
-      background: rgba(5, 8, 13, 0.75);
-      border: 1px solid rgba(103, 232, 249, 0.18);
-    }
-
-    .app-item {
-      display: flex;
-      flex-direction: column;
+    /* Huy hiệu Tích Xanh */
+    .verified-badge {
+      display: inline-flex;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #1d9bf0;
+      color: #fff;
       font-size: 11px;
-      color: var(--text-sub);
+      font-weight: bold;
+      margin-left: 5px;
+      box-shadow: 0 0 8px rgba(29, 155, 240, 0.8);
+      vertical-align: middle;
     }
 
-    .app-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+    /* Màn hình Auth */
+    .auth-wrapper {
+      min-height: 92vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .ic-locket { background: linear-gradient(135deg, #f59e0b, #fde047); color: #111; }
-    .ic-spotify { background: linear-gradient(135deg, #10b981, #065f46); color: #fff; }
-    .ic-youtube { background: linear-gradient(135deg, #ef4444, #7f1d1d); color: #fff; }
-    .ic-soundcloud { background: linear-gradient(135deg, #fb923c, #c2410c); color: #fff; }
-
-    .pkg-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.35;
-      margin-bottom: 6px;
-    }
-
-    .pkg-desc {
-      font-size: 12.5px;
-      color: var(--text-sub);
-      line-height: 1.45;
-      margin-bottom: 14px;
-    }
-
-    .pkg-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(103, 232, 249, 0.15);
-    }
-
-    .pkg-price {
-      font-size: 18px;
-      font-weight: 900;
-      color: var(--ice-bright);
-    }
-
-    .btn-ice {
-      background: linear-gradient(135deg, var(--ice-bright), var(--ice-blue));
-      color: #041018;
-      border: none;
-      border-radius: 14px;
-      padding: 11px 16px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(103, 232, 249, 0.28);
-      white-space: nowrap;
-    }
-
-    .btn-ice:active {
-      transform: scale(0.98);
-    }
-
-    .empty-search {
-      text-align: center;
-      padding: 36px 18px;
-      border-radius: 20px;
-      border: 1px dashed var(--ice-border);
-      color: var(--text-sub);
-      font-size: 13.5px;
-      display: none;
-    }
-
-    /* MÀN THANH TOÁN & KEY */
-    .pay-card {
-      background: linear-gradient(165deg, rgba(15, 27, 45, 0.96), rgba(7, 11, 18, 0.99));
-      border: 1px solid var(--ice-border);
-      border-radius: 22px;
       padding: 16px;
-      box-shadow: var(--ice-glow);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: linear-gradient(145deg, rgba(30, 27, 75, 0.85), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      padding: 28px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+    }
+    .rainbow-bar {
+      height: 4px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff0080, #ff8c00, #ffd700, #00e676, #00b0ff, #d500f9);
+      margin-bottom: 20px;
     }
 
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      background: rgba(5, 8, 13, 0.85);
+      background: rgba(0, 0, 0, 0.35);
       padding: 5px;
-      border-radius: 14px;
-      border: 1px solid rgba(103, 232, 249, 0.2);
-      margin-bottom: 16px;
+      border-radius: 12px;
+      margin: 18px 0;
     }
-
     .tab-btn {
       padding: 10px;
-      border-radius: 10px;
       border: none;
+      border-radius: 9px;
       background: transparent;
       color: var(--text-sub);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; color: var(--text-sub); margin-bottom: 6px; }
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-glass);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .form-control:focus { border-color: #8b5cf6; }
+
+    .btn {
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #7c3aed, #2563eb); color: #fff; width: 100%; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-blue { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
+    .btn-red { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid var(--border-glass); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+
+    /* Header chính */
+    .top-header {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 20px;
+    }
+    .user-meta { display: flex; align-items: center; gap: 12px; }
+    .wallet-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .wallet-pill {
+      padding: 8px 14px;
+      border-radius: 12px;
       font-size: 13px;
       font-weight: 700;
-      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-glass);
     }
+    .pill-vnd { background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+    .pill-xu { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .pill-gold { background: rgba(168, 85, 247, 0.16); color: #c084fc; border-color: rgba(168, 85, 247, 0.35); }
 
-    .tab-btn.active {
-      background: rgba(103, 232, 249, 0.18);
-      color: var(--ice-bright);
-      border: 1px solid rgba(103, 232, 249, 0.35);
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    .summary-box {
-      background: rgba(6, 11, 20, 0.85);
-      border: 1px solid rgba(103, 232, 249, 0.22);
-      border-radius: 16px;
-      padding: 14px;
+    /* Lưới thẻ mục (Gói + Vòng Quay + Mini-Game đồng bộ) */
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
       margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .summary-row {
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .item-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .item-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(139, 92, 246, 0.55);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Avatar khung đẹp cho từng mục */
+    .card-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      position: relative;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+    }
+    .avt-pkg1 { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+    .avt-pkg2 { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+    .avt-pkg3 { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+    .avt-verified {
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7 60%, #1e3a8a);
+      box-shadow: 0 0 24px rgba(29, 155, 240, 0.65);
+      border: 2px solid rgba(186, 230, 253, 0.7);
+    }
+    .avt-wheel {
+      background: conic-gradient(from 0deg, #ff0080, #ff8c00, #ffd700, #00e676, #00b0ff, #d500f9, #ff0080);
+      box-shadow: 0 0 24px rgba(236, 72, 153, 0.55);
+      border: 2px solid rgba(255,255,255,0.65);
+    }
+    .avt-game {
+      background: linear-gradient(135deg, #0f172a, #312e81 55%, #06b6d4);
+      box-shadow: 0 0 24px rgba(6, 182, 212, 0.55);
+      border: 2px solid rgba(34, 211, 238, 0.6);
+    }
+
+    .badge-tag {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+    }
+    .tag-vip { background: rgba(29, 155, 240, 0.22); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .tag-free { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .tag-hot { background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); }
+
+    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .card-desc { font-size: 13px; color: var(--text-sub); line-height: 1.45; margin-bottom: 14px; }
+    .card-price { font-size: 18px; font-weight: 800; color: #34d399; margin-bottom: 12px; }
+    .card-price.xu-price { color: #fbbf24; }
+
+    /* Modal chung */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 560px;
+      padding: 22px;
+      max-height: 92vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.75);
+    }
+    .modal-box.wide { max-width: 860px; }
+    .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
-      margin-bottom: 8px;
-      color: var(--text-sub);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-glass);
     }
-
-    .summary-row:last-child {
-      margin-bottom: 0;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(103, 232, 249, 0.22);
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--ice-bright);
-    }
-
-    .field-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ice-bright);
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .voucher-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .voucher-input {
-      flex: 1;
-      padding: 11px 14px;
-      border-radius: 13px;
-      border: 1px solid var(--ice-border);
-      background: var(--bg-black);
-      color: #fff;
-      font-size: 13.5px;
-      outline: none;
-    }
-
-    .status-msg {
-      font-size: 12px;
-      min-height: 18px;
-      margin-bottom: 10px;
-    }
-
-    .key-box {
-      margin-top: 8px;
-      padding: 12px;
-      border-radius: 16px;
-      background: rgba(6, 11, 20, 0.82);
-      border: 1px dashed rgba(103, 232, 249, 0.35);
-    }
-
-    .qr-wrap {
-      margin-top: 12px;
-      text-align: center;
-      background: rgba(6, 11, 20, 0.92);
-      border: 1px solid var(--ice-border);
-      border-radius: 18px;
-      padding: 14px;
-    }
-
-    .qr-img {
-      width: 210px;
-      max-width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      border-radius: 14px;
-      border: 2px solid var(--ice-bright);
-      background: #fff;
-      display: block;
-      margin: 0 auto 10px;
-    }
-
-    .qr-owner {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #fff;
-    }
-
-    .qr-amount-under {
-      margin-top: 6px;
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--ice-bright);
-    }
-
-    .guide-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 13px;
-      color: var(--text-sub);
-      line-height: 1.5;
-    }
-
-    .guide-list li {
-      padding: 12px;
-      border-radius: 14px;
-      background: rgba(6, 11, 20, 0.8);
-      border: 1px solid rgba(103, 232, 249, 0.18);
-    }
-
-    .guide-list b {
-      color: var(--ice-bright);
-    }
-
-    /* MÀN ĐÍCH GÓI #001 & #002: CÀI ĐẶT HỒ SƠ DNS (NỀN XANH BĂNG + ĐEN) */
-    .dns-sheet {
-      background:
-        radial-gradient(circle at 50% 0%, rgba(103, 232, 249, 0.22), rgba(5, 8, 13, 0.96) 72%),
-        linear-gradient(180deg, #091626 0%, #04070c 100%);
-      border: 1.5px solid var(--ice-blue);
-      border-radius: 26px;
-      padding: 22px 18px;
-      box-shadow: 0 0 34px rgba(103, 232, 249, 0.24);
-    }
-
-    .dns-header {
-      text-align: center;
-      margin-bottom: 18px;
-    }
-
-    .dns-title {
-      font-size: 22px;
-      font-weight: 900;
-      color: #ffffff;
-      letter-spacing: 0.2px;
-      margin-bottom: 8px;
-    }
-
-    .dns-sub {
-      font-size: 13.5px;
-      color: #cbd5e1;
-      line-height: 1.5;
-    }
-
-    .dns-sub strong {
-      color: var(--ice-bright);
-    }
-
-    .dns-action-btn {
-      width: 100%;
-      padding: 15px 18px;
-      border-radius: 16px;
-      border: 1px solid rgba(165, 243, 252, 0.55);
-      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.45), 0 0 18px rgba(103, 232, 249, 0.3);
-      margin-bottom: 20px;
-      transition: transform 0.15s ease;
-      display: block;
-      text-align: center;
-      text-decoration: none;
-    }
-
-    .dns-action-btn:active {
-      transform: scale(0.98);
-    }
-
-    .dns-steps-box {
-      background: rgba(6, 11, 20, 0.85);
-      border: 1px solid rgba(103, 232, 249, 0.24);
-      border-radius: 18px;
-      padding: 16px 15px;
-    }
-
-    .dns-steps-heading {
-      font-size: 13.5px;
-      color: var(--ice-bright);
-      margin-bottom: 10px;
-      font-weight: 700;
-    }
-
-    .dns-steps-list {
-      padding-left: 18px;
-      font-size: 13px;
-      color: #e2e8f0;
-      line-height: 1.6;
-    }
-
-    .dns-steps-list li {
-      margin-bottom: 8px;
-    }
-
-    .dns-steps-list li:last-child {
-      margin-bottom: 0;
-    }
-
-    .dns-steps-list b {
-      color: var(--ice-bright);
-    }
-
-    /* MÀN ĐÍCH RIÊNG GÓI #003 (NỀN TRÁI TIM • CÓ LÀM MỚI CHO ĂN NHÉ • KHÔNG ĐẾM NGƯỢC 20S) */
-    .final-sheet-003 {
-      background-color: #071320;
-      background-image:
-        radial-gradient(circle at top, rgba(103, 232, 249, 0.18), rgba(5, 8, 13, 0.92) 72%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cpath fill='%2367e8f9' fill-opacity='0.16' d='M34 56.5l-3.4-3.1C18.5 42.4 10.5 35.1 10.5 26.2 10.5 19 16.1 13.5 23.3 13.5c4.1 0 8.1 1.9 10.7 5 2.6-3.1 6.6-5 10.7-5 7.2 0 12.8 5.5 12.8 12.7 0 8.9-8 16.2-20.1 27.2L34 56.5z'/%3E%3C/svg%3E");
-      background-size: cover, 68px 68px;
-      border: 1.5px solid var(--ice-blue);
-      border-radius: 26px;
-      padding: 20px 16px;
-      box-shadow: 0 0 36px rgba(103, 232, 249, 0.25);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .heart-floating-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-
-    .heart-float-item {
-      position: absolute;
-      bottom: -24px;
-      color: rgba(165, 243, 252, 0.34);
-      animation: floatHeartUp 6.5s linear infinite;
-      user-select: none;
-    }
-
-    @keyframes floatHeartUp {
-      0% { transform: translateY(0) scale(0.85); opacity: 0; }
-      20% { opacity: 0.85; }
-      85% { opacity: 0.65; }
-      100% { transform: translateY(-440px) scale(1.15); opacity: 0; }
-    }
-
-    .final-sheet-003 > *:not(.heart-floating-layer) {
-      position: relative;
-      z-index: 1;
-    }
-
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(103, 232, 249, 0.14);
-      border: 1px solid var(--ice-border);
-      color: var(--ice-bright);
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .heart-quote-banner {
-      margin: 14px 0;
-      padding: 14px 16px;
-      border-radius: 18px;
-      text-align: center;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.36), rgba(6, 182, 212, 0.18), rgba(15, 23, 42, 0.92));
-      border: 1.5px solid #a5f3fc;
-      box-shadow:
-        0 0 24px rgba(103, 232, 249, 0.5),
-        0 10px 24px rgba(0, 0, 0, 0.55),
-        inset 0 0 14px rgba(224, 242, 254, 0.24);
-      animation: quoteCardPulse 2.4s ease-in-out infinite;
-    }
-
-    .heart-quote-text {
-      display: inline-block;
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      line-height: 1.3;
-      background: linear-gradient(90deg, #ffffff 0%, #a5f3fc 45%, #fef08a 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 10px rgba(103, 232, 249, 0.7));
-      animation: quoteTextScale 2.4s ease-in-out infinite;
-    }
-
-    @keyframes quoteCardPulse {
-      0%, 100% {
-        box-shadow: 0 0 18px rgba(103, 232, 249, 0.4), 0 10px 24px rgba(0, 0, 0, 0.55);
-      }
-      50% {
-        box-shadow: 0 0 32px rgba(165, 243, 252, 0.75), 0 12px 28px rgba(0, 0, 0, 0.65);
-      }
-    }
-
-    @keyframes quoteTextScale {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
-    }
-
-    .the-giang-banner {
-      margin: 12px 0 16px;
-      padding: 14px;
-      border-radius: 18px;
-      background: linear-gradient(90deg, rgba(2, 132, 199, 0.28), rgba(103, 232, 249, 0.22), rgba(2, 132, 199, 0.28));
-      border: 1px solid var(--ice-blue);
-      text-align: center;
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      color: #ffffff;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .ios-card {
-      background: rgba(6, 11, 20, 0.88);
-      border: 1px solid rgba(103, 232, 249, 0.25);
-      border-radius: 18px;
-      padding: 14px;
-    }
-
-    .ios-card h4 {
-      font-size: 13.5px;
-      color: var(--ice-bright);
-      margin-bottom: 10px;
-    }
-
-    .ios-card ul {
-      padding-left: 18px;
-      font-size: 12.5px;
-      color: var(--text-sub);
-      line-height: 1.55;
-    }
-
-    .ios-card li {
-      margin-bottom: 6px;
-    }
-
-    /* BONG BÓNG CHAT CỐ ĐỊNH MỌI BƯỚC */
-    .floating-chat-bubble {
-      position: fixed !important;
-      right: 16px !important;
-      bottom: 18px !important;
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      padding: 2.5px;
-      background: linear-gradient(135deg, var(--ice-bright), var(--ice-deep));
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 20px rgba(103, 232, 249, 0.55);
-      z-index: 2147483647 !important;
-      cursor: pointer;
+    .close-btn {
+      background: rgba(255,255,255,0.1);
       border: none;
-      display: flex !important;
-      align-items: center;
-      justify-content: center;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
     }
 
-    .floating-chat-bubble img {
+    /* Vòng quay may mắn */
+    .wheel-stage {
+      position: relative;
+      width: 290px;
+      height: 290px;
+      margin: 10px auto 18px;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid #ef4444;
+      z-index: 5;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+    }
+    #wheelCanvas {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      object-fit: cover;
-      display: block;
-      background: #0f172a;
+      border: 5px solid #fbbf24;
+      box-shadow: 0 0 30px rgba(245, 158, 11, 0.45);
+      transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.15, 1);
     }
 
-    .chat-badge-dot {
-      position: absolute;
-      top: 1px;
-      right: 1px;
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: #38bdf8;
-      color: #041018;
-      font-size: 10px;
-      font-weight: 900;
+    /* Mini-Game Canvas & Skins & BXH */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 760px) {
+      .game-layout { grid-template-columns: 1fr; }
+    }
+    #gameCanvas {
+      width: 100%;
+      max-width: 360px;
+      height: 470px;
+      background: #050811;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      display: block;
+      margin: 0 auto;
+      touch-action: none;
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.25);
+    }
+    .skin-item {
       display: flex;
       align-items: center;
-      justify-content: center;
-      border: 2px solid #05080d;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-glass);
+      margin-bottom: 8px;
+      gap: 10px;
     }
+    .skin-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.04);
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .lb-rank-1 { border: 1px solid rgba(250, 204, 21, 0.6); background: rgba(250, 204, 21, 0.12); }
+    .lb-rank-2 { border: 1px solid rgba(148, 163, 184, 0.5); background: rgba(148, 163, 184, 0.1); }
+    .lb-rank-3 { border: 1px solid rgba(217, 119, 6, 0.5); background: rgba(217, 119, 6, 0.1); }
+
+    /* Màn hình đích 30s */
+    #rewardScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #1e1b4b, #050811);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    #rewardScreen.open { display: flex; }
+
+    /* Admin table */
+    .admin-box {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 24px;
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .sub-panel {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--border-glass); text-align: left; }
+    th { color: var(--text-sub); }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <header class="topbar">
-      <div>
-        <div class="brand-title">❄️ GIANG ICE STORE</div>
-        <div class="brand-sub">Chọn gói • Áp mã • Kích hoạt nhanh</div>
-      </div>
-      <button id="backBtn" class="btn-ghost" style="display: none;" onclick="handleBackButton()">← Quay lại</button>
-    </header>
 
-    <div id="searchWrap" class="search-box">
-      <span class="search-icon">🔍</span>
-      <input
-        type="search"
-        id="searchInput"
-        class="search-input"
-        placeholder="Tìm gói (#001, #002, #003, Locket, Spotify...)"
-        oninput="filterPackages()"
-      />
+<canvas id="fxCanvas"></canvas>
+
+<!-- Banner chào mừng 10 giây -->
+<div id="welcomeBanner" class="hidden">
+  <div class="logo-g" style="width:28px;height:28px;font-size:15px;">G</div>
+  <span>Xin chào! Mình là <b>Giang</b> — Chào mừng bạn đến với hệ thống dịch vụ & giải trí!</span>
+</div>
+
+<!-- MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ -->
+<div id="authScreen" class="auth-wrapper">
+  <div class="auth-card">
+    <div class="rainbow-bar"></div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div class="logo-g">G</div>
+      <div>
+        <h2 style="font-size:20px;">Giang Portal</h2>
+        <p style="font-size:12px; color:var(--text-sub);">Đăng nhập hoặc tạo tài khoản mới để tiếp tục</p>
+      </div>
     </div>
 
-    <!-- MÀN 1: DANH SÁCH 3 GÓI -->
-    <section id="screen-packages" class="screen active">
-      <div id="pkgList" class="pkg-list">
-        <!-- Gói #001 -->
-        <article class="pkg-card" data-code="#001 001" data-name="locket gold spotify youtube soundcloud">
-          <div class="pkg-top-row">
-            <span class="pkg-code">#001</span>
-            <span class="pkg-tag">❄️ Combo Full 4 App</span>
-          </div>
-          <div class="app-banner">
-            <div class="app-item"><div class="app-icon ic-locket">💛</div><span>Locket</span></div>
-            <div class="app-item"><div class="app-icon ic-spotify">🎧</div><span>Spotify</span></div>
-            <div class="app-item"><div class="app-icon ic-youtube">▶️</div><span>YouTube</span></div>
-            <div class="app-item"><div class="app-icon ic-soundcloud">☁️</div><span>SoundCloud</span></div>
-          </div>
-          <h2 class="pkg-title">Locket Gold + Spotify + YouTube + SoundCloud</h2>
-          <p class="pkg-desc">Mở khóa trọn bộ tính năng nâng cao cho Locket Gold, Spotify, YouTube và SoundCloud.</p>
-          <div class="pkg-footer">
-            <div>
-              <div style="font-size: 11px; color: var(--text-sub);">Giá gói #001</div>
-              <div class="pkg-price">50.000đ</div>
-            </div>
-            <button class="btn-ice" onclick="selectPackage('#001', 'Locket Gold + Spotify + YouTube + SoundCloud', 50000)">Chọn gói này</button>
-          </div>
-        </article>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Đăng Nhập</button>
+      <button class="tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Đăng Ký Mới</button>
+    </div>
 
-        <!-- Gói #002 (Đích giống gói #001 • Bản trải nghiệm / dùng thử, không vĩnh viễn) -->
-        <article class="pkg-card" data-code="#002 002" data-name="locket gold spotify youtube soundcloud ban trai nghiem dung thu">
-          <div class="pkg-top-row">
-            <span class="pkg-code">#002</span>
-            <span class="pkg-tag">⏳ Bản Trải Nghiệm • Không Vĩnh Viễn</span>
-          </div>
-          <div class="app-banner">
-            <div class="app-item"><div class="app-icon ic-locket">💛</div><span>Locket</span></div>
-            <div class="app-item"><div class="app-icon ic-spotify">🎧</div><span>Spotify</span></div>
-            <div class="app-item"><div class="app-icon ic-youtube">▶️</div><span>YouTube</span></div>
-            <div class="app-item"><div class="app-icon ic-soundcloud">☁️</div><span>SoundCloud</span></div>
-          </div>
-          <h2 class="pkg-title">Locket Gold + Spotify + YouTube + SoundCloud</h2>
-          <p class="pkg-desc">Bản trải nghiệm (dùng thử, không vĩnh viễn) — trải nghiệm Locket Gold, Spotify, YouTube và SoundCloud với chi phí tối ưu.</p>
-          <div class="pkg-footer">
-            <div>
-              <div style="font-size: 11px; color: var(--text-sub);">Giá gói #002</div>
-              <div class="pkg-price">20.000đ</div>
-            </div>
-            <button class="btn-ice" onclick="selectPackage('#002', 'Locket Gold + Spotify + YouTube + SoundCloud (Bản trải nghiệm)', 20000)">Chọn gói này</button>
-          </div>
-        </article>
-
-        <!-- Gói #003 (Giữ khung hình ảnh 4 app như 2 gói trên • Chỉ hiện mã nhận gói #003 • Key 222008 nhiều lần) -->
-        <article class="pkg-card" data-code="#003 003 222008" data-name="003 mien phi free 222008 locket spotify youtube soundcloud">
-          <div class="pkg-top-row">
-            <span class="pkg-code">#003</span>
-            <span class="pkg-tag">🎁 Miễn Phí</span>
-          </div>
-          <div class="app-banner">
-            <div class="app-item"><div class="app-icon ic-locket">💛</div><span>Locket</span></div>
-            <div class="app-item"><div class="app-icon ic-spotify">🎧</div><span>Spotify</span></div>
-            <div class="app-item"><div class="app-icon ic-youtube">▶️</div><span>YouTube</span></div>
-            <div class="app-item"><div class="app-icon ic-soundcloud">☁️</div><span>SoundCloud</span></div>
-          </div>
-          <div class="pkg-footer" style="flex-wrap: wrap; gap: 10px;">
-            <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 13px; color: var(--text-sub);">Mã nhận gói: <b style="color: var(--ice-bright);">#003</b></span>
-              <span class="pkg-price">Miễn phí</span>
-            </div>
-            <div style="display: flex; gap: 8px; align-items: center; width: 100%;">
-              <input
-                type="text"
-                id="pkg003KeyInput"
-                placeholder="Nhập key nhận gói #003"
-                style="flex: 1; background: var(--bg-black); border: 1px solid var(--ice-border); border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none;"
-              />
-              <button class="btn-ice" onclick="redeemPkg003WithKey()">Nhận gói</button>
-            </div>
-            <div id="pkg003Msg" style="font-size: 12px; width: 100%; min-height: 16px;"></div>
-          </div>
-        </article>
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Tên đăng nhập</label>
+        <input type="text" id="loginUser" class="form-control" placeholder="Nhập tên đăng nhập..." />
       </div>
-
-      <div id="emptySearch" class="empty-search">Không tìm thấy gói phù hợp. Thử tìm <b>#001</b>, <b>#002</b> hoặc <b>#003</b>.</div>
-    </section>
-
-    <!-- MÀN 2: THANH TOÁN, MÃ GIẢM GIÁ & KEY NHẬN HÀNG (CHO GÓI #001 & #002) -->
-    <section id="screen-payment" class="screen">
-      <div class="pay-card">
-        <div class="tabs">
-          <button id="tabBtnPay" class="tab-btn active" onclick="switchTab('pay')">💳 Thanh toán</button>
-          <button id="tabBtnGuide" class="tab-btn" onclick="switchTab('guide')">📘 Hướng dẫn</button>
-        </div>
-
-        <div id="tab-pay" class="tab-panel active">
-          <div class="summary-box">
-            <div class="summary-row">
-              <span>Gói đã chọn:</span>
-              <strong id="payPkgLabel" style="color: #fff; text-align: right;">—</strong>
-            </div>
-            <div class="summary-row">
-              <span>Giá gốc:</span>
-              <span id="payBasePrice">0đ</span>
-            </div>
-            <div class="summary-row">
-              <span>Giảm giá:</span>
-              <span id="payDiscountText" style="color: var(--success);">0đ (0%)</span>
-            </div>
-            <div class="summary-row">
-              <span>Cần thanh toán:</span>
-              <span id="payFinalPrice">0đ</span>
-            </div>
-          </div>
-
-          <label class="field-label" for="voucherInput">🏷️ Mã giảm giá (10% - 100%)</label>
-          <div class="voucher-row">
-            <input type="text" id="voucherInput" class="voucher-input" placeholder="Nhập mã giảm giá..." />
-            <button class="btn-ice" onclick="applyVoucher()">Áp mã</button>
-          </div>
-          <div id="voucherStatus" class="status-msg"></div>
-
-          <div class="key-box">
-            <label class="field-label" for="orderKeyInput">🔑 Key nhận hàng trực tiếp</label>
-            <div class="voucher-row">
-              <input type="text" id="orderKeyInput" class="voucher-input" placeholder="Nhập key nhận hàng..." />
-              <button class="btn-ice" onclick="applyOrderKey()">Mở gói</button>
-            </div>
-            <div id="orderKeyStatus" class="status-msg" style="margin-bottom: 0;"></div>
-          </div>
-
-          <div class="qr-wrap">
-            <img src="./IMG_8766.jpeg" alt="QR Thanh Toán NGUYEN THE GIANG" class="qr-img" />
-            <div class="qr-owner">NGUYEN THE GIANG</div>
-            <div id="qrAmountDisplay" class="qr-amount-under">Số tiền: 0đ</div>
-          </div>
-        </div>
-
-        <div id="tab-guide" class="tab-panel">
-          <ul class="guide-list">
-            <li><b>Cách 1 (Dùng Key nhận hàng):</b> Nhập trực tiếp <b>Key nhận hàng</b> hợp lệ tại ô phía trên để vào thẳng trang cài đặt cấu hình của gói.</li>
-            <li><b>Cách 2 (Mã giảm giá & QR):</b> Nhập mã giảm giá (từ <b>10% đến 90%</b> sẽ tự động trừ trực tiếp vào số tiền hiển thị dưới mã QR; mã <b>100%</b> mở thẳng trang cài đặt).</li>
-            <li><b>Chuyển khoản QR:</b> Quét mã QR của <b>NGUYEN THE GIANG</b> và chuyển đúng số tiền hiển thị ngay dưới QR.</li>
-          </ul>
-        </div>
+      <div class="form-group">
+        <label>Mật khẩu</label>
+        <input type="password" id="loginPass" class="form-control" placeholder="Nhập mật khẩu..." />
       </div>
-    </section>
+      <button class="btn btn-primary" onclick="handleLogin()">Đăng Nhập Ngay</button>
+    </div>
 
-    <!-- MÀN 3A: ĐÍCH GÓI #001 & #002 - CÀI ĐẶT HỒ SƠ DNS (NỀN XANH BĂNG + ĐEN) -->
-    <section id="screen-final-dns" class="screen">
-      <div class="dns-sheet">
-        <div class="dns-header">
-          <div class="brand-badge" id="dnsPkgBadge">✅ GÓI #001</div>
-          <h2 class="dns-title">Cài đặt Hồ sơ DNS</h2>
-          <p class="dns-sub">
-            Mở trang này bằng trình duyệt <strong>Safari</strong> trên iPhone hoặc iPad để tải cấu hình về máy.
-          </p>
-        </div>
-
-        <button class="dns-action-btn" onclick="triggerPackageTarget()">
-          Tải về Hồ sơ cấu hình
-        </button>
-
-        <div class="dns-steps-box">
-          <div class="dns-steps-heading">Hướng dẫn sau khi tải:</div>
-          <ol class="dns-steps-list">
-            <li>Chọn <b>Cho phép</b> khi Safari hỏi tải về hồ sơ cấu hình.</li>
-            <li>Mở ứng dụng <b>Cài đặt</b> trên thiết bị.</li>
-            <li>Vào <b>Đã tải về hồ sơ</b> (hoặc <b>Cài đặt chung → Quản lý VPN &amp; Thiết bị</b>).</li>
-            <li>Bấm <b>Cài đặt</b> ở góc trên bên phải và nhập mật khẩu máy.</li>
-          </ol>
-        </div>
+    <div id="registerForm" class="hidden">
+      <div class="form-group">
+        <label>Tên đăng nhập mới (viết liền không dấu)</label>
+        <input type="text" id="regUser" class="form-control" placeholder="Ví dụ: minhquan2008" />
       </div>
-    </section>
-
-    <!-- MÀN 3B: ĐÍCH RIÊNG GÓI #003 (NỀN TRÁI TIM • CÓ LÀM MỚI CHO ĂN NHÉ • KHÔNG ĐẾM NGƯỢC 20S) -->
-    <section id="screen-final-003" class="screen">
-      <div class="final-sheet-003">
-        <div class="heart-floating-layer" aria-hidden="true">
-          <span class="heart-float-item" style="left: 10%; font-size: 16px; animation-delay: 0s;">🩵</span>
-          <span class="heart-float-item" style="left: 28%; font-size: 22px; animation-delay: 1.4s;">💙</span>
-          <span class="heart-float-item" style="left: 52%; font-size: 18px; animation-delay: 2.7s;">🤍</span>
-          <span class="heart-float-item" style="left: 73%; font-size: 24px; animation-delay: 0.8s;">🩵</span>
-          <span class="heart-float-item" style="left: 88%; font-size: 15px; animation-delay: 3.6s;">💙</span>
-        </div>
-
-        <div style="text-align: center;">
-          <div class="brand-badge">✅ GÓI #003 • KÍCH HOẠT THÀNH CÔNG</div>
-          <h2 style="font-size: 20px; font-weight: 800; color: #fff;">Trải nghiệm ngay hôm nay!</h2>
-          <p style="font-size: 12.5px; color: var(--text-sub); margin-top: 4px;">
-            Liên kết riêng cho gói #003 đã sẵn sàng
-          </p>
-        </div>
-
-        <div class="heart-quote-banner">
-          <span class="heart-quote-text">✨ 🩵 Có Làm Mới Cho Ăn Nhé 🩵 ✨</span>
-        </div>
-
-        <div class="the-giang-banner" onclick="triggerPackageTarget()">
-          <span>🌐</span>
-          <span>The Giang</span>
-          <span>👆</span>
-        </div>
-
-        <div class="ios-card">
-          <h4>📲 Hướng dẫn cài cấu hình trên iPhone / iOS</h4>
-          <ul>
-            <li>Nếu trình duyệt hỏi <b>"Trang web này đang cố tải về một hồ sơ cấu hình"</b>, hãy chọn <b>Cho phép (Allow)</b>.</li>
-            <li>Mở <b>Cài đặt (Settings)</b> → chọn <b>Đã tải về hồ sơ (Profile Downloaded)</b> ở ngay đầu trang.</li>
-            <li>Nhấn <b>Cài đặt (Install)</b> ở góc trên bên phải và nhập mật mã máy để hoàn tất.</li>
-            <li>Vào lại <b>Cài đặt chung → Giới thiệu → Cài đặt tin cậy chứng nhận</b> và bật tin cậy nếu được yêu cầu.</li>
-          </ul>
-        </div>
+      <div class="form-group">
+        <label>Mật khẩu</label>
+        <input type="password" id="regPass" class="form-control" placeholder="Tạo mật khẩu..." />
       </div>
-    </section>
+      <button class="btn btn-primary" onclick="handleRegister()">Tạo Tài Khoản</button>
+    </div>
+
+    <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+      <span id="authMsg" style="font-size:12px; color:#f87171;"></span>
+      <button class="btn btn-ghost btn-sm" onclick="openModal('contactModal')">Liên hệ Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- MÀN HÌNH CHÍNH SAU KHI ĐĂNG NHẬP -->
+<div id="mainScreen" class="container hidden">
+  <header class="top-header">
+    <div class="user-meta">
+      <div class="logo-g">G</div>
+      <div>
+        <div style="font-weight:700; font-size:16px;" id="displayUserName">User</div>
+        <div style="font-size:12px; color:var(--text-sub);">Mã nick: <b id="displayUserCode" style="color:#38bdf8;">#0000</b></div>
+      </div>
+    </div>
+
+    <div class="wallet-bar">
+      <div class="wallet-pill pill-vnd">💵 Ví Chính: <span id="balVnd">0đ</span></div>
+      <div class="wallet-pill pill-xu">🪙 Ví Xu: <span id="balXu">0 Xu</span></div>
+      <div class="wallet-pill pill-gold">🏆 Vàng Game: <span id="balGold">0</span></div>
+      <button class="btn btn-ghost btn-sm" onclick="openModal('topupModal')">+ Nạp Tiền / Nhập Key</button>
+      <button class="btn btn-ghost btn-sm" onclick="openModal('contactModal')">Hỗ Trợ</button>
+      <button class="btn btn-red btn-sm" onclick="handleLogout()">Thoát</button>
+    </div>
+  </header>
+
+  <!-- DANH SÁCH TẤT CẢ CÁC MỤC (GÓI DỊCH VỤ + VÒNG QUAY + MINI-GAME ĐỒNG BỘ) -->
+  <div class="section-title">
+    <span>✨ Danh Mục Gói Dịch Vụ & Khu Giải Trí</span>
+    <span style="font-size:12px; color:var(--text-sub); font-weight:400;">Tiền vòng quay cộng thẳng vào ví • Vàng game chỉ dùng mở skin</span>
   </div>
 
-  <!-- Bong bóng chat cố định mọi bước -->
-  <button
-    class="floating-chat-bubble"
-    title="Liên hệ Facebook"
-    aria-label="Liên hệ Facebook"
-    onclick="openFacebookChat()"
-  >
-    <img src="./avatar.jpg" alt="Avatar Giang" onerror="this.style.display='none'; this.parentElement.innerHTML='💬';" />
-    <span class="chat-badge-dot">f</span>
-  </button>
+  <div class="grid-cards">
+    <!-- GÓI #001 -->
+    <div class="item-card">
+      <div>
+        <span class="badge-tag">GÓI #001</span>
+        <div class="card-avatar avt-pkg1">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="card-title">Gói Khởi Đầu #001</div>
+        <div class="card-desc">Truy cập nội dung cơ bản, hỗ trợ nhanh chóng, thanh toán trực tiếp bằng Ví Tiền Chính (VNĐ).</div>
+      </div>
+      <div>
+        <div class="card-price">20.000đ</div>
+        <button class="btn btn-primary" onclick="openBuyModal('pkg1')">Mua Gói #001</button>
+      </div>
+    </div>
 
-  <script>
-    // Link đích từng gói (gói #002 trỏ cùng đích với gói #001)
-    const ENCODED_TARGETS = {
-      "#001": "aHR0cHM6Ly9oZXlsb2NrZXQueHl6L2cvUW1CMWhqYVZ3ZQ==",
-      "#002": "aHR0cHM6Ly9oZXlsb2NrZXQueHl6L2cvUW1CMWhqYVZ3ZQ==",
-      "#003": "aHR0cHM6Ly9leGFtcGxlLmNvbS9kaWNoLWdvLWkwMDM="
-    };
+    <!-- GÓI #002 -->
+    <div class="item-card">
+      <div>
+        <span class="badge-tag">GÓI #002</span>
+        <div class="card-avatar avt-pkg2">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+          </svg>
+        </div>
+        <div class="card-title">Gói Nâng Cao #002</div>
+        <div class="card-desc">Mở khóa tài nguyên VIP tốc độ cao, áp dụng được mã giảm giá khi thanh toán bằng Ví Tiền Chính.</div>
+      </div>
+      <div>
+        <div class="card-price">50.000đ</div>
+        <button class="btn btn-primary" onclick="openBuyModal('pkg2')">Mua Gói #002</button>
+      </div>
+    </div>
 
-    // Các mã giảm giá dùng NHIỀU LẦN cho gói #001 & #002:
-    // - THEGIANG#8 -> 100%
-    // - Giang#50 (nhập Giang#50 hay GIANG#50 đều nhận) -> 50%
-    const MULTI_USE_VOUCHERS_B64 = {
-      "VEhFR0lBTkcjOA==": 100, // THEGIANG#8
-      "R0lBTkcjNTA=": 50      // GIANG#50 (Giang#50)
-    };
+    <!-- GÓI #003 -->
+    <div class="item-card">
+      <div>
+        <span class="badge-tag tag-hot">PHỔ BIẾN • #003</span>
+        <div class="card-avatar avt-pkg3">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+            <path d="M6 3h12l4 6-10 13L2 9z"></path>
+          </svg>
+        </div>
+        <div class="card-title">Gói Siêu Cấp #003</div>
+        <div class="card-desc">Toàn bộ quyền lợi kho dữ liệu đặc biệt & ưu tiên hỗ trợ 1-1 từ Admin Giang.</div>
+      </div>
+      <div>
+        <div class="card-price">80.000đ</div>
+        <button class="btn btn-primary" onclick="openBuyModal('pkg3')">Mua Gói #003</button>
+      </div>
+    </div>
 
-    // 20 mã giảm giá dùng 1 LẦN xoay quanh tên Giang có ký tự đặc biệt (10% - 100%)
-    const SINGLE_USE_VOUCHERS_B64 = {
-      "R0lBTkcjMTA=": 10,             // GIANG#10
-      "QFRIRUdJQU5HXzEw": 10,       // @THEGIANG_10
-      "Ry5HSUFORyoyMA==": 20,       // G.GIANG*20
-      "VEhFRyMyMCE=": 20,           // THEG#20!
-      "R0lBTkdfSUNFKzMw": 30,       // GIANG_ICE+30
-      "QFRIRV8zMCo=": 30,           // @THE_30*
-      "R0lBTkcjVklQNDA=": 40,       // GIANG#VIP40
-      "VEhFR0lBTkcuNDAh": 40,       // THEGIANG.40!
-      "Tl9HSUFORyM1MA==": 50,       // N_GIANG#50
-      "QEdJQU5HKjUwKw==": 50,       // @GIANG*50+
-      "R0lBTkdASUNFNjA=": 60,       // GIANG@ICE60
-      "VEhFR182MCM=": 60,           // THEG_60#
-      "VEhFRyM3MCo=": 70,           // THEG#70*
-      "QEdJQU5HLk1BWDcw": 70,       // @GIANG.MAX70
-      "R0lBTkcqODAj": 80,           // GIANG*80#
-      "VEhFR0lBTkdfODAh": 80,       // THEGIANG_80!
-      "VEhFR0lBTkcjOTBA": 90,       // THEGIANG#90@
-      "QEdJQU5HLlZJUDkw": 90,       // @GIANG.VIP90
-      "R0lBTkcjRlJFRTEwMA==": 100,  // GIANG#FREE100
-      "QFRIRUdJQU5HKjEwMCE=": 100   // @THEGIANG*100!
-    };
+    <!-- GÓI #004 TÍCH XANH (AVATAR HÌNH TÍCH XANH) -->
+    <div class="item-card" style="border-color: rgba(56, 189, 248, 0.45);">
+      <div>
+        <span class="badge-tag tag-vip">GÓI #004 • VIP</span>
+        <div class="card-avatar avt-verified">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="#ffffff">
+            <path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/>
+          </svg>
+        </div>
+        <div class="card-title">Gói Tích Xanh #004 <span class="verified-badge">✓</span></div>
+        <div class="card-desc">Gắn huy hiệu Tích Xanh vĩnh viễn + mở khóa Skin Độc Quyền. Thanh toán riêng bằng <b>100.000đ</b> hoặc <b>100 Xu</b> (không gộp ví, không giảm giá).</div>
+      </div>
+      <div>
+        <div class="card-price xu-price">100.000đ / 100 Xu</div>
+        <button class="btn btn-blue" style="width:100%;" id="btnBuyVerified" onclick="openBuyModal('pkg4')">Nâng Cấp Tích Xanh</button>
+      </div>
+    </div>
 
-    // Key nhận hàng dùng NHIỀU LẦN cho gói #001 & #002 (Base64 của "L99")
-    const MULTI_USE_ORDER_KEY_B64 = "TDk5";
+    <!-- MỤC VÒNG QUAY MAY MẮN -->
+    <div class="item-card" style="border-color: rgba(245, 158, 11, 0.45);">
+      <div>
+        <span class="badge-tag tag-free" id="wheelCardBadge">MIỄN PHÍ 24H</span>
+        <div class="card-avatar avt-wheel">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="3" x2="12" y2="21"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"></line>
+            <line x1="18.4" y1="5.6" x2="5.6" y2="18.4"></line>
+            <circle cx="12" cy="12" r="2.5" fill="#fff"></circle>
+          </svg>
+        </div>
+        <div class="card-title">Vòng Quay May Mắn</div>
+        <div class="card-desc">Quay miễn phí mỗi 24 giờ thực tế. Trúng <b>+1.000đ, +5.000đ, +1 Xu, +5 Xu</b> hoặc <b>Tích Xanh #004</b> cộng thẳng vào ví!</div>
+      </div>
+      <div>
+        <div class="card-price" style="color:#f472b6;" id="wheelCardStatus">Sẵn sàng quay!</div>
+        <button class="btn btn-gold" style="width:100%;" onclick="openWheelModal()">Mở Vòng Quay</button>
+      </div>
+    </div>
 
-    // Key riêng gói #003 dùng NHIỀU LẦN (Base64 của "222008")
-    const ENCODED_PKG_003_KEY = "MjIyMDA4";
+    <!-- MỤC MINI-GAME NÉ CHƯỚNG NGẠI VẬT -->
+    <div class="item-card" style="border-color: rgba(34, 211, 238, 0.45);">
+      <div>
+        <span class="badge-tag tag-hot">KHÔNG GIỚI HẠN</span>
+        <div class="card-avatar avt-game">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+            <path d="M12 2L19 21l-7-4-7 4 7-19z" fill="rgba(56,189,248,0.25)"></path>
+          </svg>
+        </div>
+        <div class="card-title">Né Chướng Ngại Vật</div>
+        <div class="card-desc">Chơi tự do không giới hạn lượt! Cày Vàng Game mở khóa <b>Thần Kiếm Katana, Phượng Hoàng Cầu Vồng</b> & đua Top BXH.</div>
+      </div>
+      <div>
+        <div class="card-price" style="color:#38bdf8;">Kỷ lục: <span id="cardBestScore">0</span> điểm</div>
+        <button class="btn btn-green" style="width:100%;" onclick="openGameModal()">Vào Chơi & Đua Top</button>
+      </div>
+    </div>
+  </div>
 
-    const FB_PROFILE_URL = "https://www.facebook.com/";
-    const USED_VOUCHER_STORAGE_KEY = "giang_used_vouchers_v4";
-    const USED_ORDER_KEY_STORAGE_KEY = "giang_used_order_keys_v4";
-    const SESSION_TOKEN_KEY = "giang_session_token_v4";
+  <!-- KHU VỰC QUẢN LÝ ADMIN (CHỈ HIỆN VỚI TÀI KHOẢN ADMIN) -->
+  <div id="adminPanel" class="admin-box hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h3 style="color:#38bdf8;">🛡️ Bảng Quản Lý Admin Toàn Năng <span class="verified-badge">✓</span></h3>
+        <p style="font-size:12px; color:var(--text-sub);">Chỉnh tiền đủ kiểu (VNĐ / Xu / Vàng Game / Điểm BXH), chỉnh tỉ lệ Vòng Quay & quản lý tài khoản</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="resetLeaderboardAdmin()">Reset BXH Điểm</button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleAdminCheat()">Bất Tử Game: <b id="cheatStatusText">TẮT</b></button>
+      </div>
+    </div>
 
-    let currentPkg = null;
-    let currentDiscountPercent = 0;
+    <div class="admin-grid">
+      <!-- Chỉnh tiền / điểm đủ kiểu -->
+      <div class="sub-panel">
+        <h4 style="font-size:14px; margin-bottom:10px; color:#fbbf24;">💰 Chỉnh Tiền & Điểm Đủ Kiểu</h4>
+        <div class="form-group">
+          <label>Chọn tài khoản (hoặc nhập tên nick)</label>
+          <select id="admTargetUser" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label>Loại tài sản muốn chỉnh</label>
+          <select id="admAssetType" class="form-control">
+            <option value="vnd">Ví Tiền Chính (VNĐ)</option>
+            <option value="xu">Ví Tiền Xu (Xu)</option>
+            <option value="gold">Vàng Nội Bộ Game (Gold)</option>
+            <option value="bestScore">Điểm Cao Nhất BXH (Best Score)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Thao tác & Số lượng</label>
+          <div style="display:grid; grid-template-columns: 1fr 1.3fr; gap:8px;">
+            <select id="admOperation" class="form-control">
+              <option value="add">Cộng thêm (+)</option>
+              <option value="sub">Trừ bớt (-)</option>
+              <option value="set">Đặt thẳng (=)</option>
+            </select>
+            <input type="number" id="admAmount" class="form-control" value="50000" />
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="btn btn-ghost btn-sm" onclick="quickAdmVal(10000)">10k</button>
+          <button class="btn btn-ghost btn-sm" onclick="quickAdmVal(100000)">100k</button>
+          <button class="btn btn-ghost btn-sm" onclick="quickAdmVal(50)">50</button>
+          <button class="btn btn-ghost btn-sm" onclick="quickAdmVal(999999)">999,999</button>
+        </div>
+        <button class="btn btn-primary btn-sm" style="width:100%;" onclick="applyAdminBalance()">Áp Dụng Ngay</button>
+      </div>
 
-    function decodeB64(b64) {
+      <!-- Chỉnh tỉ lệ vòng quay 6 ô -->
+      <div class="sub-panel">
+        <h4 style="font-size:14px; margin-bottom:10px; color:#f472b6;">🎡 Tỉ Lệ Vòng Quay 6 Ô (%)</h4>
+        <div id="wheelRatesInputs" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+        <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:12px;">Tổng: <b id="totalRateDisplay">100%</b></span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-ghost btn-sm" onclick="resetDefaultWheelRates()">Mặc định</button>
+            <button class="btn btn-green btn-sm" onclick="saveWheelRates()">Lưu Tỉ Lệ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danh sách khách hàng -->
+    <div class="sub-panel" style="margin-top:14px; overflow-x:auto;">
+      <h4 style="font-size:14px; margin-bottom:6px;">👥 Danh Sách Tài Khoản Hệ Thống</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Nick / Mã</th>
+            <th>VNĐ</th>
+            <th>Xu</th>
+            <th>Vàng Game</th>
+            <th>Top Điểm</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+          </tr>
+        </thead>
+        <tbody id="adminUsersTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL THANH TOÁN GÓI -->
+<div id="buyModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="buyModalTitle">Thanh Toán Gói</h3>
+      <button class="close-btn" onclick="closeModal('buyModal')">✕</button>
+    </div>
+    <p id="buyModalDesc" style="font-size:13px; color:var(--text-sub); margin-bottom:14px;"></p>
+
+    <div id="payMethodGroup" class="form-group hidden">
+      <label>Chọn phương thức thanh toán (Không gộp 2 loại tiền)</label>
+      <select id="pkg4PayType" class="form-control" onchange="updateBuyPreview()">
+        <option value="vnd">Dùng Ví Tiền Chính (100.000đ)</option>
+        <option value="xu">Dùng Ví Tiền Xu (100 Xu)</option>
+      </select>
+    </div>
+
+    <div id="couponGroup" class="form-group">
+      <label>Mã giảm giá (Nếu có — thử: GIANG10 hoặc VIP20)</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="couponInput" class="form-control" placeholder="Nhập mã giảm giá..." />
+        <button class="btn btn-ghost" onclick="updateBuyPreview()">Áp dụng</button>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.05); padding:12px; border-radius:12px; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; font-size:14px;">
+        <span>Cần thanh toán:</span>
+        <b id="finalPriceLabel" style="color:#34d399; font-size:16px;">0đ</b>
+      </div>
+      <div style="font-size:12px; color:var(--text-sub); margin-top:4px;" id="walletCheckNote"></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="confirmPurchase()">Xác Nhận Thanh Toán & Nhận Ngay</button>
+  </div>
+</div>
+
+<!-- MODAL NẠP TIỀN / NHẬP KEY -->
+<div id="topupModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Nạp Tiền / Nhập Key 1 Lần</h3>
+      <button class="close-btn" onclick="closeModal('topupModal')">✕</button>
+    </div>
+    <div class="sub-panel" style="margin-bottom:14px;">
+      <h4 style="font-size:14px; margin-bottom:8px; color:#fbbf24;">🔑 Nhập Key Quà Tặng (Dùng 1 Lần)</h4>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="keyInput" class="form-control" placeholder="Nhập mã key (VD: GIANG-VIP-01)..." />
+        <button class="btn btn-gold" onclick="redeemOneTimeKey()">Kích Hoạt</button>
+      </div>
+      <p style="font-size:11px; color:var(--text-sub); margin-top:6px;">Key mẫu có sẵn trong hệ thống: <code>GIANG-VIP-01</code> đến <code>GIANG-VIP-10</code> (mỗi key cộng +50.000đ & +20 Xu, chỉ dùng được 1 lần).</p>
+    </div>
+
+    <div class="sub-panel">
+      <h4 style="font-size:14px; margin-bottom:8px; color:#38bdf8;">💳 Thông Tin Nạp Ví Chính / Ví Xu</h4>
+      <p style="font-size:13px; color:var(--text-sub); line-height:1.5;">
+        Chuyển khoản kèm nội dung: <b style="color:#fff;" id="transferSyntax">NAP [TEN_NICK]</b><br/>
+        • Nạp Tiền Chính (VNĐ) hoặc nạp Tiền Xu riêng để mua Gói Tích Xanh #004.<br/>
+        • Liên hệ Admin Giang để duyệt cộng số dư ngay lập tức.
+      </p>
+      <button class="btn btn-primary btn-sm" style="margin-top:10px; width:100%;" onclick="closeModal('topupModal'); openModal('contactModal');">Mở Kênh Liên Hệ Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VÒNG QUAY MAY MẮN -->
+<div id="wheelModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>🎡 Vòng Quay May Mắn (24h Thực Tế)</h3>
+      <button class="close-btn" onclick="closeModal('wheelModal')">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--text-sub); text-align:center;">
+      Phần thưởng trúng được cộng thẳng vào tài khoản để mua gói!
+    </p>
+    <div class="wheel-stage">
+      <div class="wheel-pointer"></div>
+      <canvas id="wheelCanvas" width="300" height="300"></canvas>
+    </div>
+    <div id="wheelResultText" style="text-align:center; font-weight:700; min-height:24px; margin-bottom:12px; color:#fbbf24;"></div>
+    <button class="btn btn-gold" style="width:100%; font-size:15px;" id="spinBtn" onclick="spinWheel()">QUAY NGAY (MIỄN PHÍ)</button>
+  </div>
+</div>
+
+<!-- MODAL MINI-GAME NÉ CHƯỚNG NGẠI VẬT + KHO SKIN + BXH -->
+<div id="gameModal" class="modal-backdrop">
+  <div class="modal-box wide">
+    <div class="modal-header">
+      <div>
+        <h3>🚀 Né Chướng Ngại Vật • Không Giới Hạn</h3>
+        <span style="font-size:12px; color:var(--text-sub);">Vuốt/kéo trên màn hình hoặc dùng phím <b>← →</b> • Vàng game dùng mở khóa Skin VIP</span>
+      </div>
+      <button class="close-btn" onclick="closeGameModal()">✕</button>
+    </div>
+
+    <div class="game-layout">
+      <!-- Cột trái: Màn hình chơi game -->
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:13px; font-weight:700;">
+          <span>Điểm: <b id="liveScore" style="color:#38bdf8;">0</b></span>
+          <span>Kỷ lục: <b id="liveBest" style="color:#fbbf24;">0</b></span>
+          <span>Vàng kiếm được: <b id="liveSessionGold" style="color:#c084fc;">+0</b></span>
+        </div>
+        <canvas id="gameCanvas" width="360" height="470"></canvas>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn btn-green" style="flex:1;" id="startGameBtn" onclick="startObstacleGame()">▶ Bắt Đầu / Chơi Lại</button>
+        </div>
+      </div>
+
+      <!-- Cột phải: Kho Skin xịn & Bảng Xếp Hạng Điểm Cao Nhất -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="sub-panel" style="max-height:245px; overflow-y:auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h4 style="font-size:14px; color:#38bdf8;">🎨 Kho Skin VIP (Dùng Vàng Game)</h4>
+            <span style="font-size:12px; color:#c084fc;">Bạn có: <b id="skinModalGold">0</b> Vàng</span>
+          </div>
+          <div id="skinListContainer"></div>
+        </div>
+
+        <div class="sub-panel" style="max-height:245px; overflow-y:auto;">
+          <h4 style="font-size:14px; color:#fbbf24; margin-bottom:8px;">🏆 Bảng Xếp Hạng Điểm Cao Nhất</h4>
+          <div id="leaderboardContainer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LIÊN HỆ ADMIN -->
+<div id="contactModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Liên Hệ Admin Giang <span class="verified-badge">✓</span></h3>
+      <button class="close-btn" onclick="closeModal('contactModal')">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--text-sub); margin-bottom:14px;">
+      Hỗ trợ nạp tiền, cấp key, nâng cấp Tích Xanh hoặc giải đáp thắc mắc:
+    </p>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <a href="https://www.tiktok.com/@The_giang_222008" target="_blank" class="btn btn-primary" style="text-decoration:none;">🎵 TikTok: @The_giang_222008</a>
+      <button class="btn btn-ghost" onclick="alert('Admin: Nguyễn Thế Giang (nguyenthegiang22)')">👤 Admin: Nguyễn Thế Giang</button>
+    </div>
+  </div>
+</div>
+
+<!-- MÀN HÌNH ĐÍCH SAU KHI MUA THÀNH CÔNG (ĐẾM NGƯỢC 30 GIÂY TỰ THOÁT) -->
+<div id="rewardScreen">
+  <div style="max-width:480px; width:100%; background:rgba(15,23,42,0.92); border:1px solid rgba(56,189,248,0.45); border-radius:24px; padding:28px;">
+    <div class="logo-g" style="margin:0 auto 14px;">G</div>
+    <h2 style="color:#34d399; margin-bottom:8px;">🎉 Thanh Toán Thành Công!</h2>
+    <p id="rewardPackageName" style="font-size:16px; font-weight:700; margin-bottom:12px;"></p>
+    <div style="background:rgba(255,255,255,0.06); padding:14px; border-radius:14px; font-size:13px; color:#e2e8f0; margin-bottom:16px;" id="rewardDetailBox"></div>
+    <p style="font-size:13px; color:#fbbf24; margin-bottom:16px;">
+      ⏳ Tự động quay về màn hình chính sau <b id="rewardCountdown">30</b> giây (bảo mật chống chia sẻ link).
+    </p>
+    <button class="btn btn-primary" onclick="exitRewardScreen()">Quay Về Màn Hình Chính Ngay</button>
+  </div>
+</div>
+
+<script>
+  // ==================== DỮ LIỆU & CẤU HÌNH HỆ THỐNG ====================
+  const ADMIN_USER = 'nguyenthegiang22';
+  const ADMIN_PASS = 'thegiang2008';
+  const STORAGE_KEY = 'giang_portal_v3_data';
+  const SESSION_KEY = 'giang_portal_v3_session';
+
+  const PACKAGES = {
+    pkg1: { id: 'pkg1', name: 'Gói Khởi Đầu #001', price: 20000, allowCoupon: true, content: 'Link truy cập nội dung #001 đã được kích hoạt riêng cho phiên của bạn.' },
+    pkg2: { id: 'pkg2', name: 'Gói Nâng Cao #002', price: 50000, allowCoupon: true, content: 'Gói VIP #002 đã mở khóa đầy đủ tài nguyên tốc độ cao.' },
+    pkg3: { id: 'pkg3', name: 'Gói Siêu Cấp #003', price: 80000, allowCoupon: true, content: 'Toàn bộ kho dữ liệu #003 & quyền ưu tiên hỗ trợ đã sẵn sàng.' },
+    pkg4: { id: 'pkg4', name: 'Gói Tích Xanh #004 (VIP)', priceVnd: 100000, priceXu: 100, allowCoupon: false, content: 'Huy hiệu Tích Xanh đã được gắn vĩnh viễn vào tài khoản & mở khóa Skin Độc Quyền!' }
+  };
+
+  const COUPONS = {
+    'GIANG10': 0.10,
+    'VIP20': 0.20
+  };
+
+  const DEFAULT_WHEEL_SLICES = [
+    { label: 'Chúc May Mắn', color: '#475569', rate: 60, type: 'none', val: 0 },
+    { label: '+1.000đ', color: '#10b981', rate: 39, type: 'vnd', val: 1000 },
+    { label: '+1 Xu', color: '#f59e0b', rate: 0.8, type: 'xu', val: 1 },
+    { label: '+5 Xu', color: '#d97706', rate: 0.1, type: 'xu', val: 5 },
+    { label: '+5.000đ', color: '#059669', rate: 0.1, type: 'vnd', val: 5000 },
+    { label: 'Tích Xanh #004', color: '#0284c7', rate: 0, type: 'verified', val: 1 }
+  ];
+
+  const GAME_SKINS = [
+    { id: 'neon_blue', name: 'Chiến Cơ Neon Xanh', desc: 'Mặc định cơ bản', cost: 0, color: '#38bdf8', glow: '#0284c7' },
+    { id: 'fire_dragon', name: 'Hỏa Long Đỏ Cam', desc: 'Đuôi lửa rực cháy', cost: 300, color: '#f97316', glow: '#ef4444' },
+    { id: 'shadow_purple', name: 'Bóng Đêm Tím', desc: 'Vệt sao băng huyền bí', cost: 800, color: '#a855f7', glow: '#7e22ce' },
+    { id: 'golden_armor', name: 'Chiến Giáp Vàng', desc: 'Ánh kim hoàng kim', cost: 1800, color: '#facc15', glow: '#ca8a04' },
+    { id: 'katana_blade', name: 'Thần Kiếm Katana', desc: 'Lưỡi kiếm phát quang chém gió', cost: 3500, color: '#f43f5e', glow: '#be123c' },
+    { id: 'rainbow_phoenix', name: 'Phượng Hoàng Cầu Vồng', desc: 'Đổi màu đa sắc cực quang', cost: 7000, color: 'rainbow', glow: '#ec4899' },
+    { id: 'vip_verified', name: 'Độc Quyền Tích Xanh', desc: 'Miễn phí khi có Gói #004', cost: -1, color: '#1d9bf0', glow: '#38bdf8' }
+  ];
+
+  function loadState() {
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
       try {
-        return atob(b64);
-      } catch (e) {
-        return "";
-      }
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.users) return parsed;
+      } catch (e) {}
     }
-
-    function encodeB64(str) {
-      try {
-        return btoa(str);
-      } catch (e) {
-        return "";
-      }
+    // Khởi tạo dữ liệu lần đầu
+    const initialKeys = {};
+    for (let i = 1; i <= 10; i++) {
+      const code = 'GIANG-VIP-' + String(i).padStart(2, '0');
+      initialKeys[code] = { used: false, vnd: 50000, xu: 20 };
     }
+    const state = {
+      users: {
+        [ADMIN_USER]: {
+          username: ADMIN_USER,
+          password: ADMIN_PASS,
+          code: '#0001',
+          vnd: 999000,
+          xu: 999,
+          gold: 99999,
+          verified: true,
+          banned: false,
+          lastWheelTime: 0,
+          bestScore: 1250,
+          unlockedSkins: GAME_SKINS.map(s => s.id),
+          equippedSkin: 'rainbow_phoenix'
+        }
+      },
+      keys: initialKeys,
+      wheelSlices: JSON.parse(JSON.stringify(DEFAULT_WHEEL_SLICES))
+    };
+    saveState(state);
+    return state;
+  }
 
-    // Danh sách 20 key dùng 1 LẦN cho gói #001 & #002
-    const SINGLE_USE_KEY_SET_B64 = new Set([
-      encodeB64("KEY_GIANG#01"),
-      encodeB64("G.KEY#02+"),
-      encodeB64("@GIANG#03*"),
-      encodeB64("GIANG-KEY#04!"),
-      encodeB64("THEGIANG#05+"),
-      encodeB64("@G.GIANG#06"),
-      encodeB64("KEY*GIANG#07"),
-      encodeB64("GIANG_08#ICE!"),
-      encodeB64("@GIANG*09+"),
-      encodeB64("THEGIANG_10#"),
-      encodeB64("@THEGIANG*11!"),
-      encodeB64("GIANG_KEY#12"),
-      encodeB64("THEG.KEY*13"),
-      encodeB64("@KEY_GIANG#14"),
-      encodeB64("G#KEY15*"),
-      encodeB64("GIANG_06#VIP!"),
-      encodeB64("@THEGIANG#17+"),
-      encodeB64("KEY.GIANG*18"),
-      encodeB64("THEG_KEY#19!"),
-      encodeB64("@GIANG#20*MAX")
-    ]);
+  function saveState(st = appState) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+  }
 
-    function formatVND(amount) {
-      return Math.max(0, Math.round(amount)).toLocaleString("vi-VN") + "đ";
-    }
+  let appState = loadState();
+  let currentUser = null;
+  let selectedPkgId = null;
+  let adminGodMode = false;
 
-    function getUsedItems(storageKey) {
-      try {
-        const raw = localStorage.getItem(storageKey);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
-    }
+  // ==================== CHỐNG MỞ LINK ĐÍCH TRỰC TIẾP ====================
+  if (window.location.hash === '#reward' || window.location.search.includes('reward')) {
+    history.replaceState(null, '', window.location.pathname);
+  }
 
-    function markItemUsed(storageKey, code) {
-      const list = getUsedItems(storageKey);
-      if (!list.includes(code)) {
-        list.push(code);
-        localStorage.setItem(storageKey, JSON.stringify(list));
-      }
-    }
+  // ==================== HIỆU ỨNG NỀN TUYẾT / TIM NHẸ ====================
+  (function initFx() {
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let w, h;
+    const resize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+    window.addEventListener('resize', resize);
+    resize();
 
-    function issueSessionToken(pkgCode) {
-      const token = `${pkgCode}|${Date.now()}|${Math.random().toString(36).slice(2, 9)}`;
-      sessionStorage.setItem(SESSION_TOKEN_KEY, token);
-      return token;
-    }
+    const particles = Array.from({ length: 38 }, (_, i) => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 2 + Math.random() * 3,
+      vy: 0.5 + Math.random() * 1.1,
+      vx: (Math.random() - 0.5) * 0.5,
+      isHeart: i % 5 === 0
+    }));
 
-    function hasValidSessionToken() {
-      const t = sessionStorage.getItem(SESSION_TOKEN_KEY);
-      return typeof t === "string" && t.includes("|");
-    }
-
-    function showScreen(screenId) {
-      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-      const target = document.getElementById(screenId);
-      if (target) target.classList.add("active");
-
-      const backBtn = document.getElementById("backBtn");
-      const searchWrap = document.getElementById("searchWrap");
-
-      if (screenId === "screen-packages") {
-        backBtn.style.display = "none";
-        searchWrap.style.display = "block";
-      } else {
-        backBtn.style.display = "inline-block";
-        searchWrap.style.display = "none";
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function handleBackButton() {
-      const onDns = document.getElementById("screen-final-dns").classList.contains("active");
-      const on003 = document.getElementById("screen-final-003").classList.contains("active");
-      if (onDns || on003) {
-        sessionStorage.removeItem(SESSION_TOKEN_KEY);
-      }
-      showScreen("screen-packages");
-    }
-
-    function filterPackages() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const cards = document.querySelectorAll(".pkg-card");
-      let visibleCount = 0;
-
-      cards.forEach((card) => {
-        const code = (card.dataset.code || "").toLowerCase();
-        const name = (card.dataset.name || "").toLowerCase();
-        const match = !q || code.includes(q) || name.includes(q);
-        card.style.display = match ? "" : "none";
-        if (match) visibleCount++;
-      });
-
-      document.getElementById("emptySearch").style.display = visibleCount === 0 ? "block" : "none";
-    }
-
-    function selectPackage(code, name, price) {
-      currentPkg = { code, name, price };
-      currentDiscountPercent = 0;
-      issueSessionToken(code);
-
-      document.getElementById("voucherInput").value = "";
-      document.getElementById("voucherStatus").textContent = "";
-      document.getElementById("orderKeyInput").value = "";
-      document.getElementById("orderKeyStatus").textContent = "";
-
-      document.getElementById("payPkgLabel").textContent = `${code} • ${name}`;
-      document.getElementById("payBasePrice").textContent = formatVND(price);
-
-      updatePaymentSummary();
-      switchTab("pay");
-      showScreen("screen-payment");
-    }
-
-    function updatePaymentSummary() {
-      if (!currentPkg) return;
-      const base = currentPkg.price;
-      const discountAmount = Math.round((base * currentDiscountPercent) / 100);
-      const finalAmount = Math.max(0, base - discountAmount);
-
-      document.getElementById("payDiscountText").textContent =
-        `-${formatVND(discountAmount)} (${currentDiscountPercent}%)`;
-      document.getElementById("payFinalPrice").textContent = formatVND(finalAmount);
-      document.getElementById("qrAmountDisplay").textContent = `Số tiền: ${formatVND(finalAmount)}`;
-    }
-
-    // Áp dụng mã giảm giá (THEGIANG#8 100% nhiều lần, Giang#50 50% nhiều lần + 20 mã dùng 1 lần)
-    function applyVoucher() {
-      if (!currentPkg) return;
-      const inputEl = document.getElementById("voucherInput");
-      const statusEl = document.getElementById("voucherStatus");
-      const rawCode = inputEl.value.trim().toUpperCase();
-
-      if (!rawCode) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Vui lòng nhập mã giảm giá.";
-        return;
-      }
-
-      const encoded = encodeB64(rawCode);
-
-      // 1. Kiểm tra các mã dùng nhiều lần (THEGIANG#8 -> 100%, Giang#50 -> 50%)
-      if (Object.prototype.hasOwnProperty.call(MULTI_USE_VOUCHERS_B64, encoded)) {
-        const multiPercent = MULTI_USE_VOUCHERS_B64[encoded];
-        currentDiscountPercent = multiPercent;
-        updatePaymentSummary();
-
-        if (multiPercent >= 100) {
-          statusEl.style.color = "var(--success)";
-          statusEl.textContent = "Áp mã 100% thành công! Đang chuyển tới cài đặt cấu hình...";
-          setTimeout(() => {
-            enterPackageDestination(false);
-          }, 300);
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      particles.forEach(p => {
+        p.y += p.vy;
+        p.x += p.vx;
+        if (p.y > h) { p.y = -10; p.x = Math.random() * w; }
+        ctx.fillStyle = p.isHeart ? 'rgba(244, 114, 182, 0.45)' : 'rgba(255, 255, 255, 0.35)';
+        if (p.isHeart) {
+          ctx.font = '12px sans-serif';
+          ctx.fillText('♥', p.x, p.y);
         } else {
-          statusEl.style.color = "var(--success)";
-          statusEl.textContent = `Áp mã giảm ${multiPercent}% thành công! Số tiền đã cập nhật dưới mã QR.`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
         }
-        return;
-      }
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
 
-      // 2. Kiểm tra danh sách 20 mã dùng 1 lần
-      const percent = SINGLE_USE_VOUCHERS_B64[encoded];
-      if (!percent) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Mã giảm giá không hợp lệ.";
-        return;
-      }
+  // ==================== ĐĂNG NHẬP / ĐĂNG KÝ ====================
+  function switchAuthTab(tab) {
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+    document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+    document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+    document.getElementById('authMsg').textContent = '';
+  }
 
-      const usedList = getUsedItems(USED_VOUCHER_STORAGE_KEY);
-      if (usedList.includes(rawCode)) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Mã giảm giá này đã được sử dụng.";
-        return;
-      }
+  function handleRegister() {
+    const u = document.getElementById('regUser').value.trim().toLowerCase();
+    const p = document.getElementById('regPass').value.trim();
+    const msg = document.getElementById('authMsg');
+    if (!u || !p || u.length < 3) {
+      msg.textContent = 'Tên đăng nhập tối thiểu 3 ký tự và không được để trống!';
+      return;
+    }
+    if (appState.users[u]) {
+      msg.textContent = 'Tên đăng nhập này đã tồn tại!';
+      return;
+    }
+    const count = Object.keys(appState.users).length + 1;
+    appState.users[u] = {
+      username: u,
+      password: p,
+      code: '#' + String(count).padStart(4, '0'),
+      vnd: 0,
+      xu: 0,
+      gold: 0,
+      verified: false,
+      banned: false,
+      lastWheelTime: 0,
+      bestScore: 0,
+      unlockedSkins: ['neon_blue'],
+      equippedSkin: 'neon_blue'
+    };
+    saveState();
+    msg.style.color = '#34d399';
+    msg.textContent = 'Tạo tài khoản thành công! Đang vào hệ thống...';
+    setTimeout(() => loginSuccess(u), 500);
+  }
 
-      markItemUsed(USED_VOUCHER_STORAGE_KEY, rawCode);
-      currentDiscountPercent = percent;
-      updatePaymentSummary();
+  function handleLogin() {
+    const u = document.getElementById('loginUser').value.trim().toLowerCase();
+    const p = document.getElementById('loginPass').value.trim();
+    const msg = document.getElementById('authMsg');
+    const userObj = appState.users[u];
+    if (!userObj || userObj.password !== p) {
+      msg.style.color = '#f87171';
+      msg.textContent = 'Sai tên đăng nhập hoặc mật khẩu!';
+      return;
+    }
+    if (userObj.banned) {
+      msg.style.color = '#f87171';
+      msg.textContent = 'Tài khoản này đã bị Admin khóa!';
+      return;
+    }
+    loginSuccess(u);
+  }
 
-      if (percent >= 100) {
-        statusEl.style.color = "var(--success)";
-        statusEl.textContent = "Áp mã 100% thành công! Đang chuyển tới cài đặt cấu hình...";
-        setTimeout(() => {
-          enterPackageDestination(false);
-        }, 300);
+  function loginSuccess(username) {
+    currentUser = username;
+    sessionStorage.setItem(SESSION_KEY, username);
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('mainScreen').classList.remove('hidden');
+
+    // Hiện banner chào mừng 10 giây
+    const banner = document.getElementById('welcomeBanner');
+    banner.classList.remove('hidden');
+    setTimeout(() => banner.classList.add('hidden'), 10000);
+
+    refreshUI();
+  }
+
+  function handleLogout() {
+    currentUser = null;
+    sessionStorage.removeItem(SESSION_KEY);
+    document.getElementById('mainScreen').classList.add('hidden');
+    document.getElementById('authScreen').classList.remove('hidden');
+  }
+
+  // Tự khôi phục phiên nếu F5
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = sessionStorage.getItem(SESSION_KEY);
+    if (saved && appState.users[saved] && !appState.users[saved].banned) {
+      loginSuccess(saved);
+    }
+  });
+
+  // ==================== CẬP NHẬT GIAO DIỆN CHÍNH ====================
+  function formatVnd(n) {
+    return Number(n || 0).toLocaleString('vi-VN') + 'đ';
+  }
+
+  function refreshUI() {
+    if (!currentUser) return;
+    const u = appState.users[currentUser];
+    if (!u || u.banned) { handleLogout(); return; }
+
+    // Đảm bảo Admin hoặc người có Tích Xanh mở khóa skin VIP
+    if (u.username === ADMIN_USER) {
+      u.verified = true;
+      u.unlockedSkins = GAME_SKINS.map(s => s.id);
+    } else if (u.verified && !u.unlockedSkins.includes('vip_verified')) {
+      u.unlockedSkins.push('vip_verified');
+    }
+    saveState();
+
+    document.getElementById('displayUserName').innerHTML =
+      u.username + (u.verified ? '<span class="verified-badge" title="Đã xác minh Tích Xanh">✓</span>' : '');
+    document.getElementById('displayUserCode').textContent = u.code;
+    document.getElementById('balVnd').textContent = formatVnd(u.vnd);
+    document.getElementById('balXu').textContent = u.xu + ' Xu';
+    document.getElementById('balGold').textContent = u.gold.toLocaleString('vi-VN');
+    document.getElementById('cardBestScore').textContent = u.bestScore.toLocaleString('vi-VN');
+    document.getElementById('transferSyntax').textContent = 'NAP ' + u.username.toUpperCase();
+
+    const btnVer = document.getElementById('btnBuyVerified');
+    if (u.verified) {
+      btnVer.textContent = '✓ Đã Sở Hữu Tích Xanh';
+      btnVer.disabled = true;
+      btnVer.style.opacity = '0.7';
+    } else {
+      btnVer.textContent = 'Nâng Cấp Tích Xanh';
+      btnVer.disabled = false;
+      btnVer.style.opacity = '1';
+    }
+
+    updateWheelCooldownUI();
+
+    // Khu vực Admin
+    const isAdmin = (u.username === ADMIN_USER);
+    document.getElementById('adminPanel').classList.toggle('hidden', !isAdmin);
+    if (isAdmin) {
+      renderAdminPanel();
+    }
+  }
+
+  // ==================== MUA GÓI & MÀN HÌNH ĐÍCH 30S ====================
+  function openBuyModal(pkgId) {
+    selectedPkgId = pkgId;
+    const pkg = PACKAGES[pkgId];
+    document.getElementById('buyModalTitle').textContent = 'Thanh Toán: ' + pkg.name;
+    document.getElementById('buyModalDesc').textContent = pkg.content;
+    document.getElementById('couponInput').value = '';
+
+    const isPkg4 = (pkgId === 'pkg4');
+    document.getElementById('payMethodGroup').classList.toggle('hidden', !isPkg4);
+    document.getElementById('couponGroup').classList.toggle('hidden', !pkg.allowCoupon);
+
+    updateBuyPreview();
+    openModal('buyModal');
+  }
+
+  function updateBuyPreview() {
+    const u = appState.users[currentUser];
+    const pkg = PACKAGES[selectedPkgId];
+    const note = document.getElementById('walletCheckNote');
+    const label = document.getElementById('finalPriceLabel');
+
+    if (selectedPkgId === 'pkg4') {
+      const mode = document.getElementById('pkg4PayType').value;
+      if (mode === 'vnd') {
+        label.textContent = '100.000đ (Ví Chính)';
+        note.textContent = `Số dư Ví Chính hiện có: ${formatVnd(u.vnd)} (Không gộp Ví Xu, không áp mã giảm giá).`;
       } else {
-        statusEl.style.color = "var(--success)";
-        statusEl.textContent = `Áp mã giảm ${percent}% thành công! Số tiền đã cập nhật dưới mã QR.`;
+        label.textContent = '100 Xu (Ví Xu)';
+        note.textContent = `Số dư Ví Xu hiện có: ${u.xu} Xu (Không gộp Ví VNĐ, không áp mã giảm giá).`;
       }
+      return;
     }
 
-    // Áp dụng Key nhận hàng cho gói #001 & #002 (L99 dùng nhiều lần + 20 key dùng 1 lần)
-    function applyOrderKey() {
-      if (!currentPkg) return;
-      const inputEl = document.getElementById("orderKeyInput");
-      const statusEl = document.getElementById("orderKeyStatus");
-      const rawKey = inputEl.value.trim().toUpperCase();
+    const code = document.getElementById('couponInput').value.trim().toUpperCase();
+    const discount = COUPONS[code] || 0;
+    const finalPrice = Math.round(pkg.price * (1 - discount));
+    label.textContent = formatVnd(finalPrice) + (discount > 0 ? ` (Đã giảm ${discount * 100}%)` : '');
+    note.textContent = `Số dư Ví Chính hiện có: ${formatVnd(u.vnd)}`;
+  }
 
-      if (!rawKey) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Vui lòng nhập key nhận hàng.";
-        return;
-      }
+  function confirmPurchase() {
+    const u = appState.users[currentUser];
+    const pkg = PACKAGES[selectedPkgId];
 
-      const encoded = encodeB64(rawKey);
-
-      // 1. Key ngoại lệ dùng nhiều lần: L99
-      if (encoded === MULTI_USE_ORDER_KEY_B64) {
-        statusEl.style.color = "var(--success)";
-        statusEl.textContent = "Xác nhận key thành công! Đang mở trang cấu hình...";
-        setTimeout(() => {
-          enterPackageDestination(false);
-        }, 250);
-        return;
-      }
-
-      // 2. 20 Key dùng 1 lần
-      if (!SINGLE_USE_KEY_SET_B64.has(encoded)) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Key nhận hàng không hợp lệ.";
-        return;
-      }
-
-      const usedKeys = getUsedItems(USED_ORDER_KEY_STORAGE_KEY);
-      if (usedKeys.includes(rawKey)) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Key nhận hàng này đã được sử dụng.";
-        return;
-      }
-
-      markItemUsed(USED_ORDER_KEY_STORAGE_KEY, rawKey);
-      statusEl.style.color = "var(--success)";
-      statusEl.textContent = "Xác nhận key thành công! Đang mở trang cấu hình...";
-      setTimeout(() => {
-        enterPackageDestination(false);
-      }, 250);
-    }
-
-    // Nhận gói #003 bằng key 222008 (dùng nhiều lần)
-    function redeemPkg003WithKey() {
-      const inputEl = document.getElementById("pkg003KeyInput");
-      const msgEl = document.getElementById("pkg003Msg");
-      const enteredKey = inputEl.value.trim();
-      const validKey = decodeB64(ENCODED_PKG_003_KEY);
-
-      if (enteredKey !== validKey) {
-        msgEl.style.color = "var(--danger)";
-        msgEl.textContent = "Key gói #003 không chính xác.";
-        return;
-      }
-
-      currentPkg = {
-        code: "#003",
-        name: "Gói miễn phí #003",
-        price: 0
-      };
-      inputEl.value = "";
-      msgEl.style.color = "var(--success)";
-      msgEl.textContent = "Xác nhận key thành công! Đang mở gói #003...";
-
-      setTimeout(() => {
-        enterPackageDestination(true);
-      }, 250);
-    }
-
-    function enterPackageDestination(autoOpenTarget) {
-      if (!currentPkg) return;
-      issueSessionToken(currentPkg.code);
-
-      if (currentPkg.code === "#003") {
-        showScreen("screen-final-003");
-        if (autoOpenTarget) {
-          triggerPackageTarget();
-        }
+    if (selectedPkgId === 'pkg4') {
+      if (u.verified) { alert('Tài khoản của bạn đã có Tích Xanh rồi!'); return; }
+      const mode = document.getElementById('pkg4PayType').value;
+      if (mode === 'vnd') {
+        if (u.vnd < 100000) { alert('Ví Tiền Chính không đủ 100.000đ!'); return; }
+        u.vnd -= 100000;
       } else {
-        document.getElementById("dnsPkgBadge").textContent = `✅ GÓI ${currentPkg.code}`;
-        showScreen("screen-final-dns");
+        if (u.xu < 100) { alert('Ví Tiền Xu không đủ 100 Xu!'); return; }
+        u.xu -= 100;
       }
+      u.verified = true;
+      if (!u.unlockedSkins.includes('vip_verified')) u.unlockedSkins.push('vip_verified');
+      saveState();
+      closeModal('buyModal');
+      refreshUI();
+      showRewardScreen(pkg.name, pkg.content);
+      return;
     }
 
-    // Bấm vào nút "Tải về Hồ sơ cấu hình" (hoặc banner gói #003) -> mở thẳng link đích
-    function triggerPackageTarget() {
-      if (!hasValidSessionToken() || !currentPkg) {
-        showScreen("screen-packages");
+    const code = document.getElementById('couponInput').value.trim().toUpperCase();
+    const discount = COUPONS[code] || 0;
+    const finalPrice = Math.round(pkg.price * (1 - discount));
+
+    if (u.vnd < finalPrice) {
+      alert('Số dư Ví Tiền Chính không đủ! Vui lòng nạp thêm hoặc quay thưởng.');
+      return;
+    }
+    u.vnd -= finalPrice;
+    saveState();
+    closeModal('buyModal');
+    refreshUI();
+    showRewardScreen(pkg.name, pkg.content);
+  }
+
+  let rewardTimerInterval = null;
+  function showRewardScreen(title, detail) {
+    document.getElementById('rewardPackageName').textContent = title;
+    document.getElementById('rewardDetailBox').textContent = detail;
+    document.getElementById('rewardScreen').classList.add('open');
+    let sec = 30;
+    document.getElementById('rewardCountdown').textContent = sec;
+    clearInterval(rewardTimerInterval);
+    rewardTimerInterval = setInterval(() => {
+      sec--;
+      document.getElementById('rewardCountdown').textContent = sec;
+      if (sec <= 0) exitRewardScreen();
+    }, 1000);
+  }
+
+  function exitRewardScreen() {
+    clearInterval(rewardTimerInterval);
+    document.getElementById('rewardScreen').classList.remove('open');
+  }
+
+  // ==================== NHẬP KEY DÙNG 1 LẦN ====================
+  function redeemOneTimeKey() {
+    const code = document.getElementById('keyInput').value.trim().toUpperCase();
+    const k = appState.keys[code];
+    if (!k) { alert('Mã Key không tồn tại!'); return; }
+    if (k.used) { alert('Mã Key này đã được sử dụng rồi!'); return; }
+
+    k.used = true;
+    const u = appState.users[currentUser];
+    u.vnd += k.vnd;
+    u.xu += k.xu;
+    saveState();
+    refreshUI();
+    document.getElementById('keyInput').value = '';
+    alert(`Kích hoạt thành công! Nhận +${formatVnd(k.vnd)} và +${k.xu} Xu.`);
+  }
+
+  // ==================== VÒNG QUAY MAY MẮN 6 Ô (24H THỰC TẾ) ====================
+  let currentWheelAngle = 0;
+  let isSpinning = false;
+
+  function drawWheel() {
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const slices = appState.wheelSlices;
+    const cx = 150, cy = 150, r = 146;
+    const arc = (Math.PI * 2) / slices.length;
+
+    ctx.clearRect(0, 0, 300, 300);
+    slices.forEach((s, i) => {
+      const start = i * arc - Math.PI / 2;
+      const end = start + arc;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, start, end);
+      ctx.fillStyle = s.color;
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(start + arc / 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(s.label, r - 14, 4);
+      ctx.restore();
+    });
+  }
+
+  function updateWheelCooldownUI() {
+    if (!currentUser) return;
+    const u = appState.users[currentUser];
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const diff = now - (u.lastWheelTime || 0);
+    const badge = document.getElementById('wheelCardBadge');
+    const status = document.getElementById('wheelCardStatus');
+    const spinBtn = document.getElementById('spinBtn');
+
+    if (u.username === ADMIN_USER || diff >= dayMs) {
+      badge.textContent = 'SẴN SÀNG QUAY';
+      status.textContent = 'Miễn phí 1 lượt hôm nay!';
+      spinBtn.disabled = false;
+      spinBtn.textContent = 'QUAY NGAY (MIỄN PHÍ)';
+    } else {
+      const remain = dayMs - diff;
+      const hrs = Math.floor(remain / 3600000);
+      const mins = Math.floor((remain % 3600000) / 60000);
+      badge.textContent = 'CHỜ HỒI LƯỢT';
+      status.textContent = `Còn ${hrs} giờ ${mins} phút nữa`;
+      spinBtn.disabled = true;
+      spinBtn.textContent = `Chờ ${hrs}h ${mins}p để quay tiếp`;
+    }
+  }
+
+  function openWheelModal() {
+    drawWheel();
+    document.getElementById('wheelResultText').textContent = '';
+    updateWheelCooldownUI();
+    openModal('wheelModal');
+  }
+
+  function pickWeightedSlice() {
+    const slices = appState.wheelSlices;
+    const total = slices.reduce((sum, s) => sum + Math.max(0, Number(s.rate) || 0), 0);
+    if (total <= 0) return 0;
+    let rand = Math.random() * total;
+    for (let i = 0; i < slices.length; i++) {
+      rand -= Math.max(0, Number(slices[i].rate) || 0);
+      if (rand <= 0) return i;
+    }
+    return 0;
+  }
+
+  function spinWheel() {
+    if (isSpinning) return;
+    const u = appState.users[currentUser];
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    if (u.username !== ADMIN_USER && (now - (u.lastWheelTime || 0) < dayMs)) {
+      alert('Bạn đã hết lượt quay miễn phí hôm nay! Quay lại sau 24 giờ thực tế.');
+      return;
+    }
+
+    isSpinning = true;
+    document.getElementById('spinBtn').disabled = true;
+    const winIdx = pickWeightedSlice();
+    const slices = appState.wheelSlices;
+    const sliceDeg = 360 / slices.length;
+    // Kim chỉ ở đỉnh (0 độ theo hệ vẽ -90deg), tính góc dừng chính xác vào giữa ô winIdx
+    const targetSliceCenter = winIdx * sliceDeg + sliceDeg / 2;
+    const stopAngle = (360 - targetSliceCenter) % 360;
+    const extraSpins = 360 * 6;
+    currentWheelAngle += extraSpins + ((stopAngle - (currentWheelAngle % 360) + 360) % 360);
+
+    const canvas = document.getElementById('wheelCanvas');
+    canvas.style.transform = `rotate(${currentWheelAngle}deg)`;
+
+    setTimeout(() => {
+      isSpinning = false;
+      u.lastWheelTime = Date.now();
+      const prize = slices[winIdx];
+      let msg = '';
+      if (prize.type === 'vnd') {
+        u.vnd += prize.val;
+        msg = `🎉 Chúc mừng! Bạn trúng +${formatVnd(prize.val)} (đã cộng vào Ví Chính)!`;
+      } else if (prize.type === 'xu') {
+        u.xu += prize.val;
+        msg = `🎉 Chúc mừng! Bạn trúng +${prize.val} Xu (đã cộng vào Ví Xu)!`;
+      } else if (prize.type === 'verified') {
+        u.verified = true;
+        if (!u.unlockedSkins.includes('vip_verified')) u.unlockedSkins.push('vip_verified');
+        msg = `👑 SIÊU PHẨM! Bạn trúng Gói Tích Xanh #004 vĩnh viễn!`;
+      } else {
+        msg = `🍀 Chúc bạn may mắn lần sau!`;
+      }
+      document.getElementById('wheelResultText').textContent = msg;
+      saveState();
+      refreshUI();
+    }, 4300);
+  }
+
+  // ==================== MINI-GAME NÉ CHƯỚNG NGẠI VẬT + SKIN + BXH ====================
+  let gameRunning = false;
+  let gameAnimId = null;
+  let playerX = 160;
+  let score = 0;
+  let sessionGold = 0;
+  let obstacles = [];
+  let frameTick = 0;
+  let rainbowHue = 0;
+
+  function openGameModal() {
+    renderSkins();
+    renderLeaderboard();
+    const u = appState.users[currentUser];
+    document.getElementById('liveBest').textContent = u.bestScore;
+    document.getElementById('skinModalGold').textContent = u.gold.toLocaleString('vi-VN');
+    drawIdleGameScreen();
+    openModal('gameModal');
+  }
+
+  function closeGameModal() {
+    gameRunning = false;
+    cancelAnimationFrame(gameAnimId);
+    closeModal('gameModal');
+  }
+
+  function renderSkins() {
+    const u = appState.users[currentUser];
+    document.getElementById('skinModalGold').textContent = u.gold.toLocaleString('vi-VN');
+    const container = document.getElementById('skinListContainer');
+    container.innerHTML = GAME_SKINS.map(sk => {
+      const owned = u.unlockedSkins.includes(sk.id) || (sk.id === 'vip_verified' && u.verified);
+      const equipped = u.equippedSkin === sk.id;
+      const swatchBg = sk.color === 'rainbow'
+        ? 'linear-gradient(135deg, #ff0080, #ffd700, #00e676, #00b0ff)'
+        : sk.color;
+
+      let actionBtn = '';
+      if (equipped) {
+        actionBtn = `<button class="btn btn-green btn-sm" disabled>Đang dùng</button>`;
+      } else if (owned) {
+        actionBtn = `<button class="btn btn-blue btn-sm" onclick="equipSkin('${sk.id}')">Trang bị</button>`;
+      } else if (sk.cost < 0) {
+        actionBtn = `<button class="btn btn-ghost btn-sm" disabled>Cần Gói #004</button>`;
+      } else {
+        actionBtn = `<button class="btn btn-gold btn-sm" onclick="buySkin('${sk.id}')">${sk.cost.toLocaleString()} Vàng</button>`;
+      }
+
+      return `
+        <div class="skin-item">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="skin-swatch" style="background:${swatchBg}; box-shadow:0 0 10px ${sk.glow};"></div>
+            <div>
+              <div style="font-size:13px; font-weight:700;">${sk.name}</div>
+              <div style="font-size:11px; color:var(--text-sub);">${sk.desc}</div>
+            </div>
+          </div>
+          ${actionBtn}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function buySkin(skinId) {
+    const u = appState.users[currentUser];
+    const sk = GAME_SKINS.find(s => s.id === skinId);
+    if (!sk || sk.cost < 0) return;
+    if (u.gold < sk.cost) {
+      alert(`Bạn cần ${sk.cost.toLocaleString()} Vàng Game để mở khóa skin này! Hãy chơi thêm để kiếm vàng.`);
+      return;
+    }
+    u.gold -= sk.cost;
+    u.unlockedSkins.push(skinId);
+    u.equippedSkin = skinId;
+    saveState();
+    refreshUI();
+    renderSkins();
+    renderLeaderboard();
+  }
+
+  function equipSkin(skinId) {
+    const u = appState.users[currentUser];
+    u.equippedSkin = skinId;
+    saveState();
+    renderSkins();
+    renderLeaderboard();
+  }
+
+  function renderLeaderboard() {
+    const list = Object.values(appState.users)
+      .filter(u => !u.banned)
+      .sort((a, b) => (b.bestScore || 0) - (a.bestScore || 0))
+      .slice(0, 10);
+
+    const container = document.getElementById('leaderboardContainer');
+    container.innerHTML = list.map((user, idx) => {
+      const rankClass = idx === 0 ? 'lb-rank-1' : idx === 1 ? 'lb-rank-2' : idx === 2 ? 'lb-rank-3' : '';
+      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+      const sk = GAME_SKINS.find(s => s.id === user.equippedSkin) || GAME_SKINS[0];
+      return `
+        <div class="lb-row ${rankClass}">
+          <div>
+            <b>${medal} ${user.username}</b>${user.verified ? '<span class="verified-badge">✓</span>' : ''}
+            <div style="font-size:11px; color:var(--text-sub);">Skin: ${sk.name}</div>
+          </div>
+          <div style="font-weight:800; color:#fbbf24;">${(user.bestScore || 0).toLocaleString()} đ</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function drawIdleGameScreen() {
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#050811';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('SẴN SÀNG XUẤT PHÁT!', 180, 210);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('Bấm "Bắt Đầu" bên dưới để chơi không giới hạn', 180, 238);
+  }
+
+  function startObstacleGame() {
+    cancelAnimationFrame(gameAnimId);
+    gameRunning = true;
+    playerX = 162;
+    score = 0;
+    sessionGold = 0;
+    obstacles = [];
+    frameTick = 0;
+    document.getElementById('liveScore').textContent = '0';
+    document.getElementById('liveSessionGold').textContent = '+0';
+    gameLoop();
+  }
+
+  function gameLoop() {
+    if (!gameRunning) return;
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const u = appState.users[currentUser];
+    const skin = GAME_SKINS.find(s => s.id === u.equippedSkin) || GAME_SKINS[0];
+
+    frameTick++;
+    rainbowHue = (rainbowHue + 4) % 360;
+
+    // Nền đường đua neon
+    ctx.fillStyle = '#050811';
+    ctx.fillRect(0, 0, 360, 470);
+
+    // Vạch kẻ đường chuyển động
+    const speed = 4 + Math.min(8, Math.floor(score / 150) * 0.7);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.lineWidth = 2;
+    for (let lane = 1; lane <= 3; lane++) {
+      ctx.beginPath();
+      ctx.moveTo(lane * 90, 0);
+      ctx.lineTo(lane * 90, 470);
+      ctx.stroke();
+    }
+
+    // Sinh chướng ngại vật
+    const spawnRate = Math.max(22, 48 - Math.floor(score / 120) * 3);
+    if (frameTick % spawnRate === 0) {
+      const width = 46 + Math.random() * 44;
+      const x = Math.random() * (360 - width);
+      const isMoving = score > 200 && Math.random() < 0.35;
+      obstacles.push({
+        x,
+        y: -30,
+        w: width,
+        h: 22,
+        vx: isMoving ? (Math.random() < 0.5 ? 2.2 : -2.2) : 0
+      });
+    }
+
+    // Vẽ & cập nhật chướng ngại vật
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const ob = obstacles[i];
+      ob.y += speed;
+      ob.x += ob.vx;
+      if (ob.x <= 0 || ob.x + ob.w >= 360) ob.vx *= -1;
+
+      ctx.fillStyle = ob.vx !== 0 ? '#f43f5e' : '#fb7185';
+      ctx.shadowColor = '#e11d48';
+      ctx.shadowBlur = 10;
+      ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+      ctx.shadowBlur = 0;
+
+      // Kiểm tra va chạm (trừ khi Admin bật Bất Tử)
+      const pW = 34, pH = 38, pY = 405;
+      const hit = !(playerX + pW - 4 < ob.x || playerX + 4 > ob.x + ob.w || pY + pH - 4 < ob.y || pY + 4 > ob.y + ob.h);
+      if (hit && !(u.username === ADMIN_USER && adminGodMode)) {
+        endObstacleGame();
         return;
       }
-      const b64Target = ENCODED_TARGETS[currentPkg.code] || ENCODED_TARGETS["#001"];
-      const url = decodeB64(b64Target).trim();
-      if (!url) return;
 
-      const win = window.open(url, "_blank", "noopener,noreferrer");
-      if (!win) {
-        window.location.assign(url);
+      if (ob.y > 480) {
+        obstacles.splice(i, 1);
       }
     }
 
-    function switchTab(tab) {
-      document.getElementById("tabBtnPay").classList.toggle("active", tab === "pay");
-      document.getElementById("tabBtnGuide").classList.toggle("active", tab === "guide");
-      document.getElementById("tab-pay").classList.toggle("active", tab === "pay");
-      document.getElementById("tab-guide").classList.toggle("active", tab === "guide");
-    }
-
-    function openFacebookChat() {
-      window.open(FB_PROFILE_URL, "_blank", "noopener,noreferrer");
-    }
-
-    // Chống chia sẻ link trực tiếp tới màn hình đích
-    window.addEventListener("hashchange", () => {
-      if (window.location.hash.includes("final") && !hasValidSessionToken()) {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-        showScreen("screen-packages");
+    // Tăng điểm & vàng nội bộ game
+    if (frameTick % 4 === 0) {
+      score += (u.username === ADMIN_USER && adminGodMode) ? 5 : 1;
+      document.getElementById('liveScore').textContent = score;
+      if (score % 10 === 0) {
+        sessionGold += 5;
+        document.getElementById('liveSessionGold').textContent = '+' + sessionGold;
       }
+    }
+
+    // Vẽ phi thuyền người chơi theo Skin
+    const shipColor = skin.color === 'rainbow' ? `hsl(${rainbowHue}, 95%, 60%)` : skin.color;
+    ctx.save();
+    ctx.shadowColor = shipColor;
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = shipColor;
+
+    // Thân phi thuyền
+    ctx.beginPath();
+    ctx.moveTo(playerX + 17, 402);
+    ctx.lineTo(playerX + 34, 442);
+    ctx.lineTo(playerX + 17, 433);
+    ctx.lineTo(playerX, 442);
+    ctx.closePath();
+    ctx.fill();
+
+    // Hiệu ứng đặc biệt cho Katana hoặc Phượng Hoàng
+    if (skin.id === 'katana_blade' || skin.id === 'rainbow_phoenix') {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(playerX - 6, 426);
+      ctx.lineTo(playerX + 40, 416);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    gameAnimId = requestAnimationFrame(gameLoop);
+  }
+
+  function endObstacleGame() {
+    gameRunning = false;
+    cancelAnimationFrame(gameAnimId);
+
+    const u = appState.users[currentUser];
+    u.gold += sessionGold;
+    let newRecord = false;
+    if (score > (u.bestScore || 0)) {
+      u.bestScore = score;
+      newRecord = true;
+    }
+    saveState();
+    refreshUI();
+    renderSkins();
+    renderLeaderboard();
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'rgba(5, 8, 17, 0.82)';
+    ctx.fillRect(0, 0, 360, 470);
+    ctx.fillStyle = '#f87171';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('KẾT THÚC LƯỢT CHƠI!', 180, 195);
+    ctx.fillStyle = '#fff';
+    ctx.font = '16px sans-serif';
+    ctx.fillText(`Điểm đạt được: ${score} điểm`, 180, 230);
+    ctx.fillStyle = '#c084fc';
+    ctx.fillText(`Nhận thêm: +${sessionGold} Vàng Game`, 180, 258);
+    if (newRecord) {
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText('🏆 KỶ LỤC MỚI TRÊN BXH!', 180, 288);
+    }
+  }
+
+  // Điều khiển cảm ứng & bàn phím cho game
+  (function setupGameControls() {
+    const canvas = document.getElementById('gameCanvas');
+    const moveToClientX = (clientX) => {
+      const rect = canvas.getBoundingClientRect();
+      const relX = ((clientX - rect.left) / rect.width) * 360;
+      playerX = Math.max(0, Math.min(326, relX - 17));
+    };
+    canvas.addEventListener('touchmove', (e) => {
+      if (!gameRunning) return;
+      e.preventDefault();
+      moveToClientX(e.touches[0].clientX);
+    }, { passive: false });
+    canvas.addEventListener('mousemove', (e) => {
+      if (!gameRunning || e.buttons !== 1) return;
+      moveToClientX(e.clientX);
     });
-
-    window.addEventListener("DOMContentLoaded", () => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.has("share") || params.has("final") || window.location.hash.includes("final")) {
-        sessionStorage.removeItem(SESSION_TOKEN_KEY);
-        history.replaceState(null, "", window.location.pathname);
-        showScreen("screen-packages");
-      }
+    window.addEventListener('keydown', (e) => {
+      if (!gameRunning) return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') playerX = Math.max(0, playerX - 24);
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') playerX = Math.min(326, playerX + 24);
     });
-  </script>
+  })();
+
+  // ==================== BẢNG ĐIỀU KHIỂN ADMIN ====================
+  function renderAdminPanel() {
+    const sel = document.getElementById('admTargetUser');
+    const prevVal = sel.value;
+    const users = Object.values(appState.users);
+    sel.innerHTML = users.map(u => `<option value="${u.username}">${u.username} (${u.code})</option>`).join('');
+    if (prevVal && appState.users[prevVal]) sel.value = prevVal;
+
+    // Render tỉ lệ vòng quay
+    const rateBox = document.getElementById('wheelRatesInputs');
+    rateBox.innerHTML = appState.wheelSlices.map((s, idx) => `
+      <div>
+        <label style="font-size:11px; color:var(--text-sub);">${s.label} (%)</label>
+        <input type="number" step="0.1" class="form-control wheel-rate-inp" data-idx="${idx}" value="${s.rate}" oninput="updateTotalRateLabel()" />
+      </div>
+    `).join('');
+    updateTotalRateLabel();
+
+    // Render bảng user
+    const tbody = document.getElementById('adminUsersTable');
+    tbody.innerHTML = users.map(u => `
+      <tr>
+        <td><b>${u.username}</b>${u.verified ? '<span class="verified-badge">✓</span>' : ''}<br/><small style="color:#38bdf8">${u.code}</small></td>
+        <td>${formatVnd(u.vnd)}</td>
+        <td>${u.xu} Xu</td>
+        <td>${u.gold}</td>
+        <td>${u.bestScore || 0}</td>
+        <td>${u.banned ? '<span style="color:#ef4444">Đã khóa</span>' : '<span style="color:#34d399">Hoạt động</span>'}</td>
+        <td>
+          ${u.username !== ADMIN_USER ? `
+            <button class="btn btn-ghost btn-sm" onclick="toggleBanUser('${u.username}')">${u.banned ? 'Mở khóa' : 'Khóa'}</button>
+            <button class="btn btn-blue btn-sm" onclick="toggleVerifyUser('${u.username}')">Tích Xanh</button>
+          ` : '<small style="color:#fbbf24">Chủ hệ thống</small>'}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function quickAdmVal(v) {
+    document.getElementById('admAmount').value = v;
+  }
+
+  function applyAdminBalance() {
+    const target = document.getElementById('admTargetUser').value;
+    const asset = document.getElementById('admAssetType').value;
+    const op = document.getElementById('admOperation').value;
+    const amt = Number(document.getElementById('admAmount').value) || 0;
+    const u = appState.users[target];
+    if (!u) return;
+
+    let cur = Number(u[asset] || 0);
+    if (op === 'add') cur += amt;
+    else if (op === 'sub') cur = Math.max(0, cur - amt);
+    else if (op === 'set') cur = Math.max(0, amt);
+
+    u[asset] = cur;
+    saveState();
+    refreshUI();
+    alert(`Đã cập nhật ${asset.toUpperCase()} cho ${target} thành ${cur.toLocaleString()}!`);
+  }
+
+  function updateTotalRateLabel() {
+    let sum = 0;
+    document.querySelectorAll('.wheel-rate-inp').forEach(inp => sum += Number(inp.value) || 0);
+    document.getElementById('totalRateDisplay').textContent = Math.round(sum * 10) / 10 + '%';
+  }
+
+  function saveWheelRates() {
+    document.querySelectorAll('.wheel-rate-inp').forEach(inp => {
+      const idx = Number(inp.dataset.idx);
+      appState.wheelSlices[idx].rate = Math.max(0, Number(inp.value) || 0);
+    });
+    saveState();
+    drawWheel();
+    alert('Đã lưu tỉ lệ Vòng Quay May Mắn!');
+  }
+
+  function resetDefaultWheelRates() {
+    appState.wheelSlices = JSON.parse(JSON.stringify(DEFAULT_WHEEL_SLICES));
+    saveState();
+    renderAdminPanel();
+    drawWheel();
+  }
+
+  function toggleBanUser(username) {
+    const u = appState.users[username];
+    if (!u || username === ADMIN_USER) return;
+    u.banned = !u.banned;
+    saveState();
+    refreshUI();
+  }
+
+  function toggleVerifyUser(username) {
+    const u = appState.users[username];
+    if (!u) return;
+    u.verified = !u.verified;
+    saveState();
+    refreshUI();
+  }
+
+  function resetLeaderboardAdmin() {
+    if (!confirm('Reset điểm cao nhất của toàn bộ người chơi về 0?')) return;
+    Object.values(appState.users).forEach(u => u.bestScore = 0);
+    saveState();
+    refreshUI();
+    renderLeaderboard();
+  }
+
+  function toggleAdminCheat() {
+    adminGodMode = !adminGodMode;
+    document.getElementById('cheatStatusText').textContent = adminGodMode ? 'BẬT (BẤT TỬ + X5 ĐIỂM)' : 'TẮT';
+  }
+
+  // ==================== TIỆN ÍCH MODAL ====================
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+</script>
 </body>
 </html>
