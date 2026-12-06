@@ -47,8 +47,7 @@ button,input,select{font:inherit;color:inherit}
 table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;border-bottom:1px solid #1e293b;text-align:left}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #3b82f6;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700;z-index:99;display:none}
 </style>
-</head>
-<body>
+</head><body>
 
 <div id="maintScreen" class="maint">
   <div class="mbox">
@@ -100,11 +99,13 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
   <button class="tab" data-t="game" onclick="goTab('game')">🎮 Game</button>
   <button class="tab" data-t="prof" onclick="goTab('prof')">👤 Hồ Sơ</button>
   <button class="tab" id="tAdmin" data-t="adm" onclick="openAdm()">👑 Quản Trị</button>
-</nav><main class="wrap">
+</nav>
+
+<main class="wrap">
   <!-- PACKAGES -->
   <section id="s-pkg" class="sec on">
     <div id="pkgGrid" class="grid"></div>
-    <div class="card" style="margin-top:12px">
+    <div id="feedCard" class="card" style="margin-top:12px;display:none">
       <strong>⚡ Hoạt Động Trực Tiếp</strong>
       <div id="feedBox" style="margin-top:8px;max-height:160px;overflow-y:auto;font-size:12px;color:#cbd5e1"></div>
     </div>
@@ -450,6 +451,7 @@ const isSup=u=>{
   const raw=String(u.username||"").trim().toLowerCase().replace(/\s+/g,"");
   return raw===SUP_U || nKey(raw)===SUP_U || nKey(S.me)===SUP_U || u.role==="supreme";
 };
+const canSeeFeed=u=>!!u && (isSup(u) || u.role==="near_supreme");
 function meObj(){
   if(!S.me)return null;
   if(nKey(S.me)===SUP_U && !S.users[SUP_U]){
@@ -483,9 +485,14 @@ async function ensureSupremeRecord(){
 ensureSupremeRecord();
 ["users","deps","codes","keys","apps","gifts","gpkts"].forEach(k=>db.ref(k).on("value",s=>{S[k]=s.val()||{};render()}));
 db.ref("cfg").on("value",s=>{const v=s.val()||{};S.cfg={maint:!!v.maint,maintMsg:v.maintMsg||"Web đang bảo trì!",bc:v.bc||"",priv:v.priv||DEF_PRIV,wheel:v.wheel||DEF_WHEEL};render()});
-db.ref("feed").limitToLast(15).on("value",s=>{S.feed=s.val()||{};const f=Object.values(S.feed).reverse();$("feedBox").innerHTML=f.map(x=>`<div style="padding:4px 0;border-bottom:1px solid #1e293b">• ${esc(x.t)}</div>`).join("")||"Chưa có hoạt động"});
-
-// Auth & Navigation
+function renderFeed(){
+  const u=meObj(),ok=canSeeFeed(u);
+  if($("feedCard"))$("feedCard").style.display=ok?"block":"none";
+  if(!ok){if($("feedBox"))$("feedBox").innerHTML="";return}
+  const f=Object.values(S.feed||{}).reverse();
+  if($("feedBox"))$("feedBox").innerHTML=f.map(x=>`<div style="padding:4px 0;border-bottom:1px solid #1e293b">• ${esc(x.t)}</div>`).join("")||"Chưa có hoạt động";
+}
+db.ref("feed").limitToLast(15).on("value",s=>{S.feed=s.val()||{};renderFeed()});// Auth & Navigation
 function openAuth(m){aMode=m;$("authTitle").textContent=m==="login"?"Đăng Nhập":"Đăng Ký";$("aName").style.display=m==="register"?"block":"none";$("authMod").classList.add("on")}
 function switchAuth(){openAuth(aMode==="login"?"register":"login")}
 function closeMod(id){$(id).classList.remove("on")}
@@ -528,7 +535,7 @@ async function submitAuth(){
     S.me=k;localStorage.setItem("tg_u",k);closeMod("authMod");toast("Đăng nhập thành công!");render();
   }
 }
-function logout(){S.me=null;localStorage.removeItem("tg_u");goTab("pkg");toast("Đã đăng xuất");render(phi)}// Main Render
+function logout(){S.me=null;localStorage.removeItem("tg_u");goTab("pkg");toast("Đã đăng xuất");render()}// Main Render
 function render(){
   const u=meObj();
   if(u&&u.status==="banned"&&!isSup(u)){logout();return toast("🚫 Bạn đã bị Ban vĩnh viễn!")}
@@ -586,6 +593,7 @@ function render(){
 
   drawWheel();
   $("wLegend").innerHTML=(S.cfg.wheel||DEF_WHEEL).map((w,i)=>`<div style="padding:5px 0;border-bottom:1px solid #1e293b">Ô ${i+1}: <strong>${esc(w.label)}</strong>${sup?` (${w.w}%)`:""}</div>`).join("");
+  renderFeed();
   renderSkins();
   renderDeps();
   renderGifts();
@@ -644,11 +652,40 @@ async function grantPkg(p){
     toast("Bạn đã nhận tích xanh quyền lực");
     log(`💎 ${u.displayName} nhận Tích Xanh Quyền Lực!`);
   }else if(p.code==="001#"){
-    alert("😜 Có làm mới có ăn!");
     log(`🎁 ${u.displayName} mở gói 001#.`);
+    const trollHtml=`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Có Làm Mới Có Ăn</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,sans-serif;color:#ecfeff;background:radial-gradient(circle at 20% 20%,rgba(34,211,238,.22),transparent 45%),radial-gradient(circle at 80% 80%,rgba(14,165,233,.18),transparent 50%),linear-gradient(160deg,#030712 0%,#071324 55%,#040a14 100%);overflow:hidden}
+.box{position:relative;max-width:460px;width:100%;padding:32px 24px;border-radius:20px;text-align:center;background:rgba(7,19,36,.88);border:1px solid rgba(103,232,249,.35);box-shadow:0 0 40px rgba(34,211,238,.18),inset 0 0 24px rgba(56,189,248,.08);backdrop-filter:blur(10px)}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.5px;color:#030712;background:linear-gradient(90deg,#67e8f9,#38bdf8);margin-bottom:14px}
+h1{font-size:30px;line-height:1.2;font-weight:900;color:#e0f2fe;text-shadow:0 0 18px rgba(56,189,248,.55);margin-bottom:12px}
+.sub{font-size:14px;color:#bae6fd;margin-bottom:22px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 18px;border-radius:12px;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer;border:none;transition:.15s}
+.btn-ice{background:linear-gradient(90deg,#06b6d4,#38bdf8);color:#04101e;box-shadow:0 6px 20px rgba(56,189,248,.35)}
+.btn-ice:hover{transform:translateY(-1px)}
+.btn-ghost{background:rgba(15,23,42,.85);color:#bae6fd;border:1px solid rgba(125,211,252,.3)}
+.troll-note{margin-top:16px;font-size:12px;color:#7dd3fc;opacity:.85}
+</style></head><body>
+<div class="box">
+  <div class="badge">❄️ GÓI MIỄN PHÍ 001# ❄️</div>
+  <h1>Có Làm Mới Có Ăn</h1>
+  <p class="sub">Tưởng có gì hot hả? Không làm mà đòi có ăn thì chỉ có ăn gió băng thôi 🥶</p>
+  <div class="actions">
+    <button class="btn btn-ice" onclick="alert('😜 Lừa đấy! Gói 001# không có đích thật đâu, Có Làm Mới Có Ăn nhé!')">Nhận link / Vào đích</button>
+    <button class="btn btn-ghost" onclick="alert('❄️ Có Làm Mới Có Ăn!')">Xin free tiếp</button>
+  </div>
+  <div class="troll-note">Chế độ băng đen • Nguyễn Thế Giang</div>
+</div>
+</body></html>`;
+    const blob=new Blob([trollHtml],{type:"text/html;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const w=window.open(url,"_blank","noopener");
+    if(!w)location.href=url;
   }else if(p.url){
     log(`🚀 ${u.displayName} mở gói ${p.code}.`);
-    window.open(p.url,"_blank","noopener");
+    const w=window.open(p.url,"_blank","noopener");
+    if(!w)location.href=p.url;
   }
 }
 
@@ -666,9 +703,7 @@ async function redeemCode(){
   else if(obj.kind==="gold"){await db.ref(`users/${S.me}/gold`).set((u.gold||0)+Number(obj.val));toast(`+${fmt(obj.val)} Xu Vàng!`)}
   else if(obj.kind==="pkg"){const p=PKGS.find(x=>x.code===String(obj.val).toUpperCase());if(p)await grantPkg(p)}
   else toast("Đây là mã giảm giá, hãy nhập khi mua gói!");
-}
-
-// Deposit QR
+}// Deposit QR
 async function sendDeposit(){
   const u=meObj();if(!u)return openAuth("login");
   if(u.status==="game_only"&&!isSup(u))return toast("🎮 Tài khoản chỉ được chơi game!");
@@ -759,9 +794,7 @@ async function buySkin(id){
   if((u.gameXu||0)<s.p)return toast("Không đủ Xu Game!");
   await db.ref(`users/${S.me}`).update({gameXu:u.gameXu-s.p,skins:[...(u.skins||["s0"]),id],eqSkin:id});toast("Đã mua Skin!");
 }
-async function eqSkin(id){await db.ref(`users/${S.me}/eqSkin`).set(id)}
-
-// Profile Avatar (compressed 140x140) & Candidacy
+async function eqSkin(id){await db.ref(`users/${S.me}/eqSkin`).set(id)}// Profile Avatar (compressed 140x140) & Candidacy
 function upAvt(e){
   const f=e.target.files?.[0];if(!f||!meObj())return;
   const r=new FileReader();
