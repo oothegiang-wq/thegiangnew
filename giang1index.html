@@ -14,6 +14,7 @@ button,input,select{font:inherit;color:inherit}
 .me-top{display:inline-flex;align-items:center;gap:6px;background:#152038;border:1px solid #2b3f66;border-radius:99px;padding:2px 8px 2px 3px;cursor:pointer;max-width:165px}
 .me-top .avt{width:26px;height:26px}
 .me-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gold-name{color:#fbbf24!important;text-shadow:0 0 10px rgba(251,191,36,.55),0 0 2px rgba(245,158,11,.8);font-weight:800!important}
 .tick{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:10px;margin-left:3px;vertical-align:middle}
 .role{font-size:11px;padding:2px 7px;border-radius:99px;background:#1e293b;color:#93c5fd;font-weight:700}
 .banner{background:#1d4ed8;padding:7px 12px;text-align:center;font-weight:700;font-size:13px;display:none}
@@ -46,8 +47,15 @@ button,input,select{font:inherit;color:inherit}
 .fb{position:fixed;right:14px;bottom:14px;z-index:35;width:46px;height:46px;border-radius:50%;background:#1877f2;color:#fff;display:grid;place-items:center;font-weight:800;text-decoration:none}
 table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;border-bottom:1px solid #1e293b;text-align:left}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #3b82f6;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700;z-index:99;display:none}
+.big-alert{position:fixed;inset:0;background:rgba(4,8,18,.84);z-index:85;display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(4px)}
+.big-alert.on{display:flex}
+.big-alert-box{width:100%;max-width:430px;background:linear-gradient(155deg,#111c36,#0b1324);border:2px solid #fbbf24;border-radius:20px;padding:24px 20px;text-align:center;box-shadow:0 0 42px rgba(251,191,36,.32)}
+.big-alert-icon{font-size:48px;line-height:1;margin-bottom:10px}
+.big-alert-title{font-size:21px;font-weight:900;color:#fde047;text-shadow:0 0 14px rgba(251,191,36,.45);margin-bottom:8px}
+.big-alert-msg{font-size:14px;color:#e2e8f0;line-height:1.5;margin-bottom:16px}
 </style>
-</head><body>
+</head>
+<body>
 
 <div id="maintScreen" class="maint">
   <div class="mbox">
@@ -78,7 +86,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
   </div>
   <div id="drawerProfile" style="margin-bottom:12px"></div>
   <div style="display:flex;flex-direction:column;gap:6px">
-    <button class="btn o" style="text-align:left" onclick="goTab('pkg');toggleDrawer(false)">📦 Gói Dịch Vụ (001# - 004#)</button>
+    <button class="btn o" style="text-align:left" onclick="goTab('pkg');toggleDrawer(false)">📦 Gói Dịch Vụ (001# - 005#)</button>
     <button class="btn o" style="text-align:left" onclick="goTab('dep');toggleDrawer(false)">💳 Nạp Tiền QR</button>
     <button class="btn o" style="text-align:left" onclick="openCodeModal();toggleDrawer(false)">🎁 Nhập Code Nhận Quà</button>
     <button class="btn o" style="text-align:left" onclick="goTab('wheel');toggleDrawer(false)">🎡 Vòng Quay 6 Ô</button>
@@ -99,9 +107,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
   <button class="tab" data-t="game" onclick="goTab('game')">🎮 Game</button>
   <button class="tab" data-t="prof" onclick="goTab('prof')">👤 Hồ Sơ</button>
   <button class="tab" id="tAdmin" data-t="adm" onclick="openAdm()">👑 Quản Trị</button>
-</nav>
-
-<main class="wrap">
+</nav><main class="wrap">
   <!-- PACKAGES -->
   <section id="s-pkg" class="sec on">
     <div id="pkgGrid" class="grid"></div>
@@ -116,6 +122,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
     <div class="grid">
       <div class="card">
         <strong>💳 Nạp Tiền QR</strong>
+        <div id="depBonusNote" style="font-size:12px;color:#fbbf24;margin-top:6px;display:none">✨ Tên Màu Vàng đang bật: Tự động cộng thêm +20% giá trị khi duyệt nạp!</div>
         <select id="depAmt" class="inp" style="margin-top:8px">
           <option value="5000">5.000đ</option>
           <option value="10000">10.000đ</option>
@@ -142,7 +149,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
       <div class="card" style="text-align:center">
         <div style="font-size:20px;color:#fbbf24">▼</div>
         <canvas id="wCan" width="260" height="260" style="max-width:100%;border-radius:50%"></canvas><br>
-        <button class="btn y" style="margin-top:10px" onclick="spinWheel()">🎯 QUAY (1 LƯỢT/NGÀY)</button>
+        <button id="spinBtn" class="btn y" style="margin-top:10px" onclick="spinWheel()">🎯 QUAY VÒNG QUAY</button><div id="spinInfo" style="margin-top:6px;font-size:12px;color:#93c5fd"></div>
       </div>
       <div class="card">
         <strong>🏆 Phần Thưởng Vòng Quay</strong>
@@ -187,9 +194,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
         <button class="btn p" style="width:100%" onclick="sendApp()">Gửi Đơn Ứng Cử</button>
       </div>
     </div>
-  </section>
-
-  <!-- SUPREME ADMIN -->
+  </section>  <!-- SUPREME ADMIN -->
   <section id="s-adm" class="sec">
     <div class="grid">
       <div class="card">
@@ -208,11 +213,13 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
             <option value="002#">Gói 002# Tích Xanh</option>
             <option value="003#">Gói 003#</option>
             <option value="004#">Gói 004#</option>
+            <option value="005#">Gói 005#</option>
           </select>
           <input id="tgVal" type="number" class="inp" style="margin:0;width:105px" value="50000">
           <button class="btn g sm" onclick="sendUserGift()">Tặng</button>
         </div>
         <div class="row" style="margin-top:8px">
+          <button class="btn y sm" onclick="giveGoldNameToUser()">✨ Tặng Tên Vàng</button>
           <button class="btn p sm" onclick="setRole('near_supreme')">Quản Trị Gần Tối Cao</button>
           <button class="btn sm" onclick="setRole('vice_admin')">Phó QT</button>
           <button class="btn o sm" onclick="setRole('tri_admin')">Tam QT</button>
@@ -234,10 +241,12 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
             <option value="gold">Thu hồi Xu Vàng</option>
             <option value="game">Thu hồi Xu Game</option>
             <option value="tick">Thu hồi Tích Xanh</option>
+            <option value="goldname">Thu hồi Màu Tên</option>
             <option value="role">Tước Quản Trị Gần Tối Cao</option>
             <option value="001#">Thu hồi 001#</option>
             <option value="003#">Thu hồi 003#</option>
             <option value="004#">Thu hồi 004#</option>
+            <option value="005#">Thu hồi 005#</option>
           </select>
           <input id="revAmt" type="number" class="inp" style="margin:0;width:90px" placeholder="Hết">
           <button class="btn y sm" onclick="doRevoke()">Thu Hồi</button>
@@ -261,6 +270,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
             <option value="002#">Gói 002# Tích Xanh</option>
             <option value="003#">Gói 003#</option>
             <option value="004#">Gói 004#</option>
+            <option value="005#">Gói 005#</option>
           </select>
           <input id="gpVal" type="number" class="inp" style="margin:0;width:100px" value="10000">
           <button class="btn y sm" onclick="sendGlobalGift()">Phát</button>
@@ -289,7 +299,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
       </div>
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>Cấp Bậc</th><th>Tích Xanh</th><th>001#</th><th>002#</th><th>003#</th><th>004#</th></tr></thead>
+          <thead><tr><th>Cấp Bậc</th><th>Tích Xanh</th><th>001#</th><th>002#</th><th>003#</th><th>004#</th><th>005#</th></tr></thead>
           <tbody id="privTbl"></tbody>
         </table>
       </div>
@@ -309,7 +319,13 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
           </select>
         </div>
         <div class="row" style="margin-top:6px">
-          <input id="cVal" class="inp" style="margin:0;flex:1" value="002#" placeholder="002# hoặc số tiền">
+          <select id="cVal" class="inp" style="margin:0;flex:1">
+            <option value="001#">Gói 001#</option>
+            <option value="002#" selected>Gói 002# (Tích Xanh)</option>
+            <option value="003#">Gói 003#</option>
+            <option value="004#">Gói 004#</option>
+            <option value="005#">Gói 005# (Tên Màu Vàng)</option>
+          </select>
           <input id="cUses" type="number" class="inp" style="margin:0;width:75px" value="1" min="1">
           <button class="btn sm" onclick="makeCode()">Tạo Code</button>
         </div>
@@ -348,9 +364,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
       </div>
     </div>
   </section>
-</main>
-
-<a class="fb" href="https://www.facebook.com/share/1bQRaD71ZC/?mibextid=wwXIfr" target="_blank" rel="noopener">FB</a>
+</main><a class="fb" href="https://www.facebook.com/share/1bQRaD71ZC/?mibextid=wwXIfr" target="_blank" rel="noopener">FB</a>
 
 <div id="authMod" class="modal">
   <div class="mbox">
@@ -403,10 +417,15 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
   </div>
 </div>
 
-<div id="toast" class="toast"></div><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script>
-firebase.initializeApp({databaseURL:"https://thegiang-default-rtdb.asia-southeast1.firebasedatabase.app"});
+<div id="bigAlert" class="big-alert" onclick="if(event.target===this)closeBigAlert()">
+  <div class="big-alert-box">
+    <div id="baIcon" class="big-alert-icon">✨</div>
+    <div id="baTitle" class="big-alert-title">THÔNG BÁO ĐẶC QUYỀN</div>
+    <div id="baMsg" class="big-alert-msg"></div>
+    <button class="btn y" style="width:100%;padding:10px 14px;font-size:14px" onclick="closeBigAlert()">Tuyệt Vời, Đã Hiểu!</button>
+  </div>
+</div>
+<div id="toast" class="toast"></div>firebase.initializeApp({databaseURL:"https://thegiang-default-rtdb.asia-southeast1.firebasedatabase.app"});
 const db=firebase.database();
 const SUP_U="nguyenthegiang22",SUP_P="thegiang2008",LINK_OK="https://heylocket.xyz/g/QmB1hjaVwe";
 const AVT="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="#2563eb"/><circle cx="40" cy="30" r="14" fill="#fff"/><path d="M16 70c4-14 14-20 24-20s20 6 24 20" fill="#fff"/></svg>');
@@ -415,14 +434,15 @@ const TICK_IMG="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http:/
 const PKGS=[
   {code:"001#",name:"Miễn Phí",vnd:0,gold:0,icon:"🎁"},
   {code:"002#",name:"Tích Xanh Quyền Lực",vnd:5000,gold:5,img:TICK_IMG},
-  {code:"003#",name:"20k Dùng Thử",vnd:20000,gold:20,icon:"⚡",url:LINK_OK},
-  {code:"004#",name:"50k Xịn Full",vnd:50000,gold:50,icon:"👑",url:LINK_OK}
+  {code:"003#",name:"Locket + YouTube + Spotify + SunCloud Dùng Thử",vnd:20000,gold:20,icon:"⚡",url:LINK_OK},
+  {code:"004#",name:"Locket + YouTube + Spotify + SunCloud Xịn",vnd:50000,gold:50,icon:"👑",url:LINK_OK},
+  {code:"005#",name:"Đổi Màu Tên Vàng Xịn",vnd:100000,gold:100,icon:"✨",desc:"Đổi tên màu vàng xịn + tăng 20% giá trị nạp"}
 ];
 const DEF_PRIV={
-  near_supreme:{label:"Quản Trị Gần Tối Cao",tick:true,p:{"001#":true,"002#":true,"003#":true,"004#":true}},
-  vice_admin:{label:"Phó Quản Trị",tick:true,p:{"001#":true,"002#":true,"003#":true,"004#":true}},
-  tri_admin:{label:"Tam Quản Trị",tick:true,p:{"001#":false,"002#":false,"003#":false,"004#":false}},
-  member:{label:"Thành Viên",tick:false,p:{"001#":false,"002#":false,"003#":false,"004#":false}}
+  near_supreme:{label:"Quản Trị Gần Tối Cao",tick:true,p:{"001#":true,"002#":true,"003#":true,"004#":true,"005#":true}},
+  vice_admin:{label:"Phó Quản Trị",tick:true,p:{"001#":true,"002#":true,"003#":true,"004#":true,"005#":true}},
+  tri_admin:{label:"Tam Quản Trị",tick:true,p:{"001#":false,"002#":false,"003#":false,"004#":false,"005#":false}},
+  member:{label:"Thành Viên",tick:false,p:{"001#":false,"002#":false,"003#":false,"004#":false,"005#":false}}
 };
 const DEF_WHEEL=[
   {label:"Chúc may mắn lần sau",type:"none",val:0,w:99.8,c:"#1e293b"},
@@ -462,7 +482,7 @@ function meObj(){
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3000)}
 function log(t){db.ref("feed").push({t,ts:Date.now()})}
 function rCfg(r){return (S.cfg.priv||DEF_PRIV)[r]||DEF_PRIV.member}
-function hasTick(u){if(!u)return false;if(isSup(u)||u.tick||(u.pkgs&&u.pkgs["002#"]))return true;return !!rCfg(u.role||"member").tick}
+function hasTick(u){if(!u)return false;if(isSup(u)||u.tick||u.verified||u.hasTick||(u.pkgs&&u.pkgs["002#"]))return true;return !!rCfg(u.role||"member").tick}
 const tickHtml=u=>hasTick(u)?'<span class="tick">✓</span>':"";
 function roleHtml(u){
   if(isSup(u))return'<span class="role" style="color:#fca5a5">👑 Quản Trị Tối Cao</span>';
@@ -470,6 +490,15 @@ function roleHtml(u){
   return`<span class="role">${m[u?.role]||"Thành Viên"}</span>`;
 }
 function isPkgFree(u,code){if(!u)return false;if(isSup(u))return true;const p=rCfg(u.role||"member").p;return!!(p&&p[code])}
+function hasGoldName(u){if(!u)return false;return !!(u.goldName || (u.pkgs && u.pkgs["005#"]))}
+function showBigAlert(icon,title,msg){
+  if($("baIcon"))$("baIcon").textContent=icon||"✨";
+  if($("baTitle"))$("baTitle").textContent=title||"THÔNG BÁO";
+  if($("baMsg"))$("baMsg").innerHTML=msg||"";
+  if($("bigAlert"))$("bigAlert").classList.add("on");
+}
+function closeBigAlert(){if($("bigAlert"))$("bigAlert").classList.remove("on")}
+function nameHtml(u){return `<span class="${hasGoldName(u)?"gold-name":""}">${esc(u?.displayName||"")}</span>`}
 
 async function ensureSupremeRecord(){
   const ref=db.ref("users/"+SUP_U);
@@ -492,7 +521,9 @@ function renderFeed(){
   const f=Object.values(S.feed||{}).reverse();
   if($("feedBox"))$("feedBox").innerHTML=f.map(x=>`<div style="padding:4px 0;border-bottom:1px solid #1e293b">• ${esc(x.t)}</div>`).join("")||"Chưa có hoạt động";
 }
-db.ref("feed").limitToLast(15).on("value",s=>{S.feed=s.val()||{};renderFeed()});// Auth & Navigation
+db.ref("feed").limitToLast(15).on("value",s=>{S.feed=s.val()||{};renderFeed()});
+
+// Auth & Navigation
 function openAuth(m){aMode=m;$("authTitle").textContent=m==="login"?"Đăng Nhập":"Đăng Ký";$("aName").style.display=m==="register"?"block":"none";$("authMod").classList.add("on")}
 function switchAuth(){openAuth(aMode==="login"?"register":"login")}
 function closeMod(id){$(id).classList.remove("on")}
@@ -535,7 +566,9 @@ async function submitAuth(){
     S.me=k;localStorage.setItem("tg_u",k);closeMod("authMod");toast("Đăng nhập thành công!");render();
   }
 }
-function logout(){S.me=null;localStorage.removeItem("tg_u");goTab("pkg");toast("Đã đăng xuất");render()}// Main Render
+function logout(){S.me=null;localStorage.removeItem("tg_u");goTab("pkg");toast("Đã đăng xuất");render()}
+
+// Main Render
 function render(){
   const u=meObj();
   if(u&&u.status==="banned"&&!isSup(u)){logout();return toast("🚫 Bạn đã bị Ban vĩnh viễn!")}
@@ -557,12 +590,12 @@ function render(){
       <span class="pill" style="color:#22d3ee">🎮 ${fmt(u.gameXu)}</span>
       <div class="me-top" onclick="goTab('prof')" title="Mở hồ sơ">
         <img class="avt" src="${u.avatar||AVT}">
-        <span class="me-name">${esc(u.displayName)}${tickHtml(u)}</span>
+        <span class="me-name">${nameHtml(u)}${tickHtml(u)}</span>
       </div>`;
     $("drawerProfile").innerHTML=`
       <div class="row" style="margin-bottom:8px">
         <img class="avt" style="width:44px;height:44px" src="${u.avatar||AVT}">
-        <div><strong>${esc(u.displayName)}${tickHtml(u)}</strong><br>${roleHtml(u)}</div>
+        <div><strong>${nameHtml(u)}${tickHtml(u)}</strong><br>${roleHtml(u)}</div>
       </div>
       <label class="btn o sm" style="display:block;text-align:center;cursor:pointer">
         📷 Đổi Avatar
@@ -571,7 +604,7 @@ function render(){
     $("dLogout").style.display="block";
     $("gXuTxt").textContent=fmt(u.gameXu);
     $("profCard").innerHTML=`
-      <div class="row" style="margin-bottom:10px"><img class="avt" style="width:52px;height:52px" src="${u.avatar||AVT}"><div><strong>${esc(u.displayName)}${tickHtml(u)}</strong><br><small style="color:#94a3b8">@${esc(u.username)}</small><br>${roleHtml(u)}</div></div>
+      <div class="row" style="margin-bottom:10px"><img class="avt" style="width:52px;height:52px" src="${u.avatar||AVT}"><div><strong>${nameHtml(u)}${tickHtml(u)}</strong><br><small style="color:#94a3b8">@${esc(u.username)}</small><br>${roleHtml(u)}</div></div>
       <input type="file" accept="image/*" class="inp" onchange="upAvt(event)">
       <div class="row"><input id="avtUrl" class="inp" style="margin:0;flex:1" placeholder="Link ảnh avatar..."><button class="btn sm" onclick="saveAvtUrl()">Lưu</button></div>
       <div style="margin-top:8px;font-size:12px">Gói đã mở: <strong>${Object.keys(u.pkgs||{}).join(", ")||"Chưa có"}</strong></div>`;
@@ -586,21 +619,21 @@ function render(){
     const media=p.img?`<img src="${p.img}" style="width:48px;height:48px;border-radius:10px">`:`<span style="font-size:32px">${p.icon}</span>`;
     return`<div class="pkg">
       <div class="row" style="justify-content:space-between">${media}<span class="pill">${p.code}</span></div>
-      <div><strong>${p.name}</strong><div style="font-size:13px;color:#34d399;font-weight:700;margin-top:3px">${free?"0đ (Đặc quyền chức danh)":p.vnd===0?"0đ (Miễn phí)":fmt(p.vnd)+"đ / "+p.gold+" Xu Vàng"}</div></div>
+      <div><strong>${p.code==="005#"?`<span class="gold-name">${esc(p.name)}</span>`:esc(p.name)}</strong>${p.desc?`<div style="font-size:12px;color:#cbd5e1;margin-top:2px">${esc(p.desc)}</div>`:""}<div style="font-size:13px;color:#34d399;font-weight:700;margin-top:3px">${free?"0đ (Đặc quyền chức danh)":p.vnd===0?"0đ (Miễn phí)":fmt(p.vnd)+"đ / "+p.gold+" Xu Vàng"}</div></div>
       <button class="btn ${free?"p":""}" onclick="clickPkg('${p.code}')">${free?"⚡ Vào Thẳng Đích":"Chọn Gói "+p.code}</button>
     </div>`;
   }).join("");
 
   drawWheel();
+  updateSpinUi();
   $("wLegend").innerHTML=(S.cfg.wheel||DEF_WHEEL).map((w,i)=>`<div style="padding:5px 0;border-bottom:1px solid #1e293b">Ô ${i+1}: <strong>${esc(w.label)}</strong>${sup?` (${w.w}%)`:""}</div>`).join("");
   renderFeed();
   renderSkins();
   renderDeps();
   renderGifts();
+  if($("depBonusNote"))$("depBonusNote").style.display=(u&&hasGoldName(u))?"block":"none";
   if(sup)renderAdmin();
-}
-
-// Packages & Codes
+}// Packages & Codes
 function clickPkg(code){
   const u=meObj();if(!u)return openAuth("login");
   if(u.status==="game_only"&&!isSup(u))return toast("🎮 Tài khoản bị Ban Hạn Chế: chỉ được chơi game!");
@@ -645,12 +678,30 @@ async function confirmBuy(){
 }
 async function grantPkg(p){
   const u=meObj();if(!u)return;
+  const isTickPkg=(p.code==="002#");
+  if(S.users[S.me]){
+    S.users[S.me].pkgs=Object.assign({},S.users[S.me].pkgs||{},{[p.code]:true});
+    if(isTickPkg){
+      S.users[S.me].tick=true;
+      S.users[S.me].verified=true;
+      S.users[S.me].hasTick=true;
+    }
+  }
   await db.ref(`users/${S.me}/pkgs/${p.code}`).set(true);
-  if(p.code==="002#"){
-    await db.ref(`users/${S.me}/tick`).set(true);
-    alert("Bạn đã nhận tích xanh quyền lực");
+  if(isTickPkg){
+    await db.ref(`users/${S.me}`).update({tick:true,verified:true,hasTick:true});
+    if(typeof updateSpinUi==="function")updateSpinUi();
+    render();
+    showBigAlert("🔵","CHÚC MỪNG SỞ HỮU TÍCH XANH QUYỀN LỰC!","Tài khoản của bạn đã chính thức lên <b>Tích Xanh ✓</b> và nhận <b>50 lượt quay miễn phí/ngày</b>!");
     toast("Bạn đã nhận tích xanh quyền lực");
-    log(`💎 ${u.displayName} nhận Tích Xanh Quyền Lực!`);
+    log(`💎 ${u.displayName} vừa mua và lên Tích Xanh Quyền Lực!`);
+  }else if(p.code==="005#"){
+    if(S.users[S.me])S.users[S.me].goldName=true;
+    await db.ref(`users/${S.me}/goldName`).set(true);
+    render();
+    showBigAlert("✨","CHÚC MỪNG SỞ HỮU TÊN MÀU VÀNG XỊN!","Gói <b>005#</b> đã kích hoạt: Tên của bạn đã đổi sang <b class=\"gold-name\">Màu Vàng Xịn</b> và được <b>tăng 20% giá trị nạp</b>!");
+    toast("✨ Đã đổi màu tên sang màu vàng xịn!");
+    log(`✨ ${u.displayName} vừa mở gói 005# Đổi Màu Tên Vàng Xịn!`);
   }else if(p.code==="001#"){
     log(`🎁 ${u.displayName} mở gói 001#.`);
     const trollHtml=`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Có Làm Mới Có Ăn</title><style>
@@ -684,8 +735,8 @@ h1{font-size:30px;line-height:1.2;font-weight:900;color:#e0f2fe;text-shadow:0 0 
     if(!w)location.href=url;
   }else if(p.url){
     log(`🚀 ${u.displayName} mở gói ${p.code}.`);
-    const w=window.open(p.url,"_blank","noopener");
-    if(!w)location.href=p.url;
+    const w=window.open(p.url,"_blank","noopener,noreferrer");
+    if(!w || w.closed)location.assign(p.url);
   }
 }
 
@@ -703,7 +754,9 @@ async function redeemCode(){
   else if(obj.kind==="gold"){await db.ref(`users/${S.me}/gold`).set((u.gold||0)+Number(obj.val));toast(`+${fmt(obj.val)} Xu Vàng!`)}
   else if(obj.kind==="pkg"){const p=PKGS.find(x=>x.code===String(obj.val).toUpperCase());if(p)await grantPkg(p)}
   else toast("Đây là mã giảm giá, hãy nhập khi mua gói!");
-}// Deposit QR
+}
+
+// Deposit QR
 async function sendDeposit(){
   const u=meObj();if(!u)return openAuth("login");
   if(u.status==="game_only"&&!isSup(u))return toast("🎮 Tài khoản chỉ được chơi game!");
@@ -724,7 +777,14 @@ function renderDeps(){
 async function actDep(id,ok){
   const d=S.deps[id];if(!d||d.st!=="pending")return;
   await db.ref(`deps/${id}/st`).set(ok?"approved":"rejected");
-  if(ok){const s=await db.ref(`users/${d.uk}/vnd`).once("value");await db.ref(`users/${d.uk}/vnd`).set(Number(s.val()||0)+Number(d.amt));toast("Đã duyệt nạp!")}
+  if(ok){
+    const uSnap=await db.ref(`users/${d.uk}`).once("value");
+    const uData=uSnap.val()||{};
+    const bonus=hasGoldName(uData)?1.2:1;
+    const finalAmt=Math.round(Number(d.amt)*bonus);
+    await db.ref(`users/${d.uk}/vnd`).set(Number(uData.vnd||0)+finalAmt);
+    toast(bonus>1?`Đã duyệt nạp +20% Tên Vàng: +${fmt(finalAmt)}đ!`:`Đã duyệt nạp +${fmt(finalAmt)}đ!`);
+  }
 }
 
 // Wheel (6 slots, default 99.8% miss)
@@ -736,21 +796,63 @@ function drawWheel(){
     ctx.save();ctx.translate(r,r);ctx.rotate(a+arc/2);ctx.fillStyle="#fff";ctx.font="bold 11px sans-serif";ctx.textAlign="right";ctx.fillText(s.label.slice(0,15),r-12,4);ctx.restore();
   });
 }
+function getDailySpinLimit(u){
+  if(!u)return 1;
+  return hasTick(u)?50:1;
+}
+function getUsedSpinsToday(u,td){
+  if(!u||u.spinDay!==td)return 0;
+  return Number(u.spinUsed||0);
+}
+function updateSpinUi(){
+  const u=meObj(),info=$("spinInfo"),btn=$("spinBtn");
+  if(!info||!btn)return;
+  if(!u){
+    info.textContent="Đăng nhập để quay vòng quay miễn phí mỗi ngày.";
+    btn.textContent="🎯 QUAY (1 LƯỢT/NGÀY)";
+    return;
+  }
+  const td=new Date().toISOString().slice(0,10);
+  const limit=getDailySpinLimit(u);
+  const used=getUsedSpinsToday(u,td);
+  if(isSup(u)){
+    info.textContent=`👑 Quản Trị Tối Cao: Quay miễn phí không giới hạn (hôm nay đã quay ${used} lượt)`;
+    btn.textContent="🎯 QUAY MIỄN PHÍ";
+  }else{
+    const rem=Math.max(0,limit-used);
+    info.textContent=hasTick(u)
+      ?`💎 Tài khoản có Tích Xanh: còn ${rem}/${limit} lượt quay miễn phí hôm nay`
+      :`Lượt quay miễn phí hôm nay: còn ${rem}/${limit} lượt (Tích Xanh có 50 lượt/ngày)`;
+    btn.textContent=`🎯 QUAY (${rem}/${limit} LƯỢT/NGÀY)`;
+  }
+}
 function spinWheel(){
   const u=meObj();if(!u)return openAuth("login");if(spinning)return;
   const td=new Date().toISOString().slice(0,10);
-  if(u.spinDay===td&&!isSup(u))return toast("Hôm nay bạn đã hết lượt quay!");
+  const limit=getDailySpinLimit(u);
+  const used=getUsedSpinsToday(u,td);
+  if(!isSup(u) && used>=limit){
+    return toast(hasTick(u)
+      ?"Hôm nay bạn đã dùng hết 50 lượt quay miễn phí Tích Xanh!"
+      :"Hôm nay bạn đã hết 1 lượt quay miễn phí!");
+  }
   const segs=S.cfg.wheel||DEF_WHEEL;let r=Math.random()*segs.reduce((a,b)=>a+Number(b.w||0),0),idx=0;
   for(let i=0;i<segs.length;i++){r-=Number(segs[i].w||0);if(r<=0){idx=i;break}}
   spinning=true;const arc=Math.PI*2/segs.length,end=(Math.PI*1.5-(idx*arc+arc/2))+Math.PI*10,st=wAng%(Math.PI*2),t0=performance.now();
   function step(t){
     const p=Math.min((t-t0)/3000,1);wAng=st+(end-st)*(1-Math.pow(1-p,3));drawWheel();
-    if(p<1)requestAnimationFrame(step);else{spinning=false;winWheel(segs[idx],td)}
+    if(p<1)requestAnimationFrame(step);else{spinning=false;winWheel(segs[idx],td,used+1)}
   }
   requestAnimationFrame(step);
 }
-async function winWheel(w,td){
-  const u=meObj();await db.ref(`users/${S.me}/spinDay`).set(td);
+async function winWheel(w,td,nextUsed){
+  const u=meObj();
+  if(S.users[S.me]){
+    S.users[S.me].spinDay=td;
+    S.users[S.me].spinUsed=nextUsed;
+  }
+  await db.ref(`users/${S.me}`).update({spinDay:td,spinUsed:nextUsed});
+  updateSpinUi();
   if(w.type==="vnd"){await db.ref(`users/${S.me}/vnd`).set((u.vnd||0)+Number(w.val));toast(`🎉 Trúng ${fmt(w.val)}đ!`)}
   else if(w.type==="gold"){await db.ref(`users/${S.me}/gold`).set((u.gold||0)+Number(w.val));toast(`🎉 Trúng ${w.val} Xu Vàng!`)}
   else toast("😅 "+w.label);
@@ -794,7 +896,9 @@ async function buySkin(id){
   if((u.gameXu||0)<s.p)return toast("Không đủ Xu Game!");
   await db.ref(`users/${S.me}`).update({gameXu:u.gameXu-s.p,skins:[...(u.skins||["s0"]),id],eqSkin:id});toast("Đã mua Skin!");
 }
-async function eqSkin(id){await db.ref(`users/${S.me}/eqSkin`).set(id)}// Profile Avatar (compressed 140x140) & Candidacy
+async function eqSkin(id){await db.ref(`users/${S.me}/eqSkin`).set(id)}
+
+// Profile Avatar (compressed 140x140) & Candidacy
 function upAvt(e){
   const f=e.target.files?.[0];if(!f||!meObj())return;
   const r=new FileReader();
@@ -868,6 +972,12 @@ async function sendUserGift(){
   const type=$("tgType").value,val=Number($("tgVal").value||0),lbl=type==="vnd"?fmt(val)+"đ":type==="gold"?val+" Xu Vàng":type==="game"?val+" Xu Game":"Gói "+type;
   const r=db.ref("gifts").push();await r.set({id:r.key,to:pickG,type,val,lbl,ok:false});toast("✅ Đã gửi quà!");
 }
+async function giveGoldNameToUser(){
+  if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");
+  if(!pickG)return toast("Bấm tìm và chọn nick trước!");
+  await db.ref(`users/${pickG}`).update({goldName:true,"pkgs/005#":true});
+  toast("✨ Đã tặng Tên Màu Vàng (+20% giá trị nạp) cho nick đã chọn!");
+}
 async function setRole(role){
   if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");
   if(!pickG)return toast("Chọn nick trước!");
@@ -884,8 +994,12 @@ async function doRevoke(){
   else if(t==="gold")await db.ref(`users/${pickR}/gold`).set(a===null?0:Math.max(0,(u.gold||0)-a));
   else if(t==="game")await db.ref(`users/${pickR}/gameXu`).set(a===null?0:Math.max(0,(u.gameXu||0)-a));
   else if(t==="tick"){await db.ref(`users/${pickR}/tick`).set(false);await db.ref(`users/${pickR}/pkgs/002#`).remove()}
+  else if(t==="goldname"){await db.ref(`users/${pickR}/goldName`).remove();await db.ref(`users/${pickR}/pkgs/005#`).remove()}
   else if(t==="role"){const o=!!(u.pkgs&&u.pkgs["002#"]);await db.ref("users/"+pickR).update({role:"member",tick:o})}
-  else await db.ref(`users/${pickR}/pkgs/${t}`).remove();
+  else{
+    await db.ref(`users/${pickR}/pkgs/${t}`).remove();
+    if(t==="005#")await db.ref(`users/${pickR}/goldName`).remove();
+  }
   toast("✅ Đã thực hiện thu hồi!");
 }
 async function setBan(st){if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");if(!pickR)return toast("Chọn nick trước!");await db.ref(`users/${pickR}/status`).set(st);toast("✅ Đã cập nhật trạng thái ban!")}
@@ -895,7 +1009,7 @@ async function savePrivs(){
   if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");
   const next={};
   ["near_supreme","vice_admin","tri_admin","member"].forEach(r=>{
-    next[r]={label:DEF_PRIV[r].label,tick:$("p_"+r+"_t").checked,p:{"001#":$("p_"+r+"_1").checked,"002#":$("p_"+r+"_2").checked,"003#":$("p_"+r+"_3").checked,"004#":$("p_"+r+"_4").checked}};
+    next[r]={label:DEF_PRIV[r].label,tick:$("p_"+r+"_t").checked,p:{"001#":$("p_"+r+"_1").checked,"002#":$("p_"+r+"_2").checked,"003#":$("p_"+r+"_3").checked,"004#":$("p_"+r+"_4").checked,"005#":$("p_"+r+"_5").checked}};
   });
   await db.ref("cfg/priv").set(next);toast("✅ Đã lưu đặc quyền!");
 }
@@ -928,7 +1042,7 @@ function renderAdmin(){
   const pr=S.cfg.priv||DEF_PRIV;
   $("privTbl").innerHTML=["near_supreme","vice_admin","tri_admin","member"].map(r=>{
     const c=pr[r]||DEF_PRIV[r];
-    return`<tr><td><b>${c.label}</b></td><td><input type="checkbox" id="p_${r}_t" ${c.tick?"checked":""}></td><td><input type="checkbox" id="p_${r}_1" ${c.p["001#"]?"checked":""}></td><td><input type="checkbox" id="p_${r}_2" ${c.p["002#"]?"checked":""}></td><td><input type="checkbox" id="p_${r}_3" ${c.p["003#"]?"checked":""}></td><td><input type="checkbox" id="p_${r}_4" ${c.p["004#"]?"checked":""}></td></tr>`;
+    return`<tr><td><b>${c.label}</b></td><td><input type="checkbox" id="p_${r}_t" ${c.tick?"checked":""}></td><td><input type="checkbox" id="p_${r}_1" ${c.p["001#"]?"checked":""}></td><td><input type="checkbox" id="p_${r}_2" ${c.p["002#"]?"checked":""}></td><td><input type="checkbox" id="p_${r}_3" ${c.p["003#"]?"checked":""}></td><td><input type="checkbox" id="p_${r}_4" ${c.p["004#"]?"checked":""}></td><td><input type="checkbox" id="p_${r}_5" ${c.p["005#"]?"checked":""}></td></tr>`;
   }).join("");
 
   $("codeList").innerHTML=Object.values(S.codes).map(c=>`<div class="row" style="justify-content:space-between;padding:3px 0"><span><b>${c.c}</b> (${c.kind}: ${c.val} • ${c.uses} lượt)</span><button class="btn r sm" onclick="db.ref('codes/${c.c}').remove()">Xóa</button></div>`).join("");
