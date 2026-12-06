@@ -320,9 +320,9 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
         <div id="keyList" style="margin-top:6px;font-size:12px"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="supWheelCard" style="display:none">
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
-          <strong>🎡 Chỉnh Vòng Quay 6 Ô</strong>
+          <strong>🎡 Tỉ Lệ & Chỉnh Vòng Quay 6 Ô (Chỉ Quản Trị Tối Cao)</strong>
           <button class="btn y sm" onclick="saveWheel()">Lưu</button>
         </div>
         <div id="wEdit"></div>
@@ -444,9 +444,19 @@ let aMode="login",curPkg=null,disc=null,pickG=null,pickR=null,wAng=0,spinning=fa
 const $=id=>document.getElementById(id);
 const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const fmt=n=>Number(n||0).toLocaleString("vi-VN");
-const nKey=u=>String(u||"").trim().toLowerCase().replace(/[.#$\[\]\/]/g,"_");
-const meObj=()=>S.me?S.users[S.me]:null;
-const isSup=u=>u&&nKey(u.username)===SUP_U;
+const nKey=u=>String(u||"").trim().toLowerCase().replace(/\s+/g,"").replace(/[.#$\[\]\/]/g,"_");
+const isSup=u=>{
+  if(!u)return false;
+  const raw=String(u.username||"").trim().toLowerCase().replace(/\s+/g,"");
+  return raw===SUP_U || nKey(raw)===SUP_U || nKey(S.me)===SUP_U || u.role==="supreme";
+};
+function meObj(){
+  if(!S.me)return null;
+  if(nKey(S.me)===SUP_U && !S.users[SUP_U]){
+    return {username:SUP_U,password:SUP_P,displayName:"Nguyễn Thế Giang Tối Cao",avatar:AVT,role:"supreme",tick:true,vnd:999999000,gold:999999,gameXu:999999,status:"active",pkgs:{"001#":true,"002#":true,"003#":true,"004#":true},skins:["s0","s1","s2","s3"],eqSkin:"s2"};
+  }
+  return S.users[S.me]||null;
+}
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3000)}
 function log(t){db.ref("feed").push({t,ts:Date.now()})}
 function rCfg(r){return (S.cfg.priv||DEF_PRIV)[r]||DEF_PRIV.member}
@@ -459,8 +469,18 @@ function roleHtml(u){
 }
 function isPkgFree(u,code){if(!u)return false;if(isSup(u))return true;const p=rCfg(u.role||"member").p;return!!(p&&p[code])}
 
+async function ensureSupremeRecord(){
+  const ref=db.ref("users/"+SUP_U);
+  const s=await ref.once("value");
+  if(!s.exists()){
+    await ref.set({username:SUP_U,password:SUP_P,displayName:"Nguyễn Thế Giang Tối Cao",avatar:AVT,role:"supreme",tick:true,vnd:999999000,gold:999999,gameXu:999999,status:"active",pkgs:{"001#":true,"002#":true,"003#":true,"004#":true},skins:["s0","s1","s2","s3"],eqSkin:"s2"});
+  }
+  const fresh=await ref.once("value");
+  if(fresh.exists())S.users[SUP_U]=fresh.val();
+}
+
 // Boot Supreme & Listeners
-db.ref("users/"+SUP_U).once("value",s=>{if(!s.exists())db.ref("users/"+SUP_U).set({username:SUP_U,password:SUP_P,displayName:"Nguyễn Thế Giang Tối Cao",avatar:AVT,role:"supreme",tick:true,vnd:999999000,gold:999999,gameXu:999999,status:"active",pkgs:{"001#":true,"002#":true,"003#":true,"004#":true},skins:["s0","s1","s2","s3"],eqSkin:"s2"})});
+ensureSupremeRecord();
 ["users","deps","codes","keys","apps","gifts","gpkts"].forEach(k=>db.ref(k).on("value",s=>{S[k]=s.val()||{};render()}));
 db.ref("cfg").on("value",s=>{const v=s.val()||{};S.cfg={maint:!!v.maint,maintMsg:v.maintMsg||"Web đang bảo trì!",bc:v.bc||"",priv:v.priv||DEF_PRIV,wheel:v.wheel||DEF_WHEEL};render()});
 db.ref("feed").limitToLast(15).on("value",s=>{S.feed=s.val()||{};const f=Object.values(S.feed).reverse();$("feedBox").innerHTML=f.map(x=>`<div style="padding:4px 0;border-bottom:1px solid #1e293b">• ${esc(x.t)}</div>`).join("")||"Chưa có hoạt động"});
@@ -470,7 +490,13 @@ function openAuth(m){aMode=m;$("authTitle").textContent=m==="login"?"Đăng Nh�
 function switchAuth(){openAuth(aMode==="login"?"register":"login")}
 function closeMod(id){$(id).classList.remove("on")}
 function toggleDrawer(o){$("drawer").classList.toggle("on",o);$("mask").classList.toggle("on",o)}
-function goTab(t){document.querySelectorAll(".sec").forEach(e=>e.classList.remove("on"));document.querySelectorAll(".tab").forEach(e=>e.classList.remove("on"));$("s-"+t)?.classList.add("on");document.querySelector(`.tab[data-t="${t}"]`)?.classList.add("on")}
+function goTab(t){
+  if(t==="adm"){const u=meObj();if(!u||!isSup(u))return openAdm()}
+  document.querySelectorAll(".sec").forEach(e=>e.classList.remove("on"));
+  document.querySelectorAll(".tab").forEach(e=>e.classList.remove("on"));
+  $("s-"+t)?.classList.add("on");
+  document.querySelector(`.tab[data-t="${t}"]`)?.classList.add("on");
+}
 function openAdm(){
   const u=meObj();
   if(!u){openAuth("login");return toast("Đăng nhập Quản Trị Tối Cao trước!")}
@@ -484,12 +510,16 @@ async function submitAuth(){
   const k=nKey(u);
   if(aMode==="register"){
     if(u.length<4)return toast("Tài khoản tối thiểu 4 ký tự!");
+    if(k===SUP_U)return toast("Tên tài khoản này đã tồn tại!");
     const s=await db.ref("users/"+k).once("value");
     if(s.exists())return toast("Tên tài khoản đã tồn tại!");
     await db.ref("users/"+k).set({username:u,password:p,displayName:n||u,avatar:AVT,role:"member",tick:false,vnd:0,gold:0,gameXu:0,status:"active",pkgs:{},skins:["s0"],eqSkin:"s0"});
     S.me=k;localStorage.setItem("tg_u",k);closeMod("authMod");log(`🎉 ${n||u} vừa đăng ký.`);toast("Đăng ký thành công!");render();
   }else{
-    if(k===SUP_U&&p===SUP_P){S.me=SUP_U;localStorage.setItem("tg_u",SUP_U);closeMod("authMod");toast("👑 Chào Quản Trị Tối Cao!");render();return}
+    if(k===SUP_U && p===SUP_P){
+      await ensureSupremeRecord();
+      S.me=SUP_U;localStorage.setItem("tg_u",SUP_U);closeMod("authMod");toast("👑 Chào Quản Trị Tối Cao!");render();goTab("adm");return;
+    }
     const s=await db.ref("users/"+k).once("value");
     if(!s.exists())return toast("Tài khoản không tồn tại!");
     const d=s.val();
@@ -498,9 +528,7 @@ async function submitAuth(){
     S.me=k;localStorage.setItem("tg_u",k);closeMod("authMod");toast("Đăng nhập thành công!");render();
   }
 }
-function logout(){S.me=null;localStorage.removeItem("tg_u");goTab("pkg");toast("Đã đăng xuất");render()}
-
-// Main Render
+function logout(){S.me=null;localStorage.removeItem("tg_u");goTab("pkg");toast("Đã đăng xuất");render(phi)}// Main Render
 function render(){
   const u=meObj();
   if(u&&u.status==="banned"&&!isSup(u)){logout();return toast("🚫 Bạn đã bị Ban vĩnh viễn!")}
@@ -508,6 +536,12 @@ function render(){
   $("maintMsg").textContent=S.cfg.maintMsg;
   $("banner").style.display=S.cfg.bc?"block":"none";
   $("banner").textContent="📢 "+S.cfg.bc;
+
+  const sup=isSup(u);
+  if($("tAdmin"))$("tAdmin").style.display=sup?"inline-block":"none";
+  if($("dAdmin"))$("dAdmin").style.display=sup?"block":"none";
+  if($("supWheelCard"))$("supWheelCard").style.display=sup?"block":"none";
+  if(!sup && $("s-adm")?.classList.contains("on"))goTab("pkg");
 
   if(u){
     $("topRight").innerHTML=`
@@ -551,11 +585,11 @@ function render(){
   }).join("");
 
   drawWheel();
-  $("wLegend").innerHTML=(S.cfg.wheel||DEF_WHEEL).map((w,i)=>`<div style="padding:5px 0;border-bottom:1px solid #1e293b">Ô ${i+1}: <strong>${esc(w.label)}</strong> (${w.w}%)</div>`).join("");
+  $("wLegend").innerHTML=(S.cfg.wheel||DEF_WHEEL).map((w,i)=>`<div style="padding:5px 0;border-bottom:1px solid #1e293b">Ô ${i+1}: <strong>${esc(w.label)}</strong>${sup?` (${w.w}%)`:""}</div>`).join("");
   renderSkins();
   renderDeps();
   renderGifts();
-  if(isSup(u))renderAdmin();
+  if(sup)renderAdmin();
 }
 
 // Packages & Codes
@@ -788,24 +822,28 @@ function pickRev(k){
   $("revTargetLbl").innerHTML=`<div class="row"><img class="avt" style="width:24px;height:24px" src="${u?.avatar||AVT}"><span>Thao tác: <b>${esc(u?.displayName)}</b> (@${esc(u?.username)})</span></div>`;
 }
 
-async function setMaint(v){await db.ref("cfg").update({maint:v,maintMsg:$("maintInp").value.trim()||S.cfg.maintMsg});toast(v?"🔒 Đã đóng bảo trì":"🔓 Đã mở web")}
-async function setBc(v){await db.ref("cfg/bc").set(v?$("bcInp").value.trim():"");toast(v?"Đã phát thông báo":"Đã tắt")}
+async function setMaint(v){if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");await db.ref("cfg").update({maint:v,maintMsg:$("maintInp").value.trim()||S.cfg.maintMsg});toast(v?"🔒 Đã đóng bảo trì":"🔓 Đã mở web")}
+async function setBc(v){if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");await db.ref("cfg/bc").set(v?$("bcInp").value.trim():"");toast(v?"Đã phát thông báo":"Đã tắt")}
 async function sendGlobalGift(){
+  if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");
   const type=$("gpType").value,val=Number($("gpVal").value||0),lbl=type==="vnd"?fmt(val)+"đ":type==="gold"?val+" Xu Vàng":"Gói "+type;
   const r=db.ref("gpkts").push();await r.set({id:r.key,type,val,lbl});toast("✅ Đã phát bao quà!");
 }
 async function sendUserGift(){
+  if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");
   if(!pickG)return toast("Bấm tìm và chọn nick trước!");
   const type=$("tgType").value,val=Number($("tgVal").value||0),lbl=type==="vnd"?fmt(val)+"đ":type==="gold"?val+" Xu Vàng":type==="game"?val+" Xu Game":"Gói "+type;
   const r=db.ref("gifts").push();await r.set({id:r.key,to:pickG,type,val,lbl,ok:false});toast("✅ Đã gửi quà!");
 }
 async function setRole(role){
+  if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");
   if(!pickG)return toast("Chọn nick trước!");
   const u=S.users[pickG],own002=!!(u.pkgs&&u.pkgs["002#"]);
   await db.ref("users/"+pickG).update({role,tick:role==="member"?own002:!!(rCfg(role).tick||own002)});
   toast(role==="member"?"Đã tước bỏ danh hiệu!":"✅ Đã cấp chức danh!");
 }
 async function doRevoke(){
+  if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");
   if(!pickR)return toast("Chọn nick trước!");
   const u=S.users[pickR],t=$("revType").value,a=$("revAmt").value===""?null:Number($("revAmt").value);
   if(t==="all")await db.ref("users/"+pickR).update({vnd:0,gold:0,gameXu:0,tick:false,pkgs:{},role:"member"});
@@ -817,10 +855,11 @@ async function doRevoke(){
   else await db.ref(`users/${pickR}/pkgs/${t}`).remove();
   toast("✅ Đã thực hiện thu hồi!");
 }
-async function setBan(st){if(!pickR)return toast("Chọn nick trước!");await db.ref(`users/${pickR}/status`).set(st);toast("✅ Đã cập nhật trạng thái ban!")}
-async function delUser(){if(!pickR)return toast("Chọn nick trước!");if(confirm("Xóa vĩnh viễn tài khoản này?")){await db.ref("users/"+pickR).remove();pickR=null;toast("🗑️ Đã xóa tài khoản!")}}
+async function setBan(st){if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");if(!pickR)return toast("Chọn nick trước!");await db.ref(`users/${pickR}/status`).set(st);toast("✅ Đã cập nhật trạng thái ban!")}
+async function delUser(){if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");if(!pickR)return toast("Chọn nick trước!");if(confirm("Xóa vĩnh viễn tài khoản này?")){await db.ref("users/"+pickR).remove();pickR=null;toast("🗑️ Đã xóa tài khoản!")}}
 
 async function savePrivs(){
+  if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");
   const next={};
   ["near_supreme","vice_admin","tri_admin","member"].forEach(r=>{
     next[r]={label:DEF_PRIV[r].label,tick:$("p_"+r+"_t").checked,p:{"001#":$("p_"+r+"_1").checked,"002#":$("p_"+r+"_2").checked,"003#":$("p_"+r+"_3").checked,"004#":$("p_"+r+"_4").checked}};
@@ -828,19 +867,23 @@ async function savePrivs(){
   await db.ref("cfg/priv").set(next);toast("✅ Đã lưu đặc quyền!");
 }
 async function makeCode(){
+  if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");
   const c=$("cStr").value.trim().toUpperCase()||("TG"+Math.random().toString(36).slice(2,7).toUpperCase());
   await db.ref("codes/"+c).set({c,kind:$("cKind").value,val:$("cVal").value.trim(),uses:Math.max(1,Number($("cUses").value||1))});
   $("cStr").value="";toast("Đã tạo code "+c);
 }
 async function makeKey(){
+  if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");
   const k=$("kStr").value.trim()||("KEY-"+Math.random().toString(36).slice(2,8).toUpperCase());
   await db.ref("keys/"+nKey(k)).set({k});$("kStr").value="";toast("Đã tạo Key "+k);
 }
 async function saveWheel(){
-  const w=(S.cfg.wheel||DEF_WHEEL).map((x,i)=>({...x,label:$("wl_"+i).value,val:Number($("wv_"+i).value||0),w:Number($("ww_"+i).value||0)}));
-  await db.ref("cfg/wheel").set(w);toast("✅ Đã lưu vòng quay!");
+  if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao mới được chỉnh tỉ lệ vòng quay!");
+  const w=(S.cfg.wheel||DEF_WHEEL).map((x,i)=>({...x,label:$("wl_"+i).value,val:Number($("wv_"+i).value||0),w:Math.max(0,Number($("ww_"+i).value||0))}));
+  await db.ref("cfg/wheel").set(w);toast("✅ Đã lưu tỉ lệ vòng quay!");
 }
 async function actApp(id,ok){
+  if(!isSup(meObj()))return toast("Chỉ Quản Trị Tối Cao!");
   const a=S.apps[id];if(!a||a.st!=="pending")return;
   await db.ref(`apps/${id}/st`).set(ok?"approved":"rejected");
   if(ok){const u=S.users[a.uk],o=!!(u?.pkgs&&u.pkgs["002#"]);await db.ref("users/"+a.uk).update({role:a.role,tick:!!(rCfg(a.role).tick||o)})}
@@ -848,6 +891,7 @@ async function actApp(id,ok){
 }
 
 function renderAdmin(){
+  if(!isSup(meObj()))return;
   const pr=S.cfg.priv||DEF_PRIV;
   $("privTbl").innerHTML=["near_supreme","vice_admin","tri_admin","member"].map(r=>{
     const c=pr[r]||DEF_PRIV[r];
