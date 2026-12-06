@@ -160,9 +160,9 @@
       </div>
 
       <!-- Sync Status Pill -->
-      <div class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-slate-950/65 border border-white/10 text-xs">
-        <span class="text-slate-300">Trạng thái máy chủ dữ liệu:</span>
-        <span id="auth-sync-badge" class="font-bold text-amber-300">Đang kết nối Firebase...</span>
+      <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-slate-950/65 border border-white/10 text-xs">
+        <span class="text-slate-300 shrink-0">Máy chủ dữ liệu:</span>
+        <span id="auth-sync-badge" class="font-bold text-amber-300 truncate text-right">Đang kiểm tra kết nối...</span>
       </div>
 
       <!-- Mode Switcher: Đăng Nhập / Tạo Tài Khoản -->
@@ -377,7 +377,7 @@
             <div class="flex items-center gap-2">
               <span class="text-sm sm:text-base font-black neon-text-rainbow truncate">NGUYỄN THẾ GIANG</span>
               <span id="live-sync-pill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                ● Live
+                ● Đồng bộ
               </span>
             </div>
             <p id="header-user-meta" class="text-[11px] sm:text-xs text-slate-300 truncate">
@@ -630,243 +630,6 @@
             <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
               <h3 class="text-lg font-black text-white">💳 Gửi Yêu Cầu Nạp Tiền</h3>
               <p class="text-xs text-slate-300">
-                Quét mã QR bên cạnh và chuyển khoản theo đúng nội dung, sau đó gửi yêu cầu để Quản Trị duyệt cộng Xu nhanh chóng.
-              </p>
-
-              <form id="deposit-request-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label for="deposit-amount-vnd" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                    Số tiền đã chuyển (VNĐ)
-                  </label>
-                  <input
-                    id="deposit-amount-vnd"
-                    type="number"
-                    min="1000"
-                    step="1000"
-                    value="50000"
-                    required
-                    oninput="updateDepositPreview()"
-                    class="w-full rounded-2xl bg-slate-950/80 border border-white/15 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400"
-                  />
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                    Xu dự kiến nhận (1.000đ = 1 Xu)
-                  </label>
-                  <div id="deposit-xu-preview" class="w-full rounded-2xl bg-emerald-500/15 border border-emerald-400/30 px-4 py-2.5 text-sm font-extrabold text-emerald-300">
-                    +50 Xu
-                  </div>
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label for="deposit-note" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                    Mã giao dịch / Ghi chú chuyển khoản
-                  </label>
-                  <input
-                    id="deposit-note"
-                    type="text"
-                    placeholder="VD: Đã CK MB Bank lúc 14:30..."
-                    class="w-full rounded-2xl bg-slate-950/80 border border-white/15 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-
-                <div class="sm:col-span-2">
-                  <button
-                    type="submit"
-                    class="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-400 text-white font-extrabold text-sm hover:brightness-110 transition cursor-pointer"
-                  >
-                    Gửi Đơn Nạp Tiền Lên Hệ Thống 📩
-                  </button>
-                </div>
-              </form>
-            </div>
-
-            <!-- Deposit Requests Queue (1-tap Approve / Reject for Admins) -->
-            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-base sm:text-lg font-black text-white">📋 Danh Sách Đơn Nạp Tiền</h3>
-                <span id="deposit-queue-count" class="text-xs font-bold text-cyan-300">0 đơn</span>
-              </div>
-              <div id="deposit-requests-list" class="space-y-2.5 max-h-96 overflow-y-auto custom-scroll pr-1"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- -------------------------------------------------------------------
-           TAB 3: LUCKY SPIN WHEEL ("VÒNG QUAY MAY MẮN") - 24H COOLDOWN
-           ------------------------------------------------------------------- -->
-      <section id="tab-spin" class="portal-tab-section hidden space-y-6">
-        <div class="glass-card rainbow-border-animated rounded-3xl p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div class="lg:col-span-6 flex flex-col items-center justify-center space-y-4">
-            <div class="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
-              <!-- Top Pointer -->
-              <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 text-3xl drop-shadow-lg">▼</div>
-              <canvas id="spin-wheel-canvas" class="w-full h-full rounded-full shadow-2xl border-4 border-white/25"></canvas>
-            </div>
-
-            <button
-              id="spin-wheel-btn"
-              type="button"
-              onclick="spinLuckyWheel()"
-              class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-pink-500 to-cyan-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-pink-500/25 hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
-            >
-              🎡 QUAY NGAY
-            </button>
-            <p id="spin-cooldown-status" class="text-xs sm:text-sm font-semibold text-cyan-200 text-center">
-              Đang kiểm tra lượt quay...
-            </p>
-          </div>
-
-          <div class="lg:col-span-6 space-y-4">
-            <div>
-              <h3 class="text-xl font-black neon-text-rainbow">🎡 Vòng Quay May Mắn</h3>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1">
-                Mỗi tài khoản có <strong>1 lượt miễn phí mỗi 24 giờ</strong> (Quản Trị Tối Cao quay không giới hạn). Phần thưởng Vàng dùng để mua Skin &amp; chơi Mini-Game.
-              </p>
-            </div>
-
-            <div class="space-y-2">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Các ô giải thưởng hiện tại</h4>
-              <div id="spin-prizes-legend" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-            </div>
-
-            <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-3.5 space-y-1">
-              <p class="text-xs font-bold text-amber-300">Kết quả quay gần nhất:</p>
-              <p id="spin-last-result" class="text-sm font-extrabold text-white">Chưa có lượt quay nào trong phiên này.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- -------------------------------------------------------------------
-           TAB 4: 52+ SKINS CATALOG (UP TO 1,000,000 GAME GOLD)
-           ------------------------------------------------------------------- -->
-      <section id="tab-skins" class="portal-tab-section hidden space-y-5">
-        <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h3 class="text-xl font-black text-white">🎭 Kho 52+ Skin Độc Quyền</h3>
-            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
-              Thu thập 54 skin với giá từ <strong class="text-yellow-300">1.500 Vàng</strong> lên tới <strong class="text-pink-300">1.000.000 Vàng</strong>. Vàng kiếm được từ Vòng Quay &amp; Mini-Game.
-            </p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <select
-              id="skin-rarity-filter"
-              onchange="renderSkinsCatalog()"
-              class="rounded-2xl bg-slate-950/85 border border-white/15 px-3.5 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400"
-            >
-              <option value="all">Tất cả độ hiếm (54 Skin)</option>
-              <option value="Common">Phổ Thông (Common)</option>
-              <option value="Rare">Hiếm (Rare)</option>
-              <option value="Epic">Sử Thi (Epic)</option>
-              <option value="Mythic">Thần Thoại (Mythic)</option>
-              <option value="Supreme">Tối Cao (Tới 1.000.000 Vàng)</option>
-            </select>
-
-            <input
-              id="skin-search-input"
-              type="text"
-              oninput="renderSkinsCatalog()"
-              placeholder="Tìm tên skin..."
-              class="rounded-2xl bg-slate-950/85 border border-white/15 px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-pink-400"
-            />
-          </div>
-        </div>
-
-        <div id="skins-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"></div>
-      </section>
-
-      <!-- -------------------------------------------------------------------
-           TAB 5: THREE UNLIMITED MINI-GAMES ON CANVAS
-           ------------------------------------------------------------------- -->
-      <section id="tab-games" class="portal-tab-section hidden space-y-5">
-        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-xl font-black neon-text-rainbow">🕹️ 3 Mini-Game Không Giới Hạn Lượt</h3>
-              <p class="text-xs sm:text-sm text-slate-300">
-                Chơi thoải mái không giới hạn số lượt; hoàn thành mỗi ván sẽ cộng thưởng <strong>Vàng Game</strong> trực tiếp vào tài khoản.
-              </p>
-            </div>
-
-            <div class="flex flex-wrap gap-2">
-              <button id="game-btn-dodge" type="button" onclick="selectMiniGame('dodge')" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition cursor-pointer">
-                🛡️ Né Chướng Ngại Vật
-              </button>
-              <button id="game-btn-catch" type="button" onclick="selectMiniGame('catch')" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition cursor-pointer">
-                🪙 Hứng Vàng &amp; Né Bom
-              </button>
-              <button id="game-btn-race" type="button" onclick="selectMiniGame('race')" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition cursor-pointer">
-                🏎️ Đua Xe
-              </button>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-slate-950/80 border border-white/10 text-xs sm:text-sm">
-            <span id="game-active-title" class="font-extrabold text-cyan-300">Né Chướng Ngại Vật</span>
-            <span id="game-live-stats" class="font-bold text-amber-300">Điểm: 0 • Vàng ván này: +0</span>
-            <button
-              type="button"
-              onclick="startCurrentMiniGame()"
-              class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-xs hover:brightness-110 transition cursor-pointer"
-            >
-              ▶ Bắt Đầu / Chơi Lại
-            </button>
-          </div>
-
-          <!-- Responsive Game Canvas -->
-          <div class="relative w-full h-80 sm:h-96 rounded-2xl bg-slate-950 border border-white/15 overflow-hidden">
-            <canvas id="mini-game-canvas" class="game-canvas"></canvas>
-          </div>
-
-          <!-- On-Screen Touch / Click Controls -->
-          <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-1">
-            <button
-              type="button"
-              onpointerdown="setGameInput('left', true)"
-              onpointerup="setGameInput('left', false)"
-              onpointerleave="setGameInput('left', false)"
-              onpointercancel="setGameInput('left', false)"
-              class="py-3 rounded-2xl bg-white/10 active:bg-cyan-500/35 border border-white/15 font-black text-base text-white select-none cursor-pointer"
-            >
-              ◀ Trái
-            </button>
-            <button
-              type="button"
-              onpointerdown="setGameInput('boost', true)"
-              onpointerup="setGameInput('boost', false)"
-              onpointerleave="setGameInput('boost', false)"
-              onpointercancel="setGameInput('boost', false)"
-              class="py-3 rounded-2xl bg-pink-500/20 active:bg-pink-500/40 border border-pink-400/30 font-black text-xs sm:text-sm text-pink-200 select-none cursor-pointer"
-            >
-              ⚡ Tăng Tốc / Nhảy
-            </button>
-            <button
-              type="button"
-              onpointerdown="setGameInput('right', true)"
-              onpointerup="setGameInput('right', false)"
-              onpointerleave="setGameInput('right', false)"
-              onpointercancel="setGameInput('right', false)"
-              class="py-3 rounded-2xl bg-white/10 active:bg-cyan-500/35 border border-white/15 font-black text-base text-white select-none cursor-pointer"
-            >
-              Phải ▶
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- -------------------------------------------------------------------
-           TAB 6: LIVE GPS TRACKING & LOCATION TABLE ("BẢN ĐỒ GPS & VỊ TRÍ")
-           ------------------------------------------------------------------- -->
-      <section id="tab-gps" class="portal-tab-section hidden space-y-5">
-        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-xl font-black text-white">📍 Bản Đồ GPS &amp; Vị Trí Trực Tiếp</h3>
-              <p class="text-xs sm:text-sm text-slate-300">
                 Đồng bộ vị trí qua <code class="text-cyan-300">portal/locations</code>. Quản Trị xem toàn bộ thành viên; thành viên thường xem vị trí của mình &amp; cấp cao.
               </p>
             </div>
@@ -1091,21 +854,15 @@
   </div>
 
   <!-- =====================================================================
-       FIREBASE REALTIME DATABASE + APPLICATION LOGIC
+       FIREBASE REALTIME DATABASE REST API + APPLICATION LOGIC
        ===================================================================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getDatabase,
-      ref,
-      set,
-      get,
-      update,
-      push,
-      onValue
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
-
-    const firebaseConfig = {
+  <script>
+    /**
+     * Firebase project 'thegiang' configuration & REST API endpoint.
+     * Using direct REST API (.json endpoints) avoids ESM module import stalls
+     * and guarantees reliable multi-device reads/writes on GitHub Pages.
+     */
+    const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDQNLGESS2jD-qhw696feWRDZVqvlr-f9s",
       authDomain: "thegiang.firebaseapp.com",
       databaseURL: "https://thegiang-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -1116,10 +873,9 @@
       measurementId: "G-6JQ8Q130F7"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    const DB_BASE_URL = FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
 
-    // Role labels & rank hierarchy
+    // Role labels & rank hierarchy (Quản Trị Tối Cao is inviolable)
     const ROLE_LABELS = {
       supreme_admin: "Quản Trị Tối Cao",
       full_admin: "Quản Trị Viên Toàn Diện",
@@ -1130,11 +886,11 @@
 
     const ADMIN_ROLES = new Set(["supreme_admin", "full_admin", "sub_admin", "tri_admin"]);
 
-    // Supreme admin identifiers (never shown on login UI)
+    // Supreme Admin identifiers (never exposed on login UI)
     const SUPREME_HANDLES = new Set(["nguyenthegiang22", "thegiang2008"]);
     const SUPREME_PASSWORDS = new Set(["thegiang2008", "nguyenthegiang22"]);
 
-    const SESSION_STORAGE_KEY = "ntg_portal_session_v1";
+    const SESSION_STORAGE_KEY = "ntg_portal_session_v2";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
     // Default service packages (editable in Admin tab)
@@ -1211,13 +967,34 @@
 
     const SKINS_CATALOG = buildSkinsCatalog();
 
-    // Shared reactive portal state synced with Firebase Realtime Database
+    function createDefaultSupremeUser() {
+      return {
+        id: "user_supreme_ntg",
+        handle: "nguyenthegiang22",
+        altHandles: ["thegiang2008"],
+        password: "",
+        name: "Nguyễn Thế Giang",
+        role: "supreme_admin",
+        locked: false,
+        xu: 99999,
+        gold: 2500000,
+        ownedSkins: SKINS_CATALOG.map((s) => s.id),
+        equippedSkinId: "skin_54",
+        activePackageId: "pkg_ultra",
+        lastSpinAt: 0,
+        createdAt: Date.now()
+      };
+    }
+
+    // Shared reactive portal state synced via Firebase Realtime Database REST API
     const portalData = {
-      users: {},
+      users: {
+        user_supreme_ntg: createDefaultSupremeUser()
+      },
       packages: { ...DEFAULT_PACKAGES },
       keys: {},
       deposits: {},
-      messages: {},
+      chat: {},
       privateMedia: {},
       locations: {},
       config: {
@@ -1235,8 +1012,10 @@
     let welcomeTimer = null;
     let wheelAngle = 0;
     let isSpinning = false;
-    let pendingChatMedia = null; // { name, dataUrl, mimeType }
+    let pendingChatMedia = null;
     let gpsWatchId = null;
+    let syncTimer = null;
+    let lastSyncErrorShown = "";
 
     // Mini-game state
     let activeGame = "dodge";
@@ -1249,7 +1028,199 @@
     const gameInput = { left: false, right: false, boost: false };
 
     /* =======================================================================
-       1. TOAST NOTIFICATIONS (NO ALERT / CONFIRM)
+       1. FIREBASE REST API TRANSPORT LAYER (/portal/...json)
+       ======================================================================= */
+    function buildDbUrl(path) {
+      const cleanPath = String(path || "").replace(/^\/+/, "").replace(/\.json$/, "");
+      return `${DB_BASE_URL}/${cleanPath}.json`;
+    }
+
+    async function dbGet(path) {
+      const url = buildDbUrl(path);
+      const res = await fetch(url, { method: "GET", cache: "no-store" });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status} (${path}): ${txt || res.statusText}`);
+      }
+      return await res.json();
+    }
+
+    async function dbPut(path, data) {
+      const url = buildDbUrl(path);
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status} PUT (${path}): ${txt || res.statusText}`);
+      }
+      return await res.json();
+    }
+
+    async function dbPatch(path, partialData) {
+      const url = buildDbUrl(path);
+      const res = await fetch(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(partialData)
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status} PATCH (${path}): ${txt || res.statusText}`);
+      }
+      return await res.json();
+    }
+
+    async function dbPost(path, itemData) {
+      const url = buildDbUrl(path);
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(itemData)
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status} POST (${path}): ${txt || res.statusText}`);
+      }
+      return await res.json();
+    }
+
+    function setConnectionStatusUI(ok, detailText) {
+      const badge = document.getElementById("auth-sync-badge");
+      const pill = document.getElementById("live-sync-pill");
+      if (ok) {
+        lastSyncErrorShown = "";
+        if (badge) {
+          badge.textContent = `● Kết nối thành công (${detailText || "Live"})`;
+          badge.className = "font-bold text-emerald-300 truncate text-right";
+        }
+        if (pill) {
+          pill.textContent = `● ${detailText || "Live"}`;
+          pill.classList.remove("hidden");
+        }
+      } else {
+        const msg = detailText || "Không kết nối được Firebase Realtime Database";
+        if (badge) {
+          badge.textContent = `✕ ${msg}`;
+          badge.className = "font-bold text-rose-300 truncate text-right";
+        }
+        if (pill) {
+          pill.classList.add("hidden");
+        }
+        if (lastSyncErrorShown !== msg) {
+          lastSyncErrorShown = msg;
+          showToast(`Lỗi đồng bộ máy chủ: ${msg}`, "error");
+        }
+      }
+    }
+
+    async function seedAndSyncPortal(isInitialBoot = false) {
+      try {
+        const existingPortal = await dbGet("portal");
+        const now = Date.now();
+
+        if (!existingPortal || typeof existingPortal !== "object") {
+          const seedPayload = {
+            users: {
+              user_supreme_ntg: createDefaultSupremeUser()
+            },
+            packages: { ...DEFAULT_PACKAGES },
+            keys: {},
+            deposits: {},
+            chat: {},
+            privateMedia: {},
+            locations: {},
+            config: {
+              qrImageUrl: "./IMG_8766.jpeg",
+              bankName: "MB Bank / Momo",
+              bankAccount: "0900000000",
+              bankOwner: "NGUYEN THE GIANG",
+              spinPrizes: DEFAULT_SPIN_PRIZES,
+              chatResetAt: now
+            }
+          };
+          await dbPut("portal", seedPayload);
+          portalData.users = seedPayload.users;
+          portalData.packages = seedPayload.packages;
+          portalData.config = seedPayload.config;
+        } else {
+          // Ensure supreme admin exists & remains inviolable
+          const usersObj = existingPortal.users && typeof existingPortal.users === "object"
+            ? { ...existingPortal.users }
+            : {};
+          if (!usersObj.user_supreme_ntg) {
+            const sup = createDefaultSupremeUser();
+            usersObj.user_supreme_ntg = sup;
+            await dbPut("portal/users/user_supreme_ntg", sup);
+          } else {
+            usersObj.user_supreme_ntg.role = "supreme_admin";
+            usersObj.user_supreme_ntg.locked = false;
+          }
+
+          // Ensure packages exist
+          let pkgsObj = existingPortal.packages && typeof existingPortal.packages === "object"
+            ? { ...existingPortal.packages }
+            : {};
+          if (!Object.keys(pkgsObj).length) {
+            pkgsObj = { ...DEFAULT_PACKAGES };
+            await dbPut("portal/packages", pkgsObj);
+          }
+
+          // Ensure config exists
+          const cfgRaw = existingPortal.config && typeof existingPortal.config === "object"
+            ? existingPortal.config
+            : {};
+          const mergedCfg = {
+            qrImageUrl: cfgRaw.qrImageUrl || "./IMG_8766.jpeg",
+            bankName: cfgRaw.bankName || "MB Bank / Momo",
+            bankAccount: cfgRaw.bankAccount || "0900000000",
+            bankOwner: cfgRaw.bankOwner || "NGUYEN THE GIANG",
+            spinPrizes: Array.isArray(cfgRaw.spinPrizes) && cfgRaw.spinPrizes.length === 6
+              ? cfgRaw.spinPrizes
+              : DEFAULT_SPIN_PRIZES,
+            chatResetAt: cfgRaw.chatResetAt || now
+          };
+
+          // 24-hour chat auto-reset check
+          let chatObj = existingPortal.chat && typeof existingPortal.chat === "object"
+            ? { ...existingPortal.chat }
+            : {};
+          if (now - Number(mergedCfg.chatResetAt || now) >= TWENTY_FOUR_HOURS_MS) {
+            chatObj = {};
+            mergedCfg.chatResetAt = now;
+            await dbPut("portal/chat", {});
+            await dbPatch("portal/config", { chatResetAt: now });
+          }
+
+          portalData.users = usersObj;
+          portalData.packages = pkgsObj;
+          portalData.keys = existingPortal.keys && typeof existingPortal.keys === "object" ? existingPortal.keys : {};
+          portalData.deposits = existingPortal.deposits && typeof existingPortal.deposits === "object" ? existingPortal.deposits : {};
+          portalData.chat = chatObj;
+          portalData.privateMedia = existingPortal.privateMedia && typeof existingPortal.privateMedia === "object" ? existingPortal.privateMedia : {};
+          portalData.locations = existingPortal.locations && typeof existingPortal.locations === "object" ? existingPortal.locations : {};
+          portalData.config = mergedCfg;
+        }
+
+        const timeStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        setConnectionStatusUI(true, timeStr);
+
+        if (currentUserId) {
+          renderAllPortalSections();
+        }
+        return isInitialBoot;
+      } catch (err) {
+        console.error("REST sync error:", err);
+        const shortErr = (err && err.message) ? err.message.slice(0, 95) : "Lỗi mạng / Rules";
+        setConnectionStatusUI(false, shortErr);
+        return false;
+      }
+    }
+
+    /* =======================================================================
+       2. TOAST NOTIFICATIONS (NO ALERT / CONFIRM)
        ======================================================================= */
     function showToast(message, type = "info") {
       const container = document.getElementById("toast-container");
@@ -1273,7 +1244,7 @@
     window.showToast = showToast;
 
     /* =======================================================================
-       2. FALLING SNOW & HEARTS ANIMATION
+       3. FALLING SNOW & HEARTS ANIMATION
        ======================================================================= */
     function initFallingSnowAndHearts() {
       const layer = document.getElementById("fx-layer");
@@ -1300,146 +1271,6 @@
         span.style.setProperty("--spin-deg", `${spinDeg}deg`);
         layer.appendChild(span);
       }
-    }
-
-    /* =======================================================================
-       3. FIREBASE REALTIME DATABASE INITIALIZATION & LISTENERS
-       ======================================================================= */
-    async function ensureSeedDataInFirebase() {
-      const supremeId = "user_supreme_ntg";
-      const usersSnap = await get(ref(db, "portal/users"));
-      if (!usersSnap.exists()) {
-        await set(ref(db, `portal/users/${supremeId}`), {
-          id: supremeId,
-          handle: "nguyenthegiang22",
-          altHandles: ["thegiang2008"],
-          password: "",
-          name: "Nguyễn Thế Giang",
-          role: "supreme_admin",
-          locked: false,
-          xu: 99999,
-          gold: 2500000,
-          ownedSkins: SKINS_CATALOG.map((s) => s.id),
-          equippedSkinId: "skin_54",
-          activePackageId: "pkg_ultra",
-          lastSpinAt: 0,
-          createdAt: Date.now()
-        });
-      }
-
-      const pkgSnap = await get(ref(db, "portal/packages"));
-      if (!pkgSnap.exists()) {
-        await set(ref(db, "portal/packages"), DEFAULT_PACKAGES);
-      }
-
-      const cfgSnap = await get(ref(db, "portal/config"));
-      if (!cfgSnap.exists()) {
-        await set(ref(db, "portal/config"), portalData.config);
-      }
-    }
-
-    function attachFirebaseListeners() {
-      const syncBadge = document.getElementById("auth-sync-badge");
-      const livePill = document.getElementById("live-sync-pill");
-
-      onValue(ref(db, ".info/connected"), (snap) => {
-        const connected = Boolean(snap.val());
-        if (syncBadge) {
-          syncBadge.textContent = connected ? "● Đã kết nối Realtime Database" : "○ Đang kết nối lại...";
-          syncBadge.className = connected ? "font-bold text-emerald-300" : "font-bold text-amber-300";
-        }
-        if (livePill) {
-          livePill.classList.toggle("hidden", !connected);
-        }
-      });
-
-      onValue(ref(db, "portal/users"), (snap) => {
-        portalData.users = snap.val() || {};
-        // Keep supreme admin role inviolable
-        if (portalData.users["user_supreme_ntg"]) {
-          portalData.users["user_supreme_ntg"].role = "supreme_admin";
-          portalData.users["user_supreme_ntg"].locked = false;
-        }
-        if (currentUserId) {
-          renderAllPortalSections();
-        }
-      });
-
-      onValue(ref(db, "portal/packages"), (snap) => {
-        const val = snap.val();
-        portalData.packages = val && Object.keys(val).length ? val : { ...DEFAULT_PACKAGES };
-        if (currentUserId) {
-          renderPackagesSection();
-          renderAdminPanel();
-        }
-      });
-
-      onValue(ref(db, "portal/keys"), (snap) => {
-        portalData.keys = snap.val() || {};
-        if (currentUserId) {
-          renderAdminPanel();
-        }
-      });
-
-      onValue(ref(db, "portal/deposits"), (snap) => {
-        portalData.deposits = snap.val() || {};
-        if (currentUserId) {
-          renderDepositsSection();
-        }
-      });
-
-      onValue(ref(db, "portal/messages"), async (snap) => {
-        const rawMsgs = snap.val() || {};
-        const now = Date.now();
-        const resetAnchor = portalData.config.chatResetAt || now;
-
-        // 24-hour auto-expiration/reset check
-        if (now - resetAnchor >= TWENTY_FOUR_HOURS_MS) {
-          await set(ref(db, "portal/messages"), {});
-          await update(ref(db, "portal/config"), { chatResetAt: now });
-          portalData.messages = {};
-        } else {
-          const validMsgs = {};
-          Object.entries(rawMsgs).forEach(([id, msg]) => {
-            if (msg && now - (msg.createdAt || 0) < TWENTY_FOUR_HOURS_MS) {
-              validMsgs[id] = msg;
-            }
-          });
-          portalData.messages = validMsgs;
-        }
-        if (currentUserId) {
-          renderChatMessages();
-        }
-      });
-
-      onValue(ref(db, "portal/privateMedia"), (snap) => {
-        portalData.privateMedia = snap.val() || {};
-        if (currentUserId) {
-          renderSupremeMediaVault();
-        }
-      });
-
-      onValue(ref(db, "portal/locations"), (snap) => {
-        portalData.locations = snap.val() || {};
-        if (currentUserId) {
-          renderGpsLocationsTable();
-        }
-      });
-
-      onValue(ref(db, "portal/config"), (snap) => {
-        const cfg = snap.val() || {};
-        portalData.config = {
-          ...portalData.config,
-          ...cfg,
-          spinPrizes: Array.isArray(cfg.spinPrizes) && cfg.spinPrizes.length === 6 ? cfg.spinPrizes : DEFAULT_SPIN_PRIZES
-        };
-        if (currentUserId) {
-          applyPaymentConfigUI();
-          drawSpinWheelCanvas();
-          renderSpinLegend();
-          renderAdminPanel();
-        }
-      });
     }
 
     function getCurrentUser() {
@@ -1548,6 +1379,8 @@
 
     async function handleLoginSubmit(e) {
       e.preventDefault();
+      await seedAndSyncPortal(false);
+
       const rawHandle = document.getElementById("login-username").value.trim().toLowerCase().replace(/^@+/, "");
       const password = document.getElementById("login-password").value;
       const keyCode = document.getElementById("login-key").value.trim();
@@ -1558,37 +1391,27 @@
         return;
       }
 
-      // Supreme Admin check
       if (SUPREME_HANDLES.has(rawHandle)) {
         if (!SUPREME_PASSWORDS.has(password)) {
           showToast("Mật khẩu không chính xác.", "error");
           return;
         }
         const supId = "user_supreme_ntg";
-        const existingSup = portalData.users[supId] || {};
+        const existingSup = portalData.users[supId] || createDefaultSupremeUser();
         const supUser = {
           ...existingSup,
           id: supId,
           handle: "nguyenthegiang22",
           altHandles: ["thegiang2008"],
-          name: existingSup.name || "Nguyễn Thế Giang",
           role: "supreme_admin",
-          locked: false,
-          xu: typeof existingSup.xu === "number" ? existingSup.xu : 99999,
-          gold: typeof existingSup.gold === "number" ? existingSup.gold : 2500000,
-          ownedSkins: Array.isArray(existingSup.ownedSkins) && existingSup.ownedSkins.length ? existingSup.ownedSkins : SKINS_CATALOG.map((s) => s.id),
-          equippedSkinId: existingSup.equippedSkinId || "skin_54",
-          activePackageId: existingSup.activePackageId || "pkg_ultra",
-          lastSpinAt: existingSup.lastSpinAt || 0,
-          createdAt: existingSup.createdAt || Date.now()
+          locked: false
         };
-        await set(ref(db, `portal/users/${supId}`), supUser);
+        await dbPut(`portal/users/${supId}`, supUser);
         portalData.users[supId] = supUser;
         await completeLogin(supUser, remember, keyCode);
         return;
       }
 
-      // Registered users lookup
       const foundUser = Object.values(portalData.users).find(
         (u) => u && u.handle && u.handle.toLowerCase() === rawHandle
       );
@@ -1613,6 +1436,8 @@
 
     async function handleRegisterSubmit(e) {
       e.preventDefault();
+      await seedAndSyncPortal(false);
+
       const displayName = document.getElementById("register-name").value.trim();
       const rawHandle = document.getElementById("register-username").value.trim().toLowerCase().replace(/^@+/, "");
       const password = document.getElementById("register-password").value;
@@ -1621,7 +1446,7 @@
 
       const cleanHandle = rawHandle.replace(/[^a-z0-9._-]/g, "");
       if (!displayName || cleanHandle.length < 3) {
-        showToast("Vui lòng nhập tên hiển thị và tên nick ít nhất 3 ký tự (a-z, 0-9, _, .).", "warn");
+        showToast("Vui lòng nhập tên hiển thị và tên nick ít nhất 3 ký tự.", "warn");
         return;
       }
 
@@ -1660,9 +1485,9 @@
         createdAt: Date.now()
       };
 
-      await set(ref(db, `portal/users/${newUserId}`), newUser);
+      await dbPut(`portal/users/${newUserId}`, newUser);
       portalData.users[newUserId] = newUser;
-      showToast(`Tạo tài khoản @${cleanHandle} thành công!`, "success");
+      showToast(`Tạo tài khoản @${cleanHandle} thành công & đã đồng bộ lên máy chủ!`, "success");
       await completeLogin(newUser, remember, keyCode);
     }
 
@@ -1778,14 +1603,18 @@
       }
 
       const nextXu = (user.xu || 0) - price;
-      await update(ref(db, `portal/users/${user.id}`), {
+      await dbPatch(`portal/users/${user.id}`, {
         xu: nextXu,
         activePackageId: pkg.id
       });
+      user.xu = nextXu;
+      user.activePackageId = pkg.id;
+      renderAllPortalSections();
       showToast(`Đã kích hoạt ${pkg.name}!`, "success");
     };
 
     async function redeemKeyCode(rawCode) {
+      await seedAndSyncPortal(false);
       const user = getCurrentUser();
       if (!user) return;
       const code = String(rawCode || "").trim().toUpperCase();
@@ -1808,18 +1637,22 @@
         ? keyEntry.packageId
         : user.activePackageId;
 
-      await update(ref(db, `portal/users/${user.id}`), {
+      await dbPatch(`portal/users/${user.id}`, {
         xu: nextXu,
         activePackageId: nextPkg
       });
 
-      await update(ref(db, `portal/keys/${code}`), {
+      await dbPatch(`portal/keys/${code}`, {
         used: true,
         usedBy: user.id,
         usedByHandle: user.handle,
         usedAt: Date.now()
       });
 
+      user.xu = nextXu;
+      user.activePackageId = nextPkg;
+      portalData.keys[code] = { ...keyEntry, used: true, usedBy: user.id, usedByHandle: user.handle };
+      renderAllPortalSections();
       showToast(`Kích hoạt Key ${code} thành công (+${bonusXu} Xu)!`, "success");
     }
 
@@ -1838,7 +1671,7 @@
       document.getElementById("display-bank-account").textContent = cfg.bankAccount || "0900000000";
       document.getElementById("display-bank-owner").textContent = cfg.bankOwner || "NGUYEN THE GIANG";
       const nickTag = user ? user.handle.toUpperCase() : "NICK";
-      document.getElementById("display-transfer-memo").textContent = `NAP XU ${nickTag}`;
+      document.getElementById("display-transfer-memo").textContent = `NAP ${nickTag}`;
     }
 
     window.updateDepositPreview = function updateDepositPreview() {
@@ -1854,11 +1687,9 @@
 
       const vnd = Math.max(1000, Number(document.getElementById("deposit-amount-vnd").value || 0));
       const xuReward = Math.floor(vnd / 1000);
-      const note = document.getElementById("deposit-note").value.trim() || `NAP XU ${user.handle.toUpperCase()}`;
+      const note = document.getElementById("deposit-note").value.trim() || `NAP ${user.handle.toUpperCase()}`;
 
-      const reqRef = push(ref(db, "portal/deposits"));
-      await set(reqRef, {
-        id: reqRef.key,
+      const created = await dbPost("portal/deposits", {
         userId: user.id,
         userHandle: user.handle,
         userName: user.name,
@@ -1869,7 +1700,24 @@
         createdAt: Date.now()
       });
 
+      if (created && created.name) {
+        const depId = created.name;
+        await dbPatch(`portal/deposits/${depId}`, { id: depId });
+        portalData.deposits[depId] = {
+          id: depId,
+          userId: user.id,
+          userHandle: user.handle,
+          userName: user.name,
+          amountVnd: vnd,
+          xuReward,
+          note,
+          status: "pending",
+          createdAt: Date.now()
+        };
+      }
+
       document.getElementById("deposit-note").value = "";
+      renderDepositsSection();
       showToast(`Đã gửi đơn nạp ${vnd.toLocaleString("vi-VN")}đ (+${xuReward} Xu) chờ duyệt!`, "success");
     }
 
@@ -1880,7 +1728,8 @@
       const listEl = document.getElementById("deposit-requests-list");
       const countEl = document.getElementById("deposit-queue-count");
 
-      const allDeposits = Object.values(portalData.deposits || {})
+      const allDeposits = Object.entries(portalData.deposits || {})
+        .map(([key, d]) => ({ ...(d || {}), id: (d && d.id) || key }))
         .filter((d) => d && (canManage || d.userId === user.id))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
@@ -1939,13 +1788,16 @@
       }
 
       const nextXu = (targetUser.xu || 0) + Number(dep.xuReward || 0);
-      await update(ref(db, `portal/users/${targetUser.id}`), { xu: nextXu });
-      await update(ref(db, `portal/deposits/${depositId}`), {
+      await dbPatch(`portal/users/${targetUser.id}`, { xu: nextXu });
+      await dbPatch(`portal/deposits/${depositId}`, {
         status: "approved",
         reviewedBy: getCurrentUser().handle,
         reviewedAt: Date.now()
       });
 
+      targetUser.xu = nextXu;
+      dep.status = "approved";
+      renderAllPortalSections();
       showToast(`Đã duyệt đơn cho @${targetUser.handle} (+${dep.xuReward} Xu)!`, "success");
     };
 
@@ -1954,11 +1806,13 @@
       const dep = portalData.deposits[depositId];
       if (!dep || dep.status !== "pending") return;
 
-      await update(ref(db, `portal/deposits/${depositId}`), {
+      await dbPatch(`portal/deposits/${depositId}`, {
         status: "rejected",
         reviewedBy: getCurrentUser().handle,
         reviewedAt: Date.now()
       });
+      dep.status = "rejected";
+      renderDepositsSection();
       showToast("Đã từ chối đơn nạp tiền.", "info");
     };
 
@@ -2086,7 +1940,6 @@
       const count = prizes.length;
       const arc = (Math.PI * 2) / count;
 
-      // Pointer is at top (-PI/2)
       const targetCenter = winIndex * arc + arc / 2;
       const desiredMod = ((-Math.PI / 2 - targetCenter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
       const currentMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -2125,12 +1978,16 @@
 
       if (prize.type === "xu") {
         updates.xu = (user.xu || 0) + amt;
+        user.xu = updates.xu;
       } else {
         updates.gold = (user.gold || 0) + amt;
+        user.gold = updates.gold;
       }
+      user.lastSpinAt = updates.lastSpinAt;
 
-      await update(ref(db, `portal/users/${user.id}`), updates);
+      await dbPatch(`portal/users/${user.id}`, updates);
       document.getElementById("spin-last-result").textContent = `Trúng giải: ${prize.label}!`;
+      renderAllPortalSections();
       showToast(`Chúc mừng! Bạn nhận được ${prize.label}.`, "success");
       updateSpinCooldownUI();
     }
@@ -2221,12 +2078,17 @@
       const ownedSet = new Set(user.ownedSkins || ["skin_1"]);
       ownedSet.add(skin.id);
       const nextGold = (user.gold || 0) - skin.goldCost;
+      const nextOwned = Array.from(ownedSet);
 
-      await update(ref(db, `portal/users/${user.id}`), {
+      await dbPatch(`portal/users/${user.id}`, {
         gold: nextGold,
-        ownedSkins: Array.from(ownedSet),
+        ownedSkins: nextOwned,
         equippedSkinId: skin.id
       });
+      user.gold = nextGold;
+      user.ownedSkins = nextOwned;
+      user.equippedSkinId = skin.id;
+      renderAllPortalSections();
       showToast(`Đã mua & trang bị skin "${skin.name}"!`, "success");
     };
 
@@ -2235,9 +2097,11 @@
       const skin = SKINS_CATALOG.find((s) => s.id === skinId);
       if (!user || !skin) return;
 
-      await update(ref(db, `portal/users/${user.id}`), {
+      await dbPatch(`portal/users/${user.id}`, {
         equippedSkinId: skin.id
       });
+      user.equippedSkinId = skin.id;
+      renderAllPortalSections();
       showToast(`Đã trang bị skin "${skin.name}"!`, "success");
     };
 
@@ -2374,7 +2238,6 @@
       const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Background grid / road
       ctx.fillStyle = "#090d1c";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -2391,7 +2254,6 @@
         ctx.setLineDash([]);
       }
 
-      // Draw entities
       gameEntities.forEach((ent) => {
         ctx.save();
         ctx.font = "24px sans-serif";
@@ -2402,7 +2264,6 @@
         ctx.restore();
       });
 
-      // Draw player
       ctx.save();
       ctx.font = "28px sans-serif";
       ctx.textAlign = "center";
@@ -2422,7 +2283,9 @@
       const user = getCurrentUser();
       if (user) {
         const nextGold = (user.gold || 0) + earned;
-        await update(ref(db, `portal/users/${user.id}`), { gold: nextGold });
+        await dbPatch(`portal/users/${user.id}`, { gold: nextGold });
+        user.gold = nextGold;
+        renderAllPortalSections();
       }
       showToast(`Kết thúc ván! Bạn nhận được +${earned.toLocaleString("vi-VN")} Vàng Game.`, "success");
     }
@@ -2493,7 +2356,7 @@
     async function pushUserLocation(lat, lng) {
       const user = getCurrentUser();
       if (!user) return;
-      await set(ref(db, `portal/locations/${user.id}`), {
+      const locObj = {
         userId: user.id,
         handle: user.handle,
         name: user.name,
@@ -2501,7 +2364,10 @@
         lat: Number(lat.toFixed(6)),
         lng: Number(lng.toFixed(6)),
         updatedAt: Date.now()
-      });
+      };
+      await dbPut(`portal/locations/${user.id}`, locObj);
+      portalData.locations[user.id] = locObj;
+      renderGpsLocationsTable();
     }
 
     function renderGpsLocationsTable() {
@@ -2561,8 +2427,8 @@
     window.handleChatMediaSelected = function handleChatMediaSelected(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      if (file.size > 2.5 * 1024 * 1024) {
-        showToast("File media tối đa 2.5MB để đồng bộ nhanh qua Realtime Database.", "warn");
+      if (file.size > 2 * 1024 * 1024) {
+        showToast("File media tối đa 2MB để đồng bộ nhanh qua Realtime Database.", "warn");
         return;
       }
 
@@ -2588,44 +2454,55 @@
       if (!text && !pendingChatMedia) return;
 
       const now = Date.now();
-      const msgRef = push(ref(db, "portal/messages"));
+      const mediaPayload = pendingChatMedia
+        ? { name: pendingChatMedia.name, mimeType: pendingChatMedia.mimeType, dataUrl: pendingChatMedia.dataUrl }
+        : null;
+
       const msgPayload = {
-        id: msgRef.key,
         userId: user.id,
         handle: user.handle,
         name: user.name,
         roleLabel: ROLE_LABELS[user.role] || "Thành viên",
         text,
-        media: pendingChatMedia ? { name: pendingChatMedia.name, mimeType: pendingChatMedia.mimeType, dataUrl: pendingChatMedia.dataUrl } : null,
+        media: mediaPayload,
         createdAt: now
       };
 
-      await set(msgRef, msgPayload);
+      const posted = await dbPost("portal/chat", msgPayload);
+      if (posted && posted.name) {
+        portalData.chat[posted.name] = { id: posted.name, ...msgPayload };
+      }
 
-      // Save media into Supreme Admin Private Media Vault
-      if (pendingChatMedia) {
-        const vaultRef = push(ref(db, "portal/privateMedia"));
-        await set(vaultRef, {
-          id: vaultRef.key,
+      if (mediaPayload) {
+        const vaultPayload = {
           uploadedBy: user.handle,
           uploaderName: user.name,
-          name: pendingChatMedia.name,
-          mimeType: pendingChatMedia.mimeType,
-          dataUrl: pendingChatMedia.dataUrl,
+          name: mediaPayload.name,
+          mimeType: mediaPayload.mimeType,
+          dataUrl: mediaPayload.dataUrl,
           createdAt: now
-        });
+        };
+        const postedVault = await dbPost("portal/privateMedia", vaultPayload);
+        if (postedVault && postedVault.name) {
+          portalData.privateMedia[postedVault.name] = { id: postedVault.name, ...vaultPayload };
+        }
       }
 
       textEl.value = "";
       pendingChatMedia = null;
       document.getElementById("chat-media-input").value = "";
       document.getElementById("chat-media-preview-label").textContent = "";
+      renderChatMessages();
+      renderSupremeMediaVault();
     }
 
     function renderChatMessages() {
       const list = document.getElementById("chat-messages-list");
       if (!list) return;
-      const msgs = Object.values(portalData.messages || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      const now = Date.now();
+      const msgs = Object.values(portalData.chat || {})
+        .filter((m) => m && now - Number(m.createdAt || 0) < TWENTY_FOUR_HOURS_MS)
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
       if (!msgs.length) {
         list.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Chưa có tin nhắn nào trong chu kỳ 24 giờ.</p>`;
@@ -2742,12 +2619,10 @@
         `;
       }).join("");
 
-      // Populate package dropdown in Key generator
       const pkgSelect = document.getElementById("new-key-package");
       const pkgs = Object.values(portalData.packages || {});
       pkgSelect.innerHTML = pkgs.map((p) => `<option value="${escapeAttr(p.id)}">${escapeHtml(p.name)}</option>`).join("");
 
-      // Render generated keys
       const keysList = document.getElementById("admin-keys-list");
       const keysArr = Object.values(portalData.keys || {});
       keysList.innerHTML = keysArr.length
@@ -2764,7 +2639,6 @@
         `).join("")
         : `<p class="text-xs text-slate-400">Chưa có Key nào được tạo.</p>`;
 
-      // Package editor rows
       const pkgEditor = document.getElementById("admin-packages-editor");
       pkgEditor.innerHTML = pkgs.map((p) => `
         <div class="rounded-2xl bg-slate-950/75 border border-white/10 p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
@@ -2784,14 +2658,12 @@
         </div>
       `).join("");
 
-      // Sync QR form fields
       const cfg = portalData.config || {};
       document.getElementById("cfg-qr-url").value = cfg.qrImageUrl || "./IMG_8766.jpeg";
       document.getElementById("cfg-bank-name").value = cfg.bankName || "MB Bank / Momo";
       document.getElementById("cfg-bank-acc").value = cfg.bankAccount || "0900000000";
       document.getElementById("cfg-bank-owner").value = cfg.bankOwner || "NGUYEN THE GIANG";
 
-      // Sync Spin prize editor rows
       const spinEditor = document.getElementById("admin-spin-prizes-editor");
       const prizes = cfg.spinPrizes || DEFAULT_SPIN_PRIZES;
       spinEditor.innerHTML = prizes.map((pr, idx) => `
@@ -2813,7 +2685,9 @@
         showToast("Không thể thay đổi quyền của Quản Trị Tối Cao.", "error");
         return;
       }
-      await update(ref(db, `portal/users/${targetUserId}`), { role: newRole });
+      await dbPatch(`portal/users/${targetUserId}`, { role: newRole });
+      target.role = newRole;
+      renderAdminPanel();
       showToast(`Đã cập nhật quyền cho @${target.handle} -> ${ROLE_LABELS[newRole]}.`, "success");
     };
 
@@ -2822,7 +2696,9 @@
       const target = portalData.users[targetUserId];
       if (!target) return;
       const nextXu = (target.xu || 0) + Number(xuAmt || 0);
-      await update(ref(db, `portal/users/${targetUserId}`), { xu: nextXu });
+      await dbPatch(`portal/users/${targetUserId}`, { xu: nextXu });
+      target.xu = nextXu;
+      renderAllPortalSections();
       showToast(`Đã tặng +${xuAmt} Xu cho @${target.handle}!`, "success");
     };
 
@@ -2834,7 +2710,9 @@
         return;
       }
       const nextLock = !target.locked;
-      await update(ref(db, `portal/users/${targetUserId}`), { locked: nextLock });
+      await dbPatch(`portal/users/${targetUserId}`, { locked: nextLock });
+      target.locked = nextLock;
+      renderAdminPanel();
       showToast(nextLock ? `Đã khóa tài khoản @${target.handle}.` : `Đã mở khóa tài khoản @${target.handle}.`, "info");
     };
 
@@ -2849,7 +2727,7 @@
       const packageId = document.getElementById("new-key-package").value || "pkg_vip1";
       const bonusXu = Math.max(0, Number(document.getElementById("new-key-bonus-xu").value || 0));
 
-      await set(ref(db, `portal/keys/${code}`), {
+      const keyObj = {
         code,
         packageId,
         bonusXu,
@@ -2858,9 +2736,12 @@
         usedByHandle: null,
         createdBy: getCurrentUser().handle,
         createdAt: Date.now()
-      });
+      };
 
+      await dbPut(`portal/keys/${code}`, keyObj);
+      portalData.keys[code] = keyObj;
       document.getElementById("new-key-code").value = "";
+      renderAdminPanel();
       showToast(`Đã tạo & đồng bộ Key "${code}" (+${bonusXu} Xu)!`, "success");
     }
 
@@ -2872,10 +2753,16 @@
         showToast("Tên gói không được để trống.", "warn");
         return;
       }
-      await update(ref(db, `portal/packages/${pkgId}`), {
+      await dbPatch(`portal/packages/${pkgId}`, {
         name: nameVal,
         xuPrice: xuVal
       });
+      portalData.packages[pkgId] = {
+        ...(portalData.packages[pkgId] || {}),
+        name: nameVal,
+        xuPrice: xuVal
+      };
+      renderPackagesSection();
       showToast(`Đã cập nhật gói "${nameVal}" (${xuVal} Xu)!`, "success");
     };
 
@@ -2888,12 +2775,14 @@
       const bankAccount = document.getElementById("cfg-bank-acc").value.trim() || "0900000000";
       const bankOwner = document.getElementById("cfg-bank-owner").value.trim() || "NGUYEN THE GIANG";
 
-      await update(ref(db, "portal/config"), {
+      await dbPatch("portal/config", {
         qrImageUrl,
         bankName,
         bankAccount,
         bankOwner
       });
+      portalData.config = { ...portalData.config, qrImageUrl, bankName, bankAccount, bankOwner };
+      applyPaymentConfigUI();
       showToast("Đã cập nhật cấu hình QR & thông tin thanh toán!", "success");
     }
 
@@ -2915,7 +2804,10 @@
         });
       }
 
-      await update(ref(db, "portal/config"), { spinPrizes: updated });
+      await dbPatch("portal/config", { spinPrizes: updated });
+      portalData.config.spinPrizes = updated;
+      drawSpinWheelCanvas();
+      renderSpinLegend();
       showToast("Đã cập nhật 6 ô giải của Vòng Quay May Mắn!", "success");
     };
 
@@ -2945,7 +2837,6 @@
       document.getElementById("drawer-admin-btn").classList.toggle("hidden", !showAdmin);
       document.getElementById("supreme-vault-toggle-btn").classList.toggle("hidden", !isSupremeAdmin(user));
 
-      // Overview profile card
       document.getElementById("profile-display-name").textContent = user.name;
       document.getElementById("profile-role-badge").textContent = roleLabel;
       document.getElementById("profile-handle-line").textContent = `@${user.handle} • Gói: ${pkg.name}`;
@@ -3022,29 +2913,29 @@
       bindForms();
       updateDepositPreview();
 
-      try {
-        await ensureSeedDataInFirebase();
-        attachFirebaseListeners();
+      await seedAndSyncPortal(true);
 
-        // Check saved session ("Lưu cho lần sau")
+      // Polling loop every 2.5s for cross-device updates
+      if (syncTimer) clearInterval(syncTimer);
+      syncTimer = setInterval(() => {
+        seedAndSyncPortal(false);
+      }, 2500);
+
+      // Restore saved session if present ("Lưu cho lần sau")
+      try {
         const savedSessionRaw = localStorage.getItem(SESSION_STORAGE_KEY);
         if (savedSessionRaw) {
           const parsed = JSON.parse(savedSessionRaw);
-          if (parsed && parsed.remember && parsed.userId) {
-            const snap = await get(ref(db, `portal/users/${parsed.userId}`));
-            if (snap.exists()) {
-              const userObj = snap.val();
-              portalData.users[userObj.id] = userObj;
-              if (!userObj.locked) {
-                await completeLogin(userObj, true, "");
-                return;
-              }
+          if (parsed && parsed.remember && parsed.userId && portalData.users[parsed.userId]) {
+            const userObj = portalData.users[parsed.userId];
+            if (!userObj.locked) {
+              await completeLogin(userObj, true, "");
+              return;
             }
           }
         }
       } catch (err) {
-        console.error("Firebase init error:", err);
-        showToast("Lỗi kết nối Firebase Realtime Database. Kiểm tra cấu hình Rules trên Firebase.", "error");
+        console.error("Session restore error:", err);
       }
 
       switchPortalTab("overview");
