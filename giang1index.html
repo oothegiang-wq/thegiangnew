@@ -118,7 +118,7 @@
 
     .nav-strip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-bottom: 14px;
     }
@@ -139,6 +139,11 @@
       background: rgba(103, 232, 249, 0.18);
       color: var(--ice-bright);
       border-color: var(--ice-blue);
+    }
+
+    .nav-pill.logout-pill {
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fca5a5;
     }
 
     .search-box {
@@ -673,7 +678,8 @@
       </div>
       <div style="display: flex; gap: 6px;">
         <button id="backBtn" class="btn-ghost" style="display: none;" onclick="handleBackButton()">← Quay lại</button>
-        <button class="btn-ghost" onclick="showScreen('screen-auth')">🔐 Nick</button>
+        <button id="topLoginBtn" class="btn-ghost" onclick="showScreen('screen-auth')">🔐 Đăng nhập</button>
+        <button id="topLogoutBtn" class="btn-ghost" style="display: none; border-color: rgba(248,113,113,0.45); color: #fca5a5;" onclick="logoutAccount()">🚪 Đăng xuất</button>
         <button class="btn-ghost" onclick="showScreen('screen-profile')">👤 Hồ sơ</button>
       </div>
     </header>
@@ -681,6 +687,7 @@
     <div id="navStrip" class="nav-strip" style="grid-template-columns: repeat(3, 1fr);">
       <button id="navPkg" class="nav-pill active" onclick="showScreen('screen-packages')">📦 Kho gói</button>
       <button id="navAuth" class="nav-pill" onclick="showScreen('screen-auth')">🔐 Đăng nhập</button>
+      <button id="navLogout" class="nav-pill logout-pill" style="display: none;" onclick="logoutAccount()">🚪 Đăng xuất</button>
       <button id="navProf" class="nav-pill" onclick="showScreen('screen-profile')">🎮 Hồ sơ FF</button>
       <button id="navAdm" class="nav-pill" style="display: none;" onclick="showScreen('screen-admin')">🛡️ Quản trị</button>
     </div>
@@ -711,8 +718,8 @@
           <label class="field-label" for="loginPassword">Mật khẩu</label>
           <input type="password" id="loginPassword" class="inp-dark" placeholder="Nhập mật khẩu..." />
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="btn-ice" onclick="loginAccount()">Đăng nhập ngay</button>
-            <button class="btn-ghost" onclick="logoutAccount()">Đăng xuất</button>
+            <button id="panelLoginBtn" class="btn-ice" onclick="loginAccount()">Đăng nhập ngay</button>
+            <button id="panelLogoutBtn" class="btn-danger" style="display: none;" onclick="logoutAccount()">🚪 Đăng xuất</button>
           </div>
           <div id="loginMsg" class="status-msg" style="margin-top: 8px;"></div>
         </div>
@@ -863,6 +870,9 @@
         <div class="voucher-row">
           <input type="text" id="ffAvtUrl" class="voucher-input" placeholder="https://..." />
           <button class="btn-ice" onclick="saveAvatarFromUrl()">Đổi ảnh</button>
+        </div>
+        <div style="margin-top: 10px;">
+          <button id="profileLogoutBtn" class="btn-danger" style="width: 100%; display: none;" onclick="logoutAccount()">🚪 Đăng xuất khỏi tài khoản</button>
         </div>
         <div id="profileMsg" class="status-msg" style="margin-bottom: 0;"></div>
       </div>
@@ -1050,7 +1060,6 @@
       el._t = setTimeout(() => { el.style.display = "none"; }, 2600);
     }
 
-    // Ai vào cũng nhận tích xanh vĩnh viễn không bao giờ mất
     function hasPermanentBlueTick() {
       return true;
     }
@@ -1106,6 +1115,13 @@
       }
     }
 
+    function isLoggedIn() {
+      const activeUsername = (localStorage.getItem(CURRENT_USER_KEY) || "").trim();
+      if (!activeUsername) return false;
+      const list = getUsersRegistry();
+      return list.some((u) => u.username.toLowerCase() === activeUsername.toLowerCase());
+    }
+
     function isCurrentUserAdmin() {
       const activeUsername = (localStorage.getItem(CURRENT_USER_KEY) || "").trim().toLowerCase();
       if (activeUsername !== ADMIN_USERNAME) return false;
@@ -1145,6 +1161,40 @@
         };
       }
       return found;
+    }
+
+    function syncAuthButtonsUI() {
+      const loggedIn = isLoggedIn();
+      const adminAllowed = isCurrentUserAdmin();
+
+      const topLoginBtn = document.getElementById("topLoginBtn");
+      const topLogoutBtn = document.getElementById("topLogoutBtn");
+      const navAuth = document.getElementById("navAuth");
+      const navLogout = document.getElementById("navLogout");
+      const navAdmBtn = document.getElementById("navAdm");
+      const navStripEl = document.getElementById("navStrip");
+      const panelLoginBtn = document.getElementById("panelLoginBtn");
+      const panelLogoutBtn = document.getElementById("panelLogoutBtn");
+      const profileLogoutBtn = document.getElementById("profileLogoutBtn");
+
+      if (topLoginBtn) topLoginBtn.style.display = loggedIn ? "none" : "inline-block";
+      if (topLogoutBtn) topLogoutBtn.style.display = loggedIn ? "inline-block" : "none";
+
+      if (navAuth) navAuth.style.display = loggedIn ? "none" : "block";
+      if (navLogout) navLogout.style.display = loggedIn ? "block" : "none";
+
+      if (panelLoginBtn) panelLoginBtn.style.display = loggedIn ? "none" : "inline-block";
+      if (panelLogoutBtn) panelLogoutBtn.style.display = loggedIn ? "inline-block" : "none";
+      if (profileLogoutBtn) profileLogoutBtn.style.display = loggedIn ? "block" : "none";
+
+      if (navAdmBtn && navStripEl) {
+        navAdmBtn.style.display = adminAllowed ? "block" : "none";
+        navStripEl.style.gridTemplateColumns = adminAllowed ? "repeat(4, 1fr)" : "repeat(3, 1fr)";
+      }
+
+      if (loggedIn && document.getElementById("screen-auth")?.classList.contains("active")) {
+        showScreen("screen-packages");
+      }
     }
 
     function updateActiveUser(patch) {
@@ -1204,11 +1254,11 @@
       document.getElementById("regPassword").value = "";
 
       msgEl.style.color = "var(--success)";
-      msgEl.textContent = `Tạo nick "${newAcc.username}" thành công! Đã lưu thông tin đăng nhập & mật khẩu.`;
+      msgEl.textContent = `Tạo nick "${newAcc.username}" thành công!`;
       renderProfileUI();
       renderAdminUI();
       renderSavedUsersQuickList();
-      showToast(`✅ Đã tạo & lưu nick ${newAcc.username}`);
+      showToast(`✅ Đã tạo & đăng nhập nick ${newAcc.username}`);
     }
 
     function loginAccount(presetUser, presetPass) {
@@ -1234,6 +1284,8 @@
       }
 
       localStorage.setItem(CURRENT_USER_KEY, matched.username);
+      document.getElementById("loginUsername").value = "";
+      document.getElementById("loginPassword").value = "";
       msgEl.style.color = "var(--success)";
       msgEl.textContent = isCurrentUserAdmin()
         ? `Đăng nhập Quản trị viên "${matched.username}" thành công!`
@@ -1253,7 +1305,7 @@
       if (admScreen && admScreen.classList.contains("active")) {
         showScreen("screen-packages");
       }
-      showToast("Đã đăng xuất");
+      showToast("🚪 Đã đăng xuất");
     }
 
     function renderSavedUsersQuickList() {
@@ -1261,10 +1313,6 @@
       if (!box) return;
       const list = getUsersRegistry();
       const active = getActiveUser();
-      if (!list.length) {
-        box.textContent = "Chưa có nick nào được tạo.";
-        return;
-      }
       const memberList = list.filter((u) => u.username.toLowerCase() !== ADMIN_USERNAME);
       if (!memberList.length) {
         box.textContent = "Chưa có tài khoản thành viên nào được tạo.";
@@ -1298,6 +1346,7 @@
       if (p.avatar) {
         document.getElementById("ffAvatarPreview").src = p.avatar;
       }
+      syncAuthButtonsUI();
     }
 
     function saveProfileName() {
@@ -1491,13 +1540,8 @@
     }
 
     function renderAdminUI() {
+      syncAuthButtonsUI();
       const adminAllowed = isCurrentUserAdmin();
-      const navAdmBtn = document.getElementById("navAdm");
-      const navStripEl = document.getElementById("navStrip");
-      if (navAdmBtn && navStripEl) {
-        navAdmBtn.style.display = adminAllowed ? "block" : "none";
-        navStripEl.style.gridTemplateColumns = adminAllowed ? "repeat(4, 1fr)" : "repeat(3, 1fr)";
-      }
       if (!adminAllowed && document.getElementById("screen-admin")?.classList.contains("active")) {
         showScreen("screen-packages");
       }
@@ -1562,9 +1606,13 @@
     }
 
     function showScreen(screenId) {
+      if (screenId === "screen-auth" && isLoggedIn()) {
+        showToast("Bạn đã đăng nhập rồi!");
+        return;
+      }
       if (screenId === "screen-admin" && !isCurrentUserAdmin()) {
         showToast("⛔ Chỉ tài khoản quản trị mới truy cập được mục Quản trị!");
-        screenId = "screen-auth";
+        screenId = isLoggedIn() ? "screen-packages" : "screen-auth";
       }
       document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
       const el = document.getElementById(screenId);
