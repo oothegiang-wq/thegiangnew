@@ -663,7 +663,10 @@
       <p id="maintReasonText" style="font-size: 13px; color: var(--text-sub); margin-bottom: 14px;">
         Hệ thống đang tạm đóng bảo trì, vui lòng quay lại sau.
       </p>
-      <button class="btn-ghost" onclick="if(isCurrentUserAdmin()){toggleMaintMode(false);}else{document.getElementById('maintScreen').classList.remove('active');showScreen('screen-auth');showToast('Đăng nhập tài khoản quản trị để mở server');}">🔓 Quản trị mở server</button>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-ok" onclick="if(isCurrentUserAdmin()){toggleMaintMode(false);}else{document.getElementById('maintScreen').classList.remove('active');showScreen('screen-auth');showToast('Đăng nhập tài khoản quản trị để mở server');}">🔓 Quản trị mở server</button>
+        <button class="btn-ghost" onclick="document.getElementById('maintScreen').classList.remove('active');showScreen('screen-admin');">🛡️ Vào Quản trị</button>
+      </div>
     </div>
   </div>
 
@@ -1078,7 +1081,8 @@
           avatar: "./avatar.jpg",
           status: "active",
           role: "admin",
-          verified: true
+          verified: true,
+          online: false
         }
       ];
       localStorage.setItem(USERS_DB_KEY, JSON.stringify(seed));
@@ -1104,13 +1108,15 @@
           avatar: "./avatar.jpg",
           status: "active",
           role: "admin",
-          verified: true
+          verified: true,
+          online: false
         });
         saveUsersRegistry(list);
       } else {
         list[idx].password = ADMIN_PASSWORD_B64;
         list[idx].role = "admin";
         list[idx].verified = true;
+        if (typeof list[idx].online !== "boolean") list[idx].online = false;
         saveUsersRegistry(list);
       }
     }
@@ -1242,7 +1248,8 @@
         avatar: "./avatar.jpg",
         status: "active",
         role: "member",
-        verified: hasPermanentBlueTick()
+        verified: hasPermanentBlueTick(),
+        online: true
       };
 
       list.unshift(newAcc);
@@ -1283,6 +1290,8 @@
         return;
       }
 
+      matched.online = true;
+      saveUsersRegistry(list);
       localStorage.setItem(CURRENT_USER_KEY, matched.username);
       document.getElementById("loginUsername").value = "";
       document.getElementById("loginPassword").value = "";
@@ -1297,6 +1306,15 @@
     }
 
     function logoutAccount() {
+      const curName = (localStorage.getItem(CURRENT_USER_KEY) || "").trim().toLowerCase();
+      if (curName) {
+        const list = getUsersRegistry();
+        const u = list.find((x) => x.username.toLowerCase() === curName);
+        if (u) {
+          u.online = false;
+          saveUsersRegistry(list);
+        }
+      }
       localStorage.removeItem(CURRENT_USER_KEY);
       renderProfileUI();
       renderAdminUI();
@@ -1582,19 +1600,26 @@
         : "Chưa có key hoặc mã nào được tạo.";
 
       const users = getUsersRegistry();
+      const activeUser = getActiveUser();
       document.getElementById("managedAccountsList").innerHTML = users.length
-        ? users.map((a) => `
+        ? users.map((a) => {
+            const isOnline = !!(a.online || (activeUser && activeUser.username && activeUser.username.toLowerCase() === a.username.toLowerCase() && localStorage.getItem(CURRENT_USER_KEY)));
+            const badgeHtml = isOnline
+              ? `<span style="background:rgba(52,211,153,0.18); color:#6ee7b7; border:1px solid rgba(52,211,153,0.45); padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800;">🟢 ON</span>`
+              : `<span style="background:rgba(148,163,184,0.16); color:#cbd5e1; border:1px solid rgba(148,163,184,0.35); padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800;">⚫ OFF</span>`;
+            return `
             <div class="acc-row" style="justify-content:flex-start; gap:12px;">
               <img src="${a.avatar || "./avatar.jpg"}" alt="AVT" style="width:44px; height:44px; border-radius:12px; object-fit:cover; border:1px solid var(--ice-border); flex-shrink:0;" onerror="this.style.display='none'" />
               <div style="flex:1; min-width:0;">
-                <div style="font-size:13px; color:#fff;">
-                  <strong>${a.displayName}</strong> <span class="tick-badge">✓</span>
+                <div style="font-size:13px; color:#fff; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong>${a.displayName}</strong> <span class="tick-badge">✓</span> ${badgeHtml}
                 </div>
                 <div style="font-size:12px; color:var(--ice-bright); margin-top:3px;">
                   Tài khoản: <b>${a.username}</b> • Mật khẩu: <b>${decodeB64(a.password)}</b>
                 </div>
               </div>
-            </div>`).join("")
+            </div>`;
+          }).join("")
         : "Chưa có tài khoản nào được tạo.";
     }
 
@@ -1603,6 +1628,10 @@
     }
     function hasValidSessionToken() {
       return !!sessionStorage.getItem(SESSION_TOKEN_KEY);
+    }
+
+    function isServerClosed() {
+      return !!getAdminState().maint;
     }
 
     function showScreen(screenId) {
@@ -1653,6 +1682,11 @@
     }
 
     function selectPackage(code, name, price) {
+      if (isServerClosed() && !isCurrentUserAdmin()) {
+        document.getElementById("maintScreen").classList.add("active");
+        showToast("🔒 Server đang bảo trì!");
+        return;
+      }
       currentPkg = { code, name, price };
       currentDiscountPercent = 0;
       issueSessionToken(code);
