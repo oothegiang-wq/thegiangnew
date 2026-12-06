@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Giang • Kho Gói & Kích Hoạt</title>
+  <title>Giang • Kho Gói, Tài Khoản & Quản Trị</title>
   <style>
     :root {
       --bg-black: #05080d;
@@ -18,6 +18,7 @@
       --text-sub: #94a3b8;
       --success: #34d399;
       --danger: #f87171;
+      --warn: #fbbf24;
     }
 
     * {
@@ -38,38 +39,69 @@
       overflow-x: hidden;
     }
 
+    .server-banner {
+      display: none;
+      background: linear-gradient(90deg, #0284c7, #0ea5e9, #0284c7);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(165, 243, 252, 0.45);
+    }
+
     .app-container {
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       margin: 0 auto;
-      padding: 16px 14px 28px;
+      padding: 14px 14px 28px;
     }
 
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding: 12px 14px;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 11px 13px;
       border-radius: 18px;
-      background: rgba(14, 23, 38, 0.88);
+      background: rgba(14, 23, 38, 0.9);
       border: 1px solid var(--ice-border);
       box-shadow: var(--ice-glow);
       backdrop-filter: blur(12px);
     }
 
     .brand-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.3px;
       color: var(--ice-bright);
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .brand-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-sub);
       margin-top: 2px;
+    }
+
+    .tick-badge {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      border-radius: 50%;
+      background: #1d9bf0;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 0 8px rgba(29, 155, 240, 0.7);
+      flex-shrink: 0;
     }
 
     .btn-ghost {
@@ -77,47 +109,67 @@
       color: var(--ice-bright);
       border: 1px solid var(--ice-border);
       border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .nav-pill {
+      padding: 8px 6px;
+      border-radius: 13px;
+      border: 1px solid rgba(103, 232, 249, 0.22);
+      background: rgba(10, 16, 26, 0.85);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .nav-pill.active {
+      background: rgba(103, 232, 249, 0.18);
+      color: var(--ice-bright);
+      border-color: var(--ice-blue);
     }
 
     .search-box {
       position: relative;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .search-input {
       width: 100%;
-      padding: 13px 16px 13px 40px;
-      border-radius: 16px;
+      padding: 12px 16px 12px 38px;
+      border-radius: 15px;
       border: 1px solid var(--ice-border);
       background: rgba(10, 16, 26, 0.92);
       color: var(--text-main);
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
-      box-shadow: inset 0 0 12px rgba(103, 232, 249, 0.08);
-    }
-
-    .search-input:focus {
-      border-color: var(--ice-blue);
-      box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.16);
     }
 
     .search-icon {
       position: absolute;
-      left: 14px;
+      left: 13px;
       top: 50%;
       transform: translateY(-50%);
-      font-size: 15px;
+      font-size: 14px;
       opacity: 0.85;
       pointer-events: none;
     }
 
     .screen {
       display: none;
-      animation: fadeIn 0.25s ease;
+      animation: fadeIn 0.22s ease;
     }
 
     .screen.active {
@@ -125,7 +177,7 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -135,12 +187,13 @@
       gap: 14px;
     }
 
-    .pkg-card {
+    .pkg-card, .pay-card, .ff-card, .adm-card, .auth-card {
       background: linear-gradient(165deg, rgba(16, 28, 46, 0.95), rgba(8, 12, 20, 0.98));
       border: 1px solid var(--ice-border);
       border-radius: 22px;
       padding: 16px;
       box-shadow: var(--ice-glow);
+      margin-bottom: 14px;
     }
 
     .pkg-top-row {
@@ -239,36 +292,79 @@
       background: linear-gradient(135deg, var(--ice-bright), var(--ice-blue));
       color: #041018;
       border: none;
-      border-radius: 14px;
-      padding: 11px 16px;
-      font-size: 13px;
+      border-radius: 13px;
+      padding: 10px 14px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(103, 232, 249, 0.28);
+      box-shadow: 0 6px 18px rgba(103, 232, 249, 0.25);
       white-space: nowrap;
     }
 
-    .btn-ice:active {
-      transform: scale(0.98);
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .empty-search {
-      text-align: center;
-      padding: 36px 18px;
-      border-radius: 20px;
-      border: 1px dashed var(--ice-border);
-      color: var(--text-sub);
-      font-size: 13.5px;
-      display: none;
+    .btn-ok {
+      background: rgba(52, 211, 153, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    /* MÀN THANH TOÁN & KEY */
-    .pay-card {
-      background: linear-gradient(165deg, rgba(15, 27, 45, 0.96), rgba(7, 11, 18, 0.99));
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ice-bright);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .inp-dark {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
       border: 1px solid var(--ice-border);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: var(--ice-glow);
+      background: var(--bg-black);
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .voucher-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .voucher-input {
+      flex: 1;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--ice-border);
+      background: var(--bg-black);
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .status-msg {
+      font-size: 12px;
+      min-height: 18px;
+      margin-bottom: 10px;
     }
 
     .tabs {
@@ -279,7 +375,7 @@
       padding: 5px;
       border-radius: 14px;
       border: 1px solid rgba(103, 232, 249, 0.2);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .tab-btn {
@@ -299,13 +395,8 @@
       border: 1px solid rgba(103, 232, 249, 0.35);
     }
 
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     .summary-box {
       background: rgba(6, 11, 20, 0.85);
@@ -333,45 +424,6 @@
       color: var(--ice-bright);
     }
 
-    .field-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ice-bright);
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .voucher-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .voucher-input {
-      flex: 1;
-      padding: 11px 14px;
-      border-radius: 13px;
-      border: 1px solid var(--ice-border);
-      background: var(--bg-black);
-      color: #fff;
-      font-size: 13.5px;
-      outline: none;
-    }
-
-    .status-msg {
-      font-size: 12px;
-      min-height: 18px;
-      margin-bottom: 10px;
-    }
-
-    .key-box {
-      margin-top: 8px;
-      padding: 12px;
-      border-radius: 16px;
-      background: rgba(6, 11, 20, 0.82);
-      border: 1px dashed rgba(103, 232, 249, 0.35);
-    }
-
     .qr-wrap {
       margin-top: 12px;
       text-align: center;
@@ -382,7 +434,7 @@
     }
 
     .qr-img {
-      width: 210px;
+      width: 190px;
       max-width: 100%;
       aspect-ratio: 1 / 1;
       object-fit: cover;
@@ -393,42 +445,76 @@
       margin: 0 auto 10px;
     }
 
-    .qr-owner {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #fff;
+    .qr-owner { font-size: 13px; font-weight: 800; color: #fff; }
+    .qr-amount-under { margin-top: 5px; font-size: 15px; font-weight: 900; color: var(--ice-bright); }
+
+    .ff-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(103, 232, 249, 0.18);
+      margin-bottom: 14px;
     }
 
-    .qr-amount-under {
+    .ff-avt-frame {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      padding: 3px;
+      background: linear-gradient(135deg, #fbbf24, #67e8f9, #0284c7);
+      flex-shrink: 0;
+    }
+
+    .ff-avt-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: 17px;
+      object-fit: cover;
+      display: block;
+      background: #0a101a;
+    }
+
+    .ff-rank-tag {
+      display: inline-block;
       margin-top: 6px;
-      font-size: 16px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fef08a;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .ff-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ff-stat-box {
+      background: rgba(6, 11, 20, 0.85);
+      border: 1px solid rgba(103, 232, 249, 0.2);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .ff-stat-val {
+      font-size: 13.5px;
       font-weight: 900;
       color: var(--ice-bright);
     }
 
-    .guide-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 13px;
+    .ff-stat-lbl {
+      font-size: 11px;
       color: var(--text-sub);
-      line-height: 1.5;
+      margin-top: 2px;
     }
 
-    .guide-list li {
-      padding: 12px;
-      border-radius: 14px;
-      background: rgba(6, 11, 20, 0.8);
-      border: 1px solid rgba(103, 232, 249, 0.18);
-    }
-
-    .guide-list b {
-      color: var(--ice-bright);
-    }
-
-    /* MÀN ĐÍCH GÓI #001 & #002: CÀI ĐẶT HỒ SƠ DNS (NỀN XANH BĂNG + ĐEN) */
     .dns-sheet {
       background:
         radial-gradient(circle at 50% 0%, rgba(103, 232, 249, 0.22), rgba(5, 8, 13, 0.96) 72%),
@@ -439,136 +525,29 @@
       box-shadow: 0 0 34px rgba(103, 232, 249, 0.24);
     }
 
-    .dns-header {
-      text-align: center;
-      margin-bottom: 18px;
-    }
-
-    .dns-title {
-      font-size: 22px;
-      font-weight: 900;
-      color: #ffffff;
-      letter-spacing: 0.2px;
-      margin-bottom: 8px;
-    }
-
-    .dns-sub {
-      font-size: 13.5px;
-      color: #cbd5e1;
-      line-height: 1.5;
-    }
-
-    .dns-sub strong {
-      color: var(--ice-bright);
-    }
-
+    .dns-title { font-size: 21px; font-weight: 900; color: #fff; margin-bottom: 8px; text-align: center; }
+    .dns-sub { font-size: 13px; color: #cbd5e1; line-height: 1.5; text-align: center; margin-bottom: 16px; }
     .dns-action-btn {
       width: 100%;
-      padding: 15px 18px;
+      padding: 14px 18px;
       border-radius: 16px;
       border: 1px solid rgba(165, 243, 252, 0.55);
       background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
       color: #ffffff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.45), 0 0 18px rgba(103, 232, 249, 0.3);
-      margin-bottom: 20px;
-      transition: transform 0.15s ease;
+      margin-bottom: 18px;
     }
 
-    .dns-action-btn:active {
-      transform: scale(0.98);
-    }
-
-    .dns-steps-box {
-      background: rgba(6, 11, 20, 0.85);
-      border: 1px solid rgba(103, 232, 249, 0.24);
-      border-radius: 18px;
-      padding: 16px 15px;
-    }
-
-    .dns-steps-heading {
-      font-size: 13.5px;
-      color: var(--ice-bright);
-      margin-bottom: 10px;
-      font-weight: 700;
-    }
-
-    .dns-steps-list {
-      padding-left: 18px;
-      font-size: 13px;
-      color: #e2e8f0;
-      line-height: 1.6;
-    }
-
-    .dns-steps-list li {
-      margin-bottom: 8px;
-    }
-
-    .dns-steps-list li:last-child {
-      margin-bottom: 0;
-    }
-
-    .dns-steps-list b {
-      color: var(--ice-bright);
-    }
-
-    /* MÀN ĐÍCH RIÊNG GÓI #003 (NỀN TRÁI TIM • CÓ LÀM MỚI CHO ĂN NHÉ • KHÔNG ĐẾM NGƯỢC 20S) */
     .final-sheet-003 {
       background-color: #071320;
       background-image:
         radial-gradient(circle at top, rgba(103, 232, 249, 0.18), rgba(5, 8, 13, 0.92) 72%),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cpath fill='%2367e8f9' fill-opacity='0.16' d='M34 56.5l-3.4-3.1C18.5 42.4 10.5 35.1 10.5 26.2 10.5 19 16.1 13.5 23.3 13.5c4.1 0 8.1 1.9 10.7 5 2.6-3.1 6.6-5 10.7-5 7.2 0 12.8 5.5 12.8 12.7 0 8.9-8 16.2-20.1 27.2L34 56.5z'/%3E%3C/svg%3E");
-      background-size: cover, 68px 68px;
       border: 1.5px solid var(--ice-blue);
       border-radius: 26px;
       padding: 20px 16px;
-      box-shadow: 0 0 36px rgba(103, 232, 249, 0.25);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .heart-floating-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-
-    .heart-float-item {
-      position: absolute;
-      bottom: -24px;
-      color: rgba(165, 243, 252, 0.34);
-      animation: floatHeartUp 6.5s linear infinite;
-      user-select: none;
-    }
-
-    @keyframes floatHeartUp {
-      0% { transform: translateY(0) scale(0.85); opacity: 0; }
-      20% { opacity: 0.85; }
-      85% { opacity: 0.65; }
-      100% { transform: translateY(-440px) scale(1.15); opacity: 0; }
-    }
-
-    .final-sheet-003 > *:not(.heart-floating-layer) {
-      position: relative;
-      z-index: 1;
-    }
-
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(103, 232, 249, 0.14);
-      border: 1px solid var(--ice-border);
-      color: var(--ice-bright);
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 10px;
     }
 
     .heart-quote-banner {
@@ -578,93 +557,66 @@
       text-align: center;
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.36), rgba(6, 182, 212, 0.18), rgba(15, 23, 42, 0.92));
       border: 1.5px solid #a5f3fc;
-      box-shadow:
-        0 0 24px rgba(103, 232, 249, 0.5),
-        0 10px 24px rgba(0, 0, 0, 0.55),
-        inset 0 0 14px rgba(224, 242, 254, 0.24);
-      animation: quoteCardPulse 2.4s ease-in-out infinite;
     }
 
     .heart-quote-text {
-      display: inline-block;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
-      letter-spacing: 0.4px;
-      line-height: 1.3;
-      background: linear-gradient(90deg, #ffffff 0%, #a5f3fc 45%, #fef08a 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 10px rgba(103, 232, 249, 0.7));
-      animation: quoteTextScale 2.4s ease-in-out infinite;
-    }
-
-    @keyframes quoteCardPulse {
-      0%, 100% {
-        box-shadow: 0 0 18px rgba(103, 232, 249, 0.4), 0 10px 24px rgba(0, 0, 0, 0.55);
-      }
-      50% {
-        box-shadow: 0 0 32px rgba(165, 243, 252, 0.75), 0 12px 28px rgba(0, 0, 0, 0.65);
-      }
-    }
-
-    @keyframes quoteTextScale {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
+      color: #fef08a;
     }
 
     .the-giang-banner {
       margin: 12px 0 16px;
       padding: 14px;
       border-radius: 18px;
-      background: linear-gradient(90deg, rgba(2, 132, 199, 0.28), rgba(103, 232, 249, 0.22), rgba(2, 132, 199, 0.28));
+      background: rgba(2, 132, 199, 0.28);
       border: 1px solid var(--ice-blue);
       text-align: center;
       font-size: 16px;
       font-weight: 900;
-      letter-spacing: 0.6px;
       color: #ffffff;
       cursor: pointer;
+    }
+
+    .acc-row {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 8px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(6, 11, 20, 0.85);
+      border: 1px solid rgba(103, 232, 249, 0.18);
+      margin-bottom: 8px;
+      font-size: 12px;
+      flex-wrap: wrap;
     }
 
-    .ios-card {
-      background: rgba(6, 11, 20, 0.88);
-      border: 1px solid rgba(103, 232, 249, 0.25);
-      border-radius: 18px;
-      padding: 14px;
+    .maint-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.96);
+      z-index: 99999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
     }
 
-    .ios-card h4 {
-      font-size: 13.5px;
-      color: var(--ice-bright);
-      margin-bottom: 10px;
+    .maint-overlay.active {
+      display: flex;
     }
 
-    .ios-card ul {
-      padding-left: 18px;
-      font-size: 12.5px;
-      color: var(--text-sub);
-      line-height: 1.55;
-    }
-
-    .ios-card li {
-      margin-bottom: 6px;
-    }
-
-    /* BONG BÓNG CHAT CỐ ĐỊNH MỌI BƯỚC */
     .floating-chat-bubble {
       position: fixed !important;
       right: 16px !important;
       bottom: 18px !important;
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       padding: 2.5px;
       background: linear-gradient(135deg, var(--ice-bright), var(--ice-deep));
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 20px rgba(103, 232, 249, 0.55);
       z-index: 2147483647 !important;
       cursor: pointer;
       border: none;
@@ -678,37 +630,60 @@
       height: 100%;
       border-radius: 50%;
       object-fit: cover;
-      display: block;
-      background: #0f172a;
     }
 
-    .chat-badge-dot {
-      position: absolute;
-      top: 1px;
-      right: 1px;
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: #38bdf8;
-      color: #041018;
-      font-size: 10px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #05080d;
+    .toast-msg {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: var(--ice-bright);
+      border: 1px solid var(--ice-blue);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 2147483647;
+      display: none;
     }
   </style>
 </head>
 <body>
+  <div id="serverBanner" class="server-banner"></div>
+
+  <div id="maintScreen" class="maint-overlay">
+    <div class="adm-card" style="max-width: 380px; width: 100%;">
+      <h3 style="color: var(--ice-bright); margin-bottom: 8px;">🛠️ Server Đang Bảo Trì</h3>
+      <p id="maintReasonText" style="font-size: 13px; color: var(--text-sub); margin-bottom: 14px;">
+        Hệ thống đang tạm đóng bảo trì, vui lòng quay lại sau.
+      </p>
+      <button class="btn-ghost" onclick="toggleMaintMode(false)">🔓 Quản trị mở server</button>
+    </div>
+  </div>
+
   <div class="app-container">
     <header class="topbar">
       <div>
-        <div class="brand-title">❄️ GIANG ICE STORE</div>
-        <div class="brand-sub">Chọn gói • Áp mã • Kích hoạt nhanh</div>
+        <div class="brand-title">
+          <span>❄️ GIANG ICE STORE</span>
+          <span class="tick-badge" title="Tích xanh vĩnh viễn">✓</span>
+        </div>
+        <div class="brand-sub" id="topUserSub">Tích xanh vĩnh viễn mọi tài khoản</div>
       </div>
-      <button id="backBtn" class="btn-ghost" style="display: none;" onclick="handleBackButton()">← Quay lại</button>
+      <div style="display: flex; gap: 6px;">
+        <button id="backBtn" class="btn-ghost" style="display: none;" onclick="handleBackButton()">← Quay lại</button>
+        <button class="btn-ghost" onclick="showScreen('screen-auth')">🔐 Nick</button>
+        <button class="btn-ghost" onclick="showScreen('screen-profile')">👤 Hồ sơ</button>
+      </div>
     </header>
+
+    <div class="nav-strip">
+      <button id="navPkg" class="nav-pill active" onclick="showScreen('screen-packages')">📦 Kho gói</button>
+      <button id="navAuth" class="nav-pill" onclick="showScreen('screen-auth')">🔐 Đăng nhập</button>
+      <button id="navProf" class="nav-pill" onclick="showScreen('screen-profile')">🎮 Hồ sơ FF</button>
+      <button id="navAdm" class="nav-pill" onclick="showScreen('screen-admin')">🛡️ Quản trị</button>
+    </div>
 
     <div id="searchWrap" class="search-box">
       <span class="search-icon">🔍</span>
@@ -721,10 +696,49 @@
       />
     </div>
 
+    <!-- MÀN ĐĂNG KÝ / ĐĂNG NHẬP LẠI TÀI KHOẢN -->
+    <section id="screen-auth" class="screen">
+      <div class="auth-card">
+        <div class="tabs">
+          <button id="authTabLogin" class="tab-btn active" onclick="switchAuthTab('login')">🔑 Đăng nhập</button>
+          <button id="authTabReg" class="tab-btn" onclick="switchAuthTab('register')">✨ Tạo nick mới</button>
+        </div>
+
+        <div id="authPanelLogin" class="tab-panel active">
+          <h3 style="font-size: 15px; color: var(--ice-bright); margin-bottom: 10px;">Đăng nhập nick đã tạo</h3>
+          <label class="field-label" for="loginUsername">Tên đăng nhập</label>
+          <input type="text" id="loginUsername" class="inp-dark" placeholder="Nhập tên đăng nhập..." />
+          <label class="field-label" for="loginPassword">Mật khẩu</label>
+          <input type="password" id="loginPassword" class="inp-dark" placeholder="Nhập mật khẩu..." />
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn-ice" onclick="loginAccount()">Đăng nhập ngay</button>
+            <button class="btn-ghost" onclick="logoutAccount()">Đăng xuất</button>
+          </div>
+          <div id="loginMsg" class="status-msg" style="margin-top: 8px;"></div>
+        </div>
+
+        <div id="authPanelRegister" class="tab-panel">
+          <h3 style="font-size: 15px; color: var(--ice-bright); margin-bottom: 10px;">Tạo tài khoản mới (Nhận Tích xanh ✓ vĩnh viễn)</h3>
+          <label class="field-label" for="regUsername">Tên đăng nhập (dùng để đăng nhập lại)</label>
+          <input type="text" id="regUsername" class="inp-dark" placeholder="VD: giang_ff_2026" />
+          <label class="field-label" for="regDisplayName">Tên hiển thị trong game / hồ sơ</label>
+          <input type="text" id="regDisplayName" class="inp-dark" placeholder="VD: Chiến Binh Giang" />
+          <label class="field-label" for="regPassword">Mật khẩu</label>
+          <input type="password" id="regPassword" class="inp-dark" placeholder="Tạo mật khẩu..." />
+          <button class="btn-ice" onclick="registerAccount()">Tạo nick & Lưu thông tin</button>
+          <div id="regMsg" class="status-msg" style="margin-top: 8px;"></div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <h3 style="font-size: 14px; color: var(--ice-bright); margin-bottom: 8px;">📋 Danh sách nick đã lưu để đăng nhập lại</h3>
+        <div id="savedUsersQuickList" style="font-size: 12px; color: var(--text-sub);"></div>
+      </div>
+    </section>
+
     <!-- MÀN 1: DANH SÁCH 3 GÓI -->
     <section id="screen-packages" class="screen active">
       <div id="pkgList" class="pkg-list">
-        <!-- Gói #001 -->
         <article class="pkg-card" data-code="#001 001" data-name="locket gold spotify youtube soundcloud">
           <div class="pkg-top-row">
             <span class="pkg-code">#001</span>
@@ -747,7 +761,6 @@
           </div>
         </article>
 
-        <!-- Gói #002 -->
         <article class="pkg-card" data-code="#002 002" data-name="locket gold spotify youtube soundcloud">
           <div class="pkg-top-row">
             <span class="pkg-code">#002</span>
@@ -770,7 +783,6 @@
           </div>
         </article>
 
-        <!-- Gói #003 (Giữ khung hình ảnh 4 app như 2 gói trên • Chỉ hiện mã nhận gói #003 • Key 222008 nhiều lần) -->
         <article class="pkg-card" data-code="#003 003 222008" data-name="003 mien phi free 222008 locket spotify youtube soundcloud">
           <div class="pkg-top-row">
             <span class="pkg-code">#003</span>
@@ -791,7 +803,7 @@
               <input
                 type="text"
                 id="pkg003KeyInput"
-                placeholder="Nhập key nhận gói #003"
+                placeholder="Nhập key nhận gói #003 (vd: 222008)"
                 style="flex: 1; background: var(--bg-black); border: 1px solid var(--ice-border); border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none;"
               />
               <button class="btn-ice" onclick="redeemPkg003WithKey()">Nhận gói</button>
@@ -801,10 +813,119 @@
         </article>
       </div>
 
-      <div id="emptySearch" class="empty-search">Không tìm thấy gói phù hợp. Thử tìm <b>#001</b>, <b>#002</b> hoặc <b>#003</b>.</div>
+      <div id="emptySearch" style="display: none; text-align: center; padding: 28px; color: var(--text-sub);">
+        Không tìm thấy gói phù hợp.
+      </div>
     </section>
 
-    <!-- MÀN 2: THANH TOÁN, MÃ GIẢM GIÁ & KEY NHẬN HÀNG (CHO GÓI #001 & #002) -->
+    <!-- MÀN HỒ SƠ TÀI KHOẢN KIỂU GAME FF -->
+    <section id="screen-profile" class="screen">
+      <div class="ff-card">
+        <div class="ff-header">
+          <div class="ff-avt-frame">
+            <img id="ffAvatarPreview" src="./avatar.jpg" alt="Avatar FF" onerror="this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22><rect width=%2280%22 height=%2280%22 fill=%22%230ea5e9%22/><circle cx=%2240%22 cy=%2230%22 r=%2214%22 fill=%22%23fff%22/><path d=%22M16 70c4-14 14-20 24-20s20 6 24 20%22 fill=%22%23fff%22/></svg>')" />
+          </div>
+          <div style="flex: 1; min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 900; color: #fff;">
+              <span id="ffDisplayName">Chiến Binh Giang</span>
+              <span class="tick-badge" title="Tích xanh vĩnh viễn">✓</span>
+            </div>
+            <div id="ffUidText" style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">Nick: @giang_ff • UID: #222008</div>
+            <span class="ff-rank-tag">⚡ TÍCH XANH VĨNH VIỄN • KHÔNG BAO GIỜ MẤT</span>
+          </div>
+        </div>
+
+        <div class="ff-stats-grid">
+          <div class="ff-stat-box">
+            <div class="ff-stat-val">VĨNH VIỄN</div>
+            <div class="ff-stat-lbl">Tích Xanh ✓</div>
+          </div>
+          <div class="ff-stat-box">
+            <div class="ff-stat-val" id="ffStatStatus">ACTIVE</div>
+            <div class="ff-stat-lbl">Tài Khoản</div>
+          </div>
+          <div class="ff-stat-box">
+            <div class="ff-stat-val">ICE PRO</div>
+            <div class="ff-stat-lbl">Hạng Hồ Sơ</div>
+          </div>
+        </div>
+
+        <label class="field-label" for="ffNameInput">✏️ Đổi tên hiển thị hồ sơ</label>
+        <div class="voucher-row">
+          <input type="text" id="ffNameInput" class="voucher-input" placeholder="Nhập tên hiển thị mới..." />
+          <button class="btn-ice" onclick="saveProfileName()">Lưu tên</button>
+        </div>
+
+        <label class="field-label" style="margin-top: 8px;">📷 Đổi Avatar bằng file ảnh (tự nén 140x140)</label>
+        <input type="file" id="ffAvtFile" accept="image/*" class="inp-dark" onchange="handleAvatarFile(event)" />
+
+        <label class="field-label" for="ffAvtUrl">🔗 Hoặc dán link ảnh Avatar</label>
+        <div class="voucher-row">
+          <input type="text" id="ffAvtUrl" class="voucher-input" placeholder="https://..." />
+          <button class="btn-ice" onclick="saveAvatarFromUrl()">Đổi ảnh</button>
+        </div>
+        <div id="profileMsg" class="status-msg" style="margin-bottom: 0;"></div>
+      </div>
+    </section>
+
+    <!-- MÀN QUẢN TRỊ -->
+    <section id="screen-admin" class="screen">
+      <div class="adm-card">
+        <h3 style="font-size: 15px; color: var(--ice-bright); margin-bottom: 10px;">🛡️ Bảo Trì & Thông Báo Toàn Server</h3>
+        <div class="voucher-row">
+          <input type="text" id="maintReasonInput" class="voucher-input" placeholder="Lý do đóng bảo trì..." />
+          <button class="btn-danger" onclick="toggleMaintMode(true)">🔒 Đóng bảo trì</button>
+          <button class="btn-ok" onclick="toggleMaintMode(false)">🔓 Mở</button>
+        </div>
+        <div class="voucher-row" style="margin-top: 8px;">
+          <input type="text" id="broadcastInput" class="voucher-input" placeholder="Nội dung thông báo toàn server..." />
+          <button class="btn-ice" onclick="sendServerBroadcast()">📢 Phát</button>
+          <button class="btn-ghost" onclick="clearServerBroadcast()">Tắt</button>
+        </div>
+      </div>
+
+      <div class="adm-card">
+        <h3 style="font-size: 15px; color: var(--ice-bright); margin-bottom: 10px;">🎟️ Tạo Key & Mã Giảm Giá (1 Lần / Nhiều Lần)</h3>
+        <div class="voucher-row">
+          <select id="newItemKind" class="voucher-input" style="max-width: 135px;" onchange="syncNewItemPct()">
+            <option value="voucher">Mã giảm giá</option>
+            <option value="key">Key nhận gói</option>
+          </select>
+          <input type="text" id="newCodeText" class="voucher-input" placeholder="Nhập key/mã (trống = tự tạo)..." />
+        </div>
+        <div class="voucher-row">
+          <select id="newCodePct" class="voucher-input">
+            <option value="100">Giảm 100% (Mở gói)</option>
+            <option value="50">Giảm 50%</option>
+            <option value="30">Giảm 30%</option>
+            <option value="20">Giảm 20%</option>
+            <option value="10">Giảm 10%</option>
+          </select>
+          <select id="newCodeUsage" class="voucher-input">
+            <option value="multi">Dùng nhiều lần</option>
+            <option value="single">Chỉ dùng 1 lần</option>
+          </select>
+          <select id="newCodePkgScope" class="voucher-input" style="max-width: 115px;">
+            <option value="ALL">Mọi gói</option>
+            <option value="#001">Gói #001</option>
+            <option value="#002">Gói #002</option>
+            <option value="#003">Gói #003</option>
+          </select>
+        </div>
+        <div class="voucher-row">
+          <input type="number" id="newCodeCount" class="voucher-input" style="max-width: 110px;" min="1" max="20" value="1" title="Số lượng tạo" />
+          <button class="btn-ice" style="flex: 1;" onclick="createAdminCode()">➕ Tạo code / key</button>
+        </div>
+        <div id="adminCodeList" style="margin-top: 8px; font-size: 12px; color: var(--text-sub);"></div>
+      </div>
+
+      <div class="adm-card">
+        <h3 style="font-size: 15px; color: var(--ice-bright); margin-bottom: 10px;">👁️ Danh Sách Nick (AVT, Tên, Tài Khoản & Mật Khẩu)</h3>
+        <div id="managedAccountsList" style="margin-top: 8px;"></div>
+      </div>
+    </section>
+
+    <!-- MÀN THANH TOÁN -->
     <section id="screen-payment" class="screen">
       <div class="pay-card">
         <div class="tabs">
@@ -839,14 +960,12 @@
           </div>
           <div id="voucherStatus" class="status-msg"></div>
 
-          <div class="key-box">
-            <label class="field-label" for="orderKeyInput">🔑 Key nhận hàng trực tiếp</label>
-            <div class="voucher-row">
-              <input type="text" id="orderKeyInput" class="voucher-input" placeholder="Nhập key nhận hàng..." />
-              <button class="btn-ice" onclick="applyOrderKey()">Mở gói</button>
-            </div>
-            <div id="orderKeyStatus" class="status-msg" style="margin-bottom: 0;"></div>
+          <label class="field-label" for="orderKeyInput">🔑 Key nhận hàng trực tiếp</label>
+          <div class="voucher-row">
+            <input type="text" id="orderKeyInput" class="voucher-input" placeholder="Nhập key nhận hàng..." />
+            <button class="btn-ice" onclick="applyOrderKey()">Mở gói</button>
           </div>
+          <div id="orderKeyStatus" class="status-msg"></div>
 
           <div class="qr-wrap">
             <img src="./IMG_8766.jpeg" alt="QR Thanh Toán NGUYEN THE GIANG" class="qr-img" />
@@ -856,296 +975,547 @@
         </div>
 
         <div id="tab-guide" class="tab-panel">
-          <ul class="guide-list">
-            <li><b>Cách 1 (Dùng Key nhận hàng):</b> Nhập trực tiếp <b>Key nhận hàng</b> hợp lệ tại ô phía trên để vào thẳng trang cài đặt cấu hình của gói.</li>
-            <li><b>Cách 2 (Mã giảm giá & QR):</b> Nhập mã giảm giá (từ <b>10% đến 90%</b> sẽ tự động trừ trực tiếp vào số tiền hiển thị dưới mã QR; mã <b>100%</b> mở thẳng trang cài đặt).</li>
-            <li><b>Chuyển khoản QR:</b> Quét mã QR của <b>NGUYEN THE GIANG</b> và chuyển đúng số tiền hiển thị ngay dưới QR.</li>
-          </ul>
+          <p style="font-size: 13px; color: var(--text-sub); line-height: 1.55;">
+            Nhập <b>Key nhận hàng</b> hoặc mã giảm <b>100%</b> để mở thẳng trang cấu hình, hoặc nhập mã giảm <b>10%–90%</b> để trừ tiền QR.
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- MÀN 3A: ĐÍCH GÓI #001 & #002 - CÀI ĐẶT HỒ SƠ DNS (NỀN XANH BĂNG + ĐEN) -->
+    <!-- MÀN ĐÍCH GÓI #001 & #002 -->
     <section id="screen-final-dns" class="screen">
       <div class="dns-sheet">
-        <div class="dns-header">
-          <div class="brand-badge" id="dnsPkgBadge">✅ GÓI #001</div>
-          <h2 class="dns-title">Cài đặt Hồ sơ DNS</h2>
-          <p class="dns-sub">
-            Mở trang này bằng trình duyệt <strong>Safari</strong> trên iPhone hoặc iPad để tải cấu hình về máy.
-          </p>
-        </div>
-
-        <button class="dns-action-btn" onclick="triggerPackageTarget()">
-          Tải về Hồ sơ cấu hình
-        </button>
-
-        <div class="dns-steps-box">
-          <div class="dns-steps-heading">Hướng dẫn sau khi tải:</div>
-          <ol class="dns-steps-list">
-            <li>Chọn <b>Cho phép</b> khi Safari hỏi tải về hồ sơ cấu hình.</li>
-            <li>Mở ứng dụng <b>Cài đặt</b> trên thiết bị.</li>
-            <li>Vào <b>Đã tải về hồ sơ</b> (hoặc <b>Cài đặt chung → Quản lý VPN &amp; Thiết bị</b>).</li>
-            <li>Bấm <b>Cài đặt</b> ở góc trên bên phải và nhập mật khẩu máy.</li>
-          </ol>
-        </div>
+        <div class="pkg-code" id="dnsPkgBadge" style="display: inline-block; margin-bottom: 10px;">✅ GÓI #001</div>
+        <h2 class="dns-title">Cài đặt Hồ sơ DNS</h2>
+        <p class="dns-sub">Mở trang bằng trình duyệt <strong>Safari</strong> trên iPhone hoặc iPad để tải cấu hình.</p>
+        <button class="dns-action-btn" onclick="triggerPackageTarget()">Tải về Hồ sơ cấu hình</button>
       </div>
     </section>
 
-    <!-- MÀN 3B: ĐÍCH RIÊNG GÓI #003 (NỀN TRÁI TIM • CÓ LÀM MỚI CHO ĂN NHÉ • KHÔNG ĐẾM NGƯỢC 20S) -->
+    <!-- MÀN ĐÍCH GÓI #003 -->
     <section id="screen-final-003" class="screen">
       <div class="final-sheet-003">
-        <div class="heart-floating-layer" aria-hidden="true">
-          <span class="heart-float-item" style="left: 10%; font-size: 16px; animation-delay: 0s;">🩵</span>
-          <span class="heart-float-item" style="left: 28%; font-size: 22px; animation-delay: 1.4s;">💙</span>
-          <span class="heart-float-item" style="left: 52%; font-size: 18px; animation-delay: 2.7s;">🤍</span>
-          <span class="heart-float-item" style="left: 73%; font-size: 24px; animation-delay: 0.8s;">🩵</span>
-          <span class="heart-float-item" style="left: 88%; font-size: 15px; animation-delay: 3.6s;">💙</span>
-        </div>
-
         <div style="text-align: center;">
-          <div class="brand-badge">✅ GÓI #003 • KÍCH HOẠT THÀNH CÔNG</div>
-          <h2 style="font-size: 20px; font-weight: 800; color: #fff;">Trải nghiệm ngay hôm nay!</h2>
-          <p style="font-size: 12.5px; color: var(--text-sub); margin-top: 4px;">
-            Liên kết riêng cho gói #003 đã sẵn sàng
-          </p>
+          <span class="pkg-code">✅ GÓI #003 • KÍCH HOẠT THÀNH CÔNG</span>
+          <h2 style="font-size: 20px; font-weight: 800; color: #fff; margin-top: 8px;">Trải nghiệm ngay hôm nay!</h2>
         </div>
-
         <div class="heart-quote-banner">
           <span class="heart-quote-text">✨ 🩵 Có Làm Mới Cho Ăn Nhé 🩵 ✨</span>
         </div>
-
         <div class="the-giang-banner" onclick="triggerPackageTarget()">
-          <span>🌐</span>
-          <span>The Giang</span>
-          <span>👆</span>
-        </div>
-
-        <div class="ios-card">
-          <h4>📲 Hướng dẫn cài cấu hình trên iPhone / iOS</h4>
-          <ul>
-            <li>Nếu trình duyệt hỏi <b>"Trang web này đang cố tải về một hồ sơ cấu hình"</b>, hãy chọn <b>Cho phép (Allow)</b>.</li>
-            <li>Mở <b>Cài đặt (Settings)</b> → chọn <b>Đã tải về hồ sơ (Profile Downloaded)</b> ở ngay đầu trang.</li>
-            <li>Nhấn <b>Cài đặt (Install)</b> ở góc trên bên phải và nhập mật mã máy để hoàn tất.</li>
-            <li>Vào lại <b>Cài đặt chung → Giới thiệu → Cài đặt tin cậy chứng nhận</b> và bật tin cậy nếu được yêu cầu.</li>
-          </ul>
+          <span>🌐</span><span>The Giang</span><span>👆</span>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- Bong bóng chat cố định mọi bước -->
-  <button
-    class="floating-chat-bubble"
-    title="Liên hệ Facebook"
-    aria-label="Liên hệ Facebook"
-    onclick="openFacebookChat()"
-  >
+  <button class="floating-chat-bubble" title="Liên hệ Facebook" onclick="openFacebookChat()">
     <img src="./avatar.jpg" alt="Avatar Giang" onerror="this.style.display='none'; this.parentElement.innerHTML='💬';" />
-    <span class="chat-badge-dot">f</span>
   </button>
+  <div id="toastMsg" class="toast-msg"></div>
 
   <script>
-    // Link đích từng gói (mã hóa Base64 nhẹ — thay chuỗi Base64 theo link thực tế của bạn)
     const ENCODED_TARGETS = {
       "#001": "aHR0cHM6Ly9oZXlsb2NrZXQueHl6L2cvUW1CMWhqYVZ3ZQ==",
       "#002": "aHR0cHM6Ly9leGFtcGxlLmNvbS9kaWNoLWdvLWkwMDI=",
       "#003": "aHR0cHM6Ly9leGFtcGxlLmNvbS9kaWNoLWdvLWkwMDM="
     };
-
-    // Mã giảm giá 100% dùng NHIỀU LẦN (Base64 của "THEGIANG#8")
     const MULTI_USE_VOUCHER_B64 = "VEhFR0lBTkcjOA==";
-
-    // 20 mã giảm giá dùng 1 LẦN xoay quanh tên Giang có ký tự đặc biệt (10% - 100%)
-    const SINGLE_USE_VOUCHERS_B64 = {
-      "R0lBTkcjMTA=": 10,             // GIANG#10
-      "QFRIRUdJQU5HXzEw": 10,       // @THEGIANG_10
-      "Ry5HSUFORyoyMA==": 20,       // G.GIANG*20
-      "VEhFRyMyMCE=": 20,           // THEG#20!
-      "R0lBTkdfSUNFKzMw": 30,       // GIANG_ICE+30
-      "QFRIRV8zMCo=": 30,           // @THE_30*
-      "R0lBTkcjVklQNDA=": 40,       // GIANG#VIP40
-      "VEhFR0lBTkcuNDAh": 40,       // THEGIANG.40!
-      "Tl9HSUFORyM1MA==": 50,       // N_GIANG#50
-      "QEdJQU5HKjUwKw==": 50,       // @GIANG*50+
-      "R0lBTkdASUNFNjA=": 60,       // GIANG@ICE60
-      "VEhFR182MCM=": 60,           // THEG_60#
-      "VEhFRyM3MCo=": 70,           // THEG#70*
-      "QEdJQU5HLk1BWDcw": 70,       // @GIANG.MAX70
-      "R0lBTkcqODAj": 80,           // GIANG*80#
-      "VEhFR0lBTkdfODAh": 80,       // THEGIANG_80!
-      "VEhFR0lBTkcjOTBA": 90,       // THEGIANG#90@
-      "QEdJQU5HLlZJUDkw": 90,       // @GIANG.VIP90
-      "R0lBTkcjRlJFRTEwMA==": 100,  // GIANG#FREE100
-      "QFRIRUdJQU5HKjEwMCE=": 100   // @THEGIANG*100!
-    };
-
-    // Key nhận hàng dùng NHIỀU LẦN cho gói #001 & #002 (Base64 của "L99")
     const MULTI_USE_ORDER_KEY_B64 = "TDk5";
-
-    // 20 Key nhận hàng dùng 1 LẦN cho gói #001 & #002
-    const SINGLE_USE_ORDER_KEYS_B64 = [
-      "S0VZX0dJQU5HIzAx",     // KEY_GIANG#01
-      "Ry5LRVkjMDIr",         // G.KEY#02+
-      "QEdJQU5HIzAzKg==",     // @GIANG#03*
-      "R0lBTkctS0VZI000IQ==".replace("MDA=", "MDQ="), // GIANG-KEY#04! -> fix clean below
-      "VEhFR0lBTkcjMDUr",     // THEGIANG#05+
-      "QEcuR0lBTkcjMDY=",     // @G.GIANG#06
-      "S0VZKkdJQU5HIzA3",     // KEY*GIANG#07
-      "R0lBTkdfMDgjSUNFIQ==", // GIANG_08#ICE!
-      "QEdJQU5HKjA5Kw==",     // @GIANG*09+
-      "VEhFR0lBTkdfMTAj",     // THEGIANG_10#
-      "QFRIRUdJQU5HKjExIQ==", // @THEGIANG*11!
-      "R0lBTkdfS0VZI1Ey".replace("MTI=", "MTI="),
-      "VEhFRy5LRVkqMTM=",     // THEG.KEY*13
-      "QEtFWV9HSUFORyMxNA==", // @KEY_GIANG#14
-      "RyNLRVkxNSo=",         // G#KEY15*
-      "R0lBTkdfMDYjVklQIQ==", // GIANG_06#VIP!
-      "QFRIRUdJQU5HIzE3Kw==", // @THEGIANG#17+
-      "S0VZLkdpQU5HKjE4".replace("R2lBTkc=", "R0lBTkc="),
-      "VEhFR19LRVkjMTkh",     // THEG_KEY#19!
-      "QEdJQU5HIzIwKk1BWA=="  // @GIANG#20*MAX
-    ];
-
-    // Key riêng gói #003 dùng NHIỀU LẦN (Base64 của "222008")
     const ENCODED_PKG_003_KEY = "MjIyMDA4";
-
     const FB_PROFILE_URL = "https://www.facebook.com/";
-    const USED_VOUCHER_STORAGE_KEY = "giang_used_vouchers_v2";
-    const USED_ORDER_KEY_STORAGE_KEY = "giang_used_order_keys_v2";
+
+    const USERS_DB_KEY = "giang_users_registry_v2";
+    const CURRENT_USER_KEY = "giang_current_user_v2";
+    const ADMIN_KEY = "giang_admin_state_v1";
     const SESSION_TOKEN_KEY = "giang_session_token_v2";
 
     let currentPkg = null;
     let currentDiscountPercent = 0;
 
     function decodeB64(b64) {
-      try {
-        return atob(b64);
-      } catch (e) {
-        return "";
-      }
+      try { return atob(b64); } catch (e) { return ""; }
     }
-
     function encodeB64(str) {
-      try {
-        return btoa(str);
-      } catch (e) {
-        return "";
-      }
+      try { return btoa(str); } catch (e) { return ""; }
     }
-
-    // Chuẩn hóa danh sách 20 key dùng 1 lần chính xác từ chuỗi gốc
-    const SINGLE_USE_KEY_SET_B64 = new Set([
-      encodeB64("KEY_GIANG#01"),
-      encodeB64("G.KEY#02+"),
-      encodeB64("@GIANG#03*"),
-      encodeB64("GIANG-KEY#04!"),
-      encodeB64("THEGIANG#05+"),
-      encodeB64("@G.GIANG#06"),
-      encodeB64("KEY*GIANG#07"),
-      encodeB64("GIANG_08#ICE!"),
-      encodeB64("@GIANG*09+"),
-      encodeB64("THEGIANG_10#"),
-      encodeB64("@THEGIANG*11!"),
-      encodeB64("GIANG_KEY#12"),
-      encodeB64("THEG.KEY*13"),
-      encodeB64("@KEY_GIANG#14"),
-      encodeB64("G#KEY15*"),
-      encodeB64("GIANG_06#VIP!"),
-      encodeB64("@THEGIANG#17+"),
-      encodeB64("KEY.GIANG*18"),
-      encodeB64("THEG_KEY#19!"),
-      encodeB64("@GIANG#20*MAX")
-    ]);
-
     function formatVND(amount) {
       return Math.max(0, Math.round(amount)).toLocaleString("vi-VN") + "đ";
     }
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
 
-    function getUsedItems(storageKey) {
+    function hasPermanentBlueTick() {
+      return true;
+    }
+
+    function getUsersRegistry() {
       try {
-        const raw = localStorage.getItem(storageKey);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
+        const list = JSON.parse(localStorage.getItem(USERS_DB_KEY) || "null");
+        if (Array.isArray(list) && list.length > 0) return list;
+      } catch (e) {}
+      const seed = [
+        {
+          username: "giang_ff",
+          password: encodeB64("222008"),
+          displayName: "Chiến Binh Giang",
+          uid: "#222008",
+          avatar: "./avatar.jpg",
+          status: "active",
+          verified: true
+        }
+      ];
+      localStorage.setItem(USERS_DB_KEY, JSON.stringify(seed));
+      return seed;
+    }
+
+    function saveUsersRegistry(list) {
+      localStorage.setItem(USERS_DB_KEY, JSON.stringify(list));
+    }
+
+    function getActiveUser() {
+      const activeUsername = localStorage.getItem(CURRENT_USER_KEY) || "giang_ff";
+      const list = getUsersRegistry();
+      let found = list.find((u) => u.username.toLowerCase() === activeUsername.toLowerCase());
+      if (!found) {
+        found = list[0];
+        if (found) localStorage.setItem(CURRENT_USER_KEY, found.username);
+      }
+      return found || {
+        username: "giang_ff",
+        password: encodeB64("222008"),
+        displayName: "Chiến Binh Giang",
+        uid: "#222008",
+        avatar: "./avatar.jpg",
+        status: "active",
+        verified: true
+      };
+    }
+
+    function updateActiveUser(patch) {
+      const list = getUsersRegistry();
+      const cur = getActiveUser();
+      const idx = list.findIndex((u) => u.username.toLowerCase() === cur.username.toLowerCase());
+      const nextUser = Object.assign({}, cur, patch, { verified: hasPermanentBlueTick() });
+      if (idx >= 0) {
+        list[idx] = nextUser;
+      } else {
+        list.unshift(nextUser);
+      }
+      saveUsersRegistry(list);
+      localStorage.setItem(CURRENT_USER_KEY, nextUser.username);
+      renderProfileUI();
+      renderAdminUI();
+      renderSavedUsersQuickList();
+    }
+
+    function registerAccount() {
+      const uRaw = document.getElementById("regUsername").value.trim();
+      const nameRaw = document.getElementById("regDisplayName").value.trim();
+      const pRaw = document.getElementById("regPassword").value;
+      const msgEl = document.getElementById("regMsg");
+
+      if (!uRaw || !pRaw) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.";
+        return;
+      }
+
+      const list = getUsersRegistry();
+      if (list.some((u) => u.username.toLowerCase() === uRaw.toLowerCase())) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = "Tên đăng nhập này đã tồn tại, hãy đăng nhập hoặc chọn tên khác.";
+        return;
+      }
+
+      const newAcc = {
+        username: uRaw,
+        password: encodeB64(pRaw),
+        displayName: nameRaw || uRaw,
+        uid: "#" + Math.floor(100000 + Math.random() * 900000),
+        avatar: "./avatar.jpg",
+        status: "active",
+        verified: hasPermanentBlueTick()
+      };
+
+      list.unshift(newAcc);
+      saveUsersRegistry(list);
+      localStorage.setItem(CURRENT_USER_KEY, newAcc.username);
+
+      document.getElementById("regUsername").value = "";
+      document.getElementById("regDisplayName").value = "";
+      document.getElementById("regPassword").value = "";
+
+      msgEl.style.color = "var(--success)";
+      msgEl.textContent = `Tạo nick "${newAcc.username}" thành công! Đã lưu thông tin đăng nhập & mật khẩu.`;
+      renderProfileUI();
+      renderAdminUI();
+      renderSavedUsersQuickList();
+      showToast(`✅ Đã tạo & lưu nick ${newAcc.username}`);
+    }
+
+    function loginAccount(presetUser, presetPass) {
+      const uRaw = (presetUser ?? document.getElementById("loginUsername").value).trim();
+      const pRaw = presetPass ?? document.getElementById("loginPassword").value;
+      const msgEl = document.getElementById("loginMsg");
+
+      if (!uRaw || !pRaw) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = "Nhập tên đăng nhập và mật khẩu để đăng nhập lại.";
+        return;
+      }
+
+      const list = getUsersRegistry();
+      const matched = list.find(
+        (u) => u.username.toLowerCase() === uRaw.toLowerCase() && decodeB64(u.password) === pRaw
+      );
+
+      if (!matched) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = "Sai tên đăng nhập hoặc mật khẩu.";
+        return;
+      }
+
+      localStorage.setItem(CURRENT_USER_KEY, matched.username);
+      msgEl.style.color = "var(--success)";
+      msgEl.textContent = `Đăng nhập thành công nick "${matched.username}"!`;
+      renderProfileUI();
+      renderAdminUI();
+      renderSavedUsersQuickList();
+      showToast(`🔑 Đã đăng nhập nick ${matched.username}`);
+    }
+
+    function logoutAccount() {
+      localStorage.removeItem(CURRENT_USER_KEY);
+      renderProfileUI();
+      renderSavedUsersQuickList();
+      showToast("Đã thoát phiên hiện tại");
+    }
+
+    function renderSavedUsersQuickList() {
+      const box = document.getElementById("savedUsersQuickList");
+      if (!box) return;
+      const list = getUsersRegistry();
+      const active = getActiveUser();
+      if (!list.length) {
+        box.textContent = "Chưa có nick nào được tạo.";
+        return;
+      }
+      box.innerHTML = list.map((u) => {
+        const plainPass = decodeB64(u.password);
+        const isCur = active && active.username.toLowerCase() === u.username.toLowerCase();
+        return `
+          <div class="acc-row">
+            <div>
+              <strong>${u.displayName}</strong> <span class="tick-badge">✓</span>
+              <div style="font-size:11px; color:var(--text-sub);">
+                Nick: <b>${u.username}</b> • Mật khẩu: <b>${plainPass}</b> • ${u.status === "banned" ? "<span style='color:#fca5a5'>Bị Ban</span>" : "<span style='color:#6ee7b7'>Hoạt động</span>"}
+              </div>
+            </div>
+            <button class="btn-ice" onclick="loginAccount('${u.username.replace(/'/g, "\\'")}', '${plainPass.replace(/'/g, "\\'")}')">
+              ${isCur ? "Đang dùng" : "Đăng nhập lại"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderProfileUI() {
+      const p = getActiveUser();
+      document.getElementById("ffDisplayName").textContent = p.displayName;
+      document.getElementById("ffUidText").textContent = `Nick: @${p.username} • UID: ${p.uid} • ${p.status === "banned" ? "Bị Ban" : "Hoạt động"}`;
+      document.getElementById("ffStatStatus").textContent = p.status === "banned" ? "BANNED" : "ACTIVE";
+      document.getElementById("topUserSub").textContent = `${p.displayName} (@${p.username}) • Tích xanh ✓`;
+      if (p.avatar) {
+        document.getElementById("ffAvatarPreview").src = p.avatar;
       }
     }
 
-    function markItemUsed(storageKey, code) {
-      const list = getUsedItems(storageKey);
-      if (!list.includes(code)) {
-        list.push(code);
-        localStorage.setItem(storageKey, JSON.stringify(list));
+    function saveProfileName() {
+      const val = document.getElementById("ffNameInput").value.trim();
+      if (!val) return showToast("Nhập tên hiển thị trước!");
+      updateActiveUser({ displayName: val });
+      document.getElementById("ffNameInput").value = "";
+      showToast("✅ Đã cập nhật tên hồ sơ!");
+    }
+
+    function handleAvatarFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 140;
+          canvas.height = 140;
+          const ctx = canvas.getContext("2d");
+          const size = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, 140, 140);
+          updateActiveUser({ avatar: canvas.toDataURL("image/jpeg", 0.85) });
+          showToast("✅ Đã đổi Avatar từ file ảnh!");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveAvatarFromUrl() {
+      const url = document.getElementById("ffAvtUrl").value.trim();
+      if (!url) return showToast("Dán link ảnh trước!");
+      updateActiveUser({ avatar: url });
+      document.getElementById("ffAvtUrl").value = "";
+      showToast("✅ Đã đổi Avatar từ link!");
+    }
+
+    function getAdminState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(ADMIN_KEY) || "{}");
+        const baseCodes = Array.isArray(parsed.codes) ? parsed.codes.map((c) => Object.assign({
+          kind: "voucher",
+          usage: "multi",
+          pkgScope: "ALL",
+          usedCount: 0,
+          pct: 100
+        }, c)) : [
+          { code: "THEGIANG#8", kind: "voucher", pct: 100, usage: "multi", pkgScope: "ALL", usedCount: 0 },
+          { code: "L99", kind: "key", pct: 100, usage: "multi", pkgScope: "ALL", usedCount: 0 }
+        ];
+        return Object.assign({
+          maint: false,
+          maintMsg: "Hệ thống đang tạm đóng bảo trì, vui lòng quay lại sau.",
+          broadcast: "",
+          codes: baseCodes
+        }, parsed, { codes: baseCodes });
+      } catch (e) {
+        return {
+          maint: false,
+          maintMsg: "",
+          broadcast: "",
+          codes: [
+            { code: "THEGIANG#8", kind: "voucher", pct: 100, usage: "multi", pkgScope: "ALL", usedCount: 0 },
+            { code: "L99", kind: "key", pct: 100, usage: "multi", pkgScope: "ALL", usedCount: 0 }
+          ]
+        };
       }
+    }
+
+    function saveAdminState(next) {
+      localStorage.setItem(ADMIN_KEY, JSON.stringify(next));
+      renderAdminUI();
+    }
+
+    function syncNewItemPct() {
+      const kind = document.getElementById("newItemKind")?.value;
+      const pctSel = document.getElementById("newCodePct");
+      if (kind === "key" && pctSel) {
+        pctSel.value = "100";
+      }
+    }
+
+    function toggleMaintMode(closed) {
+      const st = getAdminState();
+      const reason = document.getElementById("maintReasonInput").value.trim();
+      st.maint = !!closed;
+      if (reason) st.maintMsg = reason;
+      saveAdminState(st);
+      showToast(closed ? "🔒 Đã đóng bảo trì server!" : "🔓 Đã mở lại server!");
+    }
+
+    function sendServerBroadcast() {
+      const st = getAdminState();
+      const msg = document.getElementById("broadcastInput").value.trim();
+      if (!msg) return showToast("Nhập nội dung thông báo!");
+      st.broadcast = msg;
+      saveAdminState(st);
+      showToast("📢 Đã phát thông báo toàn server!");
+    }
+
+    function clearServerBroadcast() {
+      const st = getAdminState();
+      st.broadcast = "";
+      saveAdminState(st);
+      showToast("Đã tắt thông báo toàn server");
+    }
+
+    function copyCodeValue(val) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).catch(() => {});
+      }
+      showToast(`📋 Đã copy: ${val}`);
+    }
+
+    function createAdminCode() {
+      const st = getAdminState();
+      const kind = document.getElementById("newItemKind").value || "voucher";
+      const raw = document.getElementById("newCodeText").value.trim().toUpperCase();
+      const pct = kind === "key" ? 100 : Number(document.getElementById("newCodePct").value || 100);
+      const usage = document.getElementById("newCodeUsage").value || "multi";
+      const pkgScope = document.getElementById("newCodePkgScope").value || "ALL";
+      const qty = Math.max(1, Math.min(20, Number(document.getElementById("newCodeCount")?.value || 1)));
+      const prefix = kind === "key" ? "KEY" : "GIANG";
+
+      const created = [];
+      for (let i = 0; i < qty; i++) {
+        const suffix = qty > 1 && i > 0 ? Math.random().toString(36).slice(2, 4).toUpperCase() : "";
+        const code = raw
+          ? (qty === 1 ? raw : `${raw}${i + 1}`)
+          : (prefix + Math.random().toString(36).slice(2, 6).toUpperCase() + suffix);
+
+        const existingIdx = st.codes.findIndex((x) => x.code.toUpperCase() === code);
+        const item = {
+          code,
+          kind,
+          pct,
+          usage,
+          pkgScope,
+          usedCount: 0
+        };
+        if (existingIdx >= 0) {
+          st.codes[existingIdx] = item;
+        } else {
+          st.codes.unshift(item);
+        }
+        created.push(code);
+      }
+
+      saveAdminState(st);
+      document.getElementById("newCodeText").value = "";
+      if (document.getElementById("newCodeCount")) document.getElementById("newCodeCount").value = "1";
+      showToast(`✅ Đã tạo ${created.length} mã/key: ${created.join(", ")}`);
+    }
+
+    function consumeCodeItem(codeStr) {
+      const st = getAdminState();
+      const idx = st.codes.findIndex((x) => x.code.toUpperCase() === String(codeStr || "").toUpperCase());
+      if (idx < 0) return null;
+      const item = st.codes[idx];
+      if (item.usage === "single" && (item.usedCount || 0) >= 1) {
+        return { expired: true, item };
+      }
+      item.usedCount = (item.usedCount || 0) + 1;
+      st.codes[idx] = item;
+      saveAdminState(st);
+      return { expired: false, item };
+    }
+
+    function removeAdminCode(idx) {
+      const st = getAdminState();
+      st.codes.splice(idx, 1);
+      saveAdminState(st);
+    }
+
+    function renderAdminUI() {
+      const st = getAdminState();
+      document.getElementById("maintScreen").classList.toggle("active", !!st.maint);
+      document.getElementById("maintReasonText").textContent = st.maintMsg || "Hệ thống đang bảo trì.";
+
+      const banner = document.getElementById("serverBanner");
+      if (st.broadcast) {
+        banner.style.display = "block";
+        banner.textContent = "📢 " + st.broadcast;
+      } else {
+        banner.style.display = "none";
+      }
+
+      document.getElementById("adminCodeList").innerHTML = st.codes.length
+        ? st.codes.map((c, i) => {
+            const isSingle = c.usage === "single";
+            const used = c.usedCount || 0;
+            const exhausted = isSingle && used >= 1;
+            const modeLabel = isSingle ? `1 lần (đã dùng ${used}/1)` : `Nhiều lần (đã dùng ${used})`;
+            const typeLabel = c.kind === "key" ? "🔑 Key mở gói" : `🎟️ Mã -${c.pct}%`;
+            const scopeLabel = c.pkgScope && c.pkgScope !== "ALL" ? ` • ${c.pkgScope}` : " • Mọi gói";
+            return `
+              <div class="acc-row">
+                <div>
+                  <b style="color:#fff;">${c.code}</b> • <span>${typeLabel}${scopeLabel}</span>
+                  <div style="font-size:11px; color:${exhausted ? "#fca5a5" : "var(--ice-bright)"}; margin-top:2px;">
+                    ${modeLabel}${exhausted ? " • Đã hết lượt" : " • Khả dụng"}
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn-ghost" onclick="copyCodeValue('${c.code.replace(/'/g, "\\'")}')">Copy</button>
+                  <button class="btn-danger" onclick="removeAdminCode(${i})">Xóa</button>
+                </div>
+              </div>`;
+          }).join("")
+        : "Chưa có key hoặc mã nào được tạo.";
+
+      const users = getUsersRegistry();
+      document.getElementById("managedAccountsList").innerHTML = users.length
+        ? users.map((a) => `
+            <div class="acc-row" style="justify-content:flex-start; gap:12px;">
+              <img src="${a.avatar || "./avatar.jpg"}" alt="AVT" style="width:44px; height:44px; border-radius:12px; object-fit:cover; border:1px solid var(--ice-border); flex-shrink:0;" onerror="this.style.display='none'" />
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:13px; color:#fff;">
+                  <strong>${a.displayName}</strong> <span class="tick-badge">✓</span>
+                </div>
+                <div style="font-size:12px; color:var(--ice-bright); margin-top:3px;">
+                  Tài khoản: <b>${a.username}</b> • Mật khẩu: <b>${decodeB64(a.password)}</b>
+                </div>
+              </div>
+            </div>`).join("")
+        : "Chưa có tài khoản nào được tạo.";
     }
 
     function issueSessionToken(pkgCode) {
-      const token = `${pkgCode}|${Date.now()}|${Math.random().toString(36).slice(2, 9)}`;
-      sessionStorage.setItem(SESSION_TOKEN_KEY, token);
-      return token;
+      sessionStorage.setItem(SESSION_TOKEN_KEY, `${pkgCode}|${Date.now()}`);
     }
-
     function hasValidSessionToken() {
-      const t = sessionStorage.getItem(SESSION_TOKEN_KEY);
-      return typeof t === "string" && t.includes("|");
+      return !!sessionStorage.getItem(SESSION_TOKEN_KEY);
     }
 
     function showScreen(screenId) {
       document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-      const target = document.getElementById(screenId);
-      if (target) target.classList.add("active");
+      const el = document.getElementById(screenId);
+      if (el) el.classList.add("active");
 
-      const backBtn = document.getElementById("backBtn");
-      const searchWrap = document.getElementById("searchWrap");
+      const isHome = screenId === "screen-packages";
+      document.getElementById("backBtn").style.display = isHome ? "none" : "inline-block";
+      document.getElementById("searchWrap").style.display = isHome ? "block" : "none";
 
-      if (screenId === "screen-packages") {
-        backBtn.style.display = "none";
-        searchWrap.style.display = "block";
-      } else {
-        backBtn.style.display = "inline-block";
-        searchWrap.style.display = "none";
-      }
+      document.getElementById("navPkg").classList.toggle("active", screenId === "screen-packages");
+      document.getElementById("navAuth").classList.toggle("active", screenId === "screen-auth");
+      document.getElementById("navProf").classList.toggle("active", screenId === "screen-profile");
+      document.getElementById("navAdm").classList.toggle("active", screenId === "screen-admin");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function switchAuthTab(mode) {
+      document.getElementById("authTabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("authTabReg").classList.toggle("active", mode === "register");
+      document.getElementById("authPanelLogin").classList.toggle("active", mode === "login");
+      document.getElementById("authPanelRegister").classList.toggle("active", mode === "register");
+    }
+
     function handleBackButton() {
-      const onDns = document.getElementById("screen-final-dns").classList.contains("active");
-      const on003 = document.getElementById("screen-final-003").classList.contains("active");
-      if (onDns || on003) {
-        sessionStorage.removeItem(SESSION_TOKEN_KEY);
-      }
       showScreen("screen-packages");
     }
 
     function filterPackages() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const cards = document.querySelectorAll(".pkg-card");
-      let visibleCount = 0;
-
+      let shown = 0;
       cards.forEach((card) => {
-        const code = (card.dataset.code || "").toLowerCase();
-        const name = (card.dataset.name || "").toLowerCase();
-        const match = !q || code.includes(q) || name.includes(q);
+        const match = !q || (card.dataset.code || "").toLowerCase().includes(q) || (card.dataset.name || "").toLowerCase().includes(q);
         card.style.display = match ? "" : "none";
-        if (match) visibleCount++;
+        if (match) shown++;
       });
-
-      document.getElementById("emptySearch").style.display = visibleCount === 0 ? "block" : "none";
+      document.getElementById("emptySearch").style.display = shown === 0 ? "block" : "none";
     }
 
     function selectPackage(code, name, price) {
       currentPkg = { code, name, price };
       currentDiscountPercent = 0;
       issueSessionToken(code);
-
-      document.getElementById("voucherInput").value = "";
-      document.getElementById("voucherStatus").textContent = "";
-      document.getElementById("orderKeyInput").value = "";
-      document.getElementById("orderKeyStatus").textContent = "";
-
       document.getElementById("payPkgLabel").textContent = `${code} • ${name}`;
       document.getElementById("payBasePrice").textContent = formatVND(price);
-
       updatePaymentSummary();
       switchTab("pay");
       showScreen("screen-payment");
@@ -1153,174 +1523,171 @@
 
     function updatePaymentSummary() {
       if (!currentPkg) return;
-      const base = currentPkg.price;
-      const discountAmount = Math.round((base * currentDiscountPercent) / 100);
-      const finalAmount = Math.max(0, base - discountAmount);
-
-      document.getElementById("payDiscountText").textContent =
-        `-${formatVND(discountAmount)} (${currentDiscountPercent}%)`;
-      document.getElementById("payFinalPrice").textContent = formatVND(finalAmount);
-      document.getElementById("qrAmountDisplay").textContent = `Số tiền: ${formatVND(finalAmount)}`;
+      const disc = Math.round((currentPkg.price * currentDiscountPercent) / 100);
+      const finalAmt = Math.max(0, currentPkg.price - disc);
+      document.getElementById("payDiscountText").textContent = `-${formatVND(disc)} (${currentDiscountPercent}%)`;
+      document.getElementById("payFinalPrice").textContent = formatVND(finalAmt);
+      document.getElementById("qrAmountDisplay").textContent = `Số tiền: ${formatVND(finalAmt)}`;
     }
 
-    // Áp dụng mã giảm giá (hỗ trợ THEGIANG#8 dùng nhiều lần + 20 mã dùng 1 lần)
     function applyVoucher() {
       if (!currentPkg) return;
-      const inputEl = document.getElementById("voucherInput");
+      const raw = document.getElementById("voucherInput").value.trim().toUpperCase();
       const statusEl = document.getElementById("voucherStatus");
-      const rawCode = inputEl.value.trim().toUpperCase();
-
-      if (!rawCode) {
+      if (!raw) {
         statusEl.style.color = "var(--danger)";
         statusEl.textContent = "Vui lòng nhập mã giảm giá.";
         return;
       }
+      const st = getAdminState();
+      const found = st.codes.find((x) => x.code.toUpperCase() === raw);
 
-      const encoded = encodeB64(rawCode);
+      if (found) {
+        if (found.pkgScope && found.pkgScope !== "ALL" && found.pkgScope !== currentPkg.code) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = `Mã này chỉ áp dụng cho gói ${found.pkgScope}.`;
+          return;
+        }
+        if (found.usage === "single" && (found.usedCount || 0) >= 1) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = "Mã giảm giá này chỉ dùng 1 lần và đã được sử dụng.";
+          return;
+        }
+        const res = consumeCodeItem(found.code);
+        if (!res || res.expired) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = "Mã giảm giá đã hết lượt sử dụng.";
+          return;
+        }
+        currentDiscountPercent = Number(found.pct || 0);
+        updatePaymentSummary();
+        if (currentDiscountPercent >= 100) {
+          statusEl.style.color = "var(--success)";
+          statusEl.textContent = "Áp mã 100% thành công! Đang chuyển tới trang đích...";
+          setTimeout(() => enterPackageDestination(false), 250);
+        } else {
+          statusEl.style.color = "var(--success)";
+          statusEl.textContent = `Áp mã giảm ${currentDiscountPercent}% thành công!`;
+        }
+        return;
+      }
 
-      // 1. Kiểm tra mã 100% dùng nhiều lần (THEGIANG#8)
-      if (encoded === MULTI_USE_VOUCHER_B64) {
+      if (encodeB64(raw) === MULTI_USE_VOUCHER_B64) {
         currentDiscountPercent = 100;
         updatePaymentSummary();
         statusEl.style.color = "var(--success)";
-        statusEl.textContent = "Áp mã 100% thành công! Đang chuyển tới cài đặt cấu hình...";
-        setTimeout(() => {
-          enterPackageDestination(false);
-        }, 300);
+        statusEl.textContent = "Áp mã 100% thành công! Đang chuyển tới trang đích...";
+        setTimeout(() => enterPackageDestination(false), 250);
         return;
       }
 
-      // 2. Kiểm tra danh sách 20 mã dùng 1 lần
-      const percent = SINGLE_USE_VOUCHERS_B64[encoded];
-      if (!percent) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Mã giảm giá không hợp lệ.";
-        return;
-      }
-
-      const usedList = getUsedItems(USED_VOUCHER_STORAGE_KEY);
-      if (usedList.includes(rawCode)) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Mã giảm giá này đã được sử dụng.";
-        return;
-      }
-
-      markItemUsed(USED_VOUCHER_STORAGE_KEY, rawCode);
-      currentDiscountPercent = percent;
-      updatePaymentSummary();
-
-      if (percent >= 100) {
-        statusEl.style.color = "var(--success)";
-        statusEl.textContent = "Áp mã 100% thành công! Đang chuyển tới cài đặt cấu hình...";
-        setTimeout(() => {
-          enterPackageDestination(false);
-        }, 300);
-      } else {
-        statusEl.style.color = "var(--success)";
-        statusEl.textContent = `Áp mã giảm ${percent}% thành công! Số tiền đã cập nhật dưới mã QR.`;
-      }
+      statusEl.style.color = "var(--danger)";
+      statusEl.textContent = "Mã giảm giá không hợp lệ.";
     }
 
-    // Áp dụng Key nhận hàng cho gói #001 & #002 (L99 dùng nhiều lần + 20 key dùng 1 lần)
     function applyOrderKey() {
       if (!currentPkg) return;
-      const inputEl = document.getElementById("orderKeyInput");
+      const raw = document.getElementById("orderKeyInput").value.trim().toUpperCase();
       const statusEl = document.getElementById("orderKeyStatus");
-      const rawKey = inputEl.value.trim().toUpperCase();
-
-      if (!rawKey) {
+      if (!raw) {
         statusEl.style.color = "var(--danger)";
         statusEl.textContent = "Vui lòng nhập key nhận hàng.";
         return;
       }
+      const st = getAdminState();
+      const foundKey = st.codes.find((x) => x.code.toUpperCase() === raw);
 
-      const encoded = encodeB64(rawKey);
-
-      // 1. Key ngoại lệ dùng nhiều lần: L99
-      if (encoded === MULTI_USE_ORDER_KEY_B64) {
+      if (foundKey) {
+        if (foundKey.pkgScope && foundKey.pkgScope !== "ALL" && foundKey.pkgScope !== currentPkg.code) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = `Key này chỉ mở cho gói ${foundKey.pkgScope}.`;
+          return;
+        }
+        if (foundKey.usage === "single" && (foundKey.usedCount || 0) >= 1) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = "Key này chỉ dùng 1 lần và đã được sử dụng.";
+          return;
+        }
+        const res = consumeCodeItem(foundKey.code);
+        if (!res || res.expired) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = "Key này đã hết lượt sử dụng.";
+          return;
+        }
+        currentDiscountPercent = 100;
+        updatePaymentSummary();
         statusEl.style.color = "var(--success)";
-        statusEl.textContent = "Xác nhận key thành công! Đang mở trang cấu hình...";
-        setTimeout(() => {
-          enterPackageDestination(false);
-        }, 250);
+        statusEl.textContent = "Xác nhận key thành công! Đang mở trang đích...";
+        setTimeout(() => enterPackageDestination(false), 250);
         return;
       }
 
-      // 2. 20 Key dùng 1 lần
-      if (!SINGLE_USE_KEY_SET_B64.has(encoded)) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Key nhận hàng không hợp lệ.";
+      if (encodeB64(raw) === MULTI_USE_ORDER_KEY_B64 || raw === "L99") {
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = "Xác nhận key thành công! Đang mở trang đích...";
+        setTimeout(() => enterPackageDestination(false), 250);
         return;
       }
 
-      const usedKeys = getUsedItems(USED_ORDER_KEY_STORAGE_KEY);
-      if (usedKeys.includes(rawKey)) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Key nhận hàng này đã được sử dụng.";
-        return;
-      }
-
-      markItemUsed(USED_ORDER_KEY_STORAGE_KEY, rawKey);
-      statusEl.style.color = "var(--success)";
-      statusEl.textContent = "Xác nhận key thành công! Đang mở trang cấu hình...";
-      setTimeout(() => {
-        enterPackageDestination(false);
-      }, 250);
+      statusEl.style.color = "var(--danger)";
+      statusEl.textContent = "Key nhận hàng không hợp lệ.";
     }
 
-    // Nhận gói #003 bằng key 222008 (dùng nhiều lần)
     function redeemPkg003WithKey() {
-      const inputEl = document.getElementById("pkg003KeyInput");
+      const entered = document.getElementById("pkg003KeyInput").value.trim();
       const msgEl = document.getElementById("pkg003Msg");
-      const enteredKey = inputEl.value.trim();
-      const validKey = decodeB64(ENCODED_PKG_003_KEY);
+      const upper = entered.toUpperCase();
+      const st = getAdminState();
+      const customKey = st.codes.find(
+        (x) => x.code.toUpperCase() === upper && (x.pkgScope === "ALL" || x.pkgScope === "#003")
+      );
 
-      if (enteredKey !== validKey) {
-        msgEl.style.color = "var(--danger)";
-        msgEl.textContent = "Key gói #003 không chính xác.";
+      if (customKey) {
+        if (customKey.usage === "single" && (customKey.usedCount || 0) >= 1) {
+          msgEl.style.color = "var(--danger)";
+          msgEl.textContent = "Key này chỉ dùng 1 lần và đã được sử dụng.";
+          return;
+        }
+        const res = consumeCodeItem(customKey.code);
+        if (!res || res.expired) {
+          msgEl.style.color = "var(--danger)";
+          msgEl.textContent = "Key này đã hết lượt sử dụng.";
+          return;
+        }
+        currentPkg = { code: "#003", name: "Gói miễn phí #003", price: 0 };
+        msgEl.style.color = "var(--success)";
+        msgEl.textContent = "Xác nhận key thành công! Đang mở gói #003...";
+        setTimeout(() => enterPackageDestination(true), 250);
         return;
       }
 
-      currentPkg = {
-        code: "#003",
-        name: "Gói miễn phí #003",
-        price: 0
-      };
-      inputEl.value = "";
+      if (entered !== decodeB64(ENCODED_PKG_003_KEY)) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = "Key gói #003 không chính xác (nhập 222008 hoặc key do admin tạo).";
+        return;
+      }
+      currentPkg = { code: "#003", name: "Gói miễn phí #003", price: 0 };
       msgEl.style.color = "var(--success)";
       msgEl.textContent = "Xác nhận key thành công! Đang mở gói #003...";
-
-      setTimeout(() => {
-        enterPackageDestination(true);
-      }, 250);
+      setTimeout(() => enterPackageDestination(true), 250);
     }
 
-    function enterPackageDestination(autoOpenTarget) {
+    function enterPackageDestination(autoOpen) {
       if (!currentPkg) return;
       issueSessionToken(currentPkg.code);
-
       if (currentPkg.code === "#003") {
         showScreen("screen-final-003");
-        if (autoOpenTarget) {
-          triggerPackageTarget();
-        }
+        if (autoOpen) triggerPackageTarget();
       } else {
         document.getElementById("dnsPkgBadge").textContent = `✅ GÓI ${currentPkg.code}`;
         showScreen("screen-final-dns");
       }
     }
 
-    // Bấm vào nút "Tải về Hồ sơ cấu hình" (hoặc banner gói #003) -> tự động truy cập link đích luôn
     function triggerPackageTarget() {
-      if (!hasValidSessionToken() || !currentPkg) {
-        showScreen("screen-packages");
-        return;
-      }
-      const b64Target = ENCODED_TARGETS[currentPkg.code] || ENCODED_TARGETS["#001"];
-      const url = decodeB64(b64Target);
-      if (url) {
-        window.location.href = url;
-      }
+      if (!hasValidSessionToken() || !currentPkg) return showScreen("screen-packages");
+      const url = decodeB64(ENCODED_TARGETS[currentPkg.code] || ENCODED_TARGETS["#001"]);
+      if (url) window.location.href = url;
     }
 
     function switchTab(tab) {
@@ -1334,21 +1701,11 @@
       window.open(FB_PROFILE_URL, "_blank", "noopener,noreferrer");
     }
 
-    // Chống chia sẻ link trực tiếp tới màn hình đích
-    window.addEventListener("hashchange", () => {
-      if (window.location.hash.includes("final") && !hasValidSessionToken()) {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-        showScreen("screen-packages");
-      }
-    });
-
     window.addEventListener("DOMContentLoaded", () => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.has("share") || params.has("final") || window.location.hash.includes("final")) {
-        sessionStorage.removeItem(SESSION_TOKEN_KEY);
-        history.replaceState(null, "", window.location.pathname);
-        showScreen("screen-packages");
-      }
+      getUsersRegistry();
+      renderProfileUI();
+      renderAdminUI();
+      renderSavedUsersQuickList();
     });
   </script>
 </body>
