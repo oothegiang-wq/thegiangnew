@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nguyễn Thế Giang</title>
+<title>Nguyễn Thế Giang v25</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,sans-serif;background:#090e1a;color:#f1f5f9;font-size:14px;line-height:1.4;padding-bottom:70px}
@@ -14,8 +14,8 @@ button,input,select{font:inherit;color:inherit}
 .me-top{display:inline-flex;align-items:center;gap:6px;background:#152038;border:1px solid #2b3f66;border-radius:99px;padding:2px 8px 2px 3px;cursor:pointer;max-width:165px}
 .me-top .avt{width:26px;height:26px}
 .me-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gold-name{color:#fbbf24!important;text-shadow:0 0 10px rgba(251,191,36,.55),0 0 2px rgba(245,158,11,.8);font-weight:800!important}
-.tick{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:10px;margin-left:3px;vertical-align:middle}
+.gold-name{color:#fbbf24!important;-webkit-text-fill-color:#fbbf24!important;text-shadow:0 0 12px rgba(251,191,36,.75),0 0 3px rgba(245,158,11,.95);font-weight:900!important;letter-spacing:.2px}
+.tick{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;width:16px;height:16px;min-width:16px;border-radius:50%;background:#1d9bf0!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;font-size:10px;font-weight:900;line-height:1;margin-left:4px;vertical-align:middle;box-shadow:0 0 8px rgba(29,155,240,.65)}
 .role{font-size:11px;padding:2px 7px;border-radius:99px;background:#1e293b;color:#93c5fd;font-weight:700}
 .banner{background:#1d4ed8;padding:7px 12px;text-align:center;font-weight:700;font-size:13px;display:none}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#0b1120;border-bottom:1px solid #1e293b}
@@ -110,6 +110,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
 </nav>
 
 <main class="wrap">
+  <!-- PACKAGES -->
   <section id="s-pkg" class="sec on">
     <div id="pkgGrid" class="grid"></div>
     <div id="feedCard" class="card" style="margin-top:12px;display:none">
@@ -118,6 +119,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
     </div>
   </section>
 
+  <!-- DEPOSIT -->
   <section id="s-dep" class="sec">
     <div class="grid">
       <div class="card">
@@ -143,6 +145,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
     </div>
   </section>
 
+  <!-- WHEEL -->
   <section id="s-wheel" class="sec">
     <div class="grid">
       <div class="card" style="text-align:center">
@@ -157,6 +160,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
     </div>
   </section>
 
+  <!-- MINI-GAME -->
   <section id="s-game" class="sec">
     <div class="grid">
       <div class="card" style="text-align:center">
@@ -177,6 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
     </div>
   </section>
 
+  <!-- PROFILE -->
   <section id="s-prof" class="sec">
     <div class="grid">
       <div class="card" id="profCard">Vui lòng đăng nhập.</div>
@@ -193,6 +198,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
     </div>
   </section>
 
+  <!-- SUPREME ADMIN -->
   <section id="s-adm" class="sec">
     <div class="grid">
       <div class="card">
@@ -220,7 +226,12 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;borde
           <button class="btn y sm" onclick="giveGoldNameToUser()">✨ Tặng Tên Vàng</button>
           <button class="btn p sm" onclick="setRole('near_supreme')">Quản Trị Gần Tối Cao</button>
           <button class="btn sm" onclick="setRole('vice_admin')">Phó QT</button>
-          <button class="btn o sm" onclick="setRole('tri_admin')">Tam QT</button>
+          <button class="btn o sm" onclick="setR
+```[span_1](start_span)[span_1](end_span)
+
+### Đoạn 2/5
+```html
+ole('tri_admin')">Tam QT</button>
           <button class="btn r sm" onclick="setRole('member')">Tước Danh Hiệu</button>
         </div>
       </div>
@@ -477,12 +488,55 @@ const isSup=u=>{
   return raw===SUP_U || nKey(raw)===SUP_U || nKey(S.me)===SUP_U || u.role==="supreme";
 };
 const canSeeFeed=u=>!!u && (isSup(u) || u.role==="near_supreme");
-function meObj(){
+function resolveMeKey(){
   if(!S.me)return null;
-  if(nKey(S.me)===SUP_U && !S.users[SUP_U]){
+  if(S.users[S.me])return S.me;
+  const nk=nKey(S.me);
+  if(S.users[nk])return nk;
+  const found=Object.keys(S.users||{}).find(k=>nKey(S.users[k]?.username||k)===nk);
+  return found||nk;
+}
+function getLocalPerks(key){
+  try{
+    const all=JSON.parse(localStorage.getItem("tg_perks_v24")||"{}");
+    const k=nKey(key||S.me||"");
+    return (k && all[k]) ? all[k] : {};
+  }catch(_){return {};}
+}
+function saveLocalPerk(key, patch){
+  try{
+    const k=nKey(key||S.me||"");
+    if(!k)return;
+    const all=JSON.parse(localStorage.getItem("tg_perks_v24")||"{}");
+    const cur=all[k]||{pkgs:{}};
+    if(patch.pkgs)cur.pkgs=Object.assign({},cur.pkgs||{},patch.pkgs);
+    Object.assign(cur,patch);
+    if(patch.pkgs)cur.pkgs=Object.assign({},cur.pkgs||{},patch.pkgs);
+    all[k]=cur;
+    localStorage.setItem("tg_perks_v24",JSON.stringify(all));
+  }catch(_){}
+}
+func
+```[span_2](start_span)[span_2](end_span)
+
+### Đoạn 3/5
+```javascript
+tion meObj(){
+  if(!S.me)return null;
+  const k=resolveMeKey();
+  const lp=getLocalPerks(k||S.me);
+  if(k && S.users[k]){
+    const base=S.users[k];
+    return Object.assign({},base,{
+      tick: !!(base.tick||base.verified||base.hasTick||lp.tick||(base.pkgs&&base.pkgs["002#"])||(lp.pkgs&&lp.pkgs["002#"])),
+      goldName: !!(base.goldName||lp.goldName||(base.pkgs&&base.pkgs["005#"])||(lp.pkgs&&lp.pkgs["005#"])),
+      pkgs: Object.assign({},lp.pkgs||{},base.pkgs||{})
+    });
+  }
+  if(nKey(S.me)===SUP_U){
     return {username:SUP_U,password:SUP_P,displayName:"Nguyễn Thế Giang Tối Cao",avatar:AVT,role:"supreme",tick:true,vnd:999999000,gold:999999,gameXu:999999,status:"active",pkgs:{"001#":true,"002#":true,"003#":true,"004#":true},skins:["s0","s1","s2","s3"],eqSkin:"s2"};
   }
-  return S.users[S.me]||null;
+  return Object.assign({username:S.me,displayName:S.me,avatar:AVT,role:"member",vnd:0,gold:0,gameXu:0,status:"active",pkgs:{}},lp);
 }
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3000)}
 function log(t){db.ref("feed").push({t,ts:Date.now()})}
@@ -515,9 +569,19 @@ async function ensureSupremeRecord(){
   if(fresh.exists())S.users[SUP_U]=fresh.val();
 }
 
+let _rafRender=0;
+function scheduleRender(){
+  if(_rafRender)return;
+  _rafRender=requestAnimationFrame(()=>{
+    _rafRender=0;
+    render();
+  });
+}
+
+// Boot Supreme & Listeners
 ensureSupremeRecord();
-["users","deps","codes","keys","apps","gifts","gpkts"].forEach(k=>db.ref(k).on("value",s=>{S[k]=s.val()||{};render()}));
-db.ref("cfg").on("value",s=>{const v=s.val()||{};S.cfg={maint:!!v.maint,maintMsg:v.maintMsg||"Web đang bảo trì!",bc:v.bc||"",priv:v.priv||DEF_PRIV,wheel:v.wheel||DEF_WHEEL};render()});
+["users","deps","codes","keys","apps","gifts","gpkts"].forEach(k=>db.ref(k).on("value",s=>{S[k]=s.val()||{};scheduleRender()}));
+db.ref("cfg").on("value",s=>{const v=s.val()||{};S.cfg={maint:!!v.maint,maintMsg:v.maintMsg||"Web đang bảo trì!",bc:v.bc||"",priv:v.priv||DEF_PRIV,wheel:v.wheel||DEF_WHEEL};scheduleRender()});
 function renderFeed(){
   const u=meObj(),ok=canSeeFeed(u);
   if($("feedCard"))$("feedCard").style.display=ok?"block":"none";
@@ -527,6 +591,7 @@ function renderFeed(){
 }
 db.ref("feed").limitToLast(15).on("value",s=>{S.feed=s.val()||{};renderFeed()});
 
+// Auth & Navigation
 function openAuth(m){aMode=m;$("authTitle").textContent=m==="login"?"Đăng Nhập":"Đăng Ký";$("aName").style.display=m==="register"?"block":"none";$("authMod").classList.add("on")}
 function switchAuth(){openAuth(aMode==="login"?"register":"login")}
 function closeMod(id){$(id).classList.remove("on")}
@@ -571,9 +636,10 @@ async function submitAuth(){
 }
 function logout(){S.me=null;localStorage.removeItem("tg_u");goTab("pkg");toast("Đã đăng xuất");render()}
 
+// Main Render
 function render(){
   const u=meObj();
-  if(u&&u.status==="banned"&&!isSup(u)){logout();return toast("🚫 Bạn đã bị Ban vĩnh viễn!")}
+  if(u&&u.status==="banned"&&!isSup(u)&&Object.keys(S.users||{}).length>0){logout();return toast("🚫 Bạn đã bị Ban vĩnh viễn!")}
   $("maintScreen").classList.toggle("on",S.cfg.maint&&!isSup(u));
   $("maintMsg").textContent=S.cfg.maintMsg;
   $("banner").style.display=S.cfg.bc?"block":"none";
@@ -637,6 +703,7 @@ function render(){
   if(sup)renderAdmin();
 }
 
+// Packages & Codes
 function clickPkg(code){
   const u=meObj();if(!u)return openAuth("login");
   if(u.status==="game_only"&&!isSup(u))return toast("🎮 Tài khoản bị Ban Hạn Chế: chỉ được chơi game!");
@@ -669,17 +736,51 @@ function calcBuy(){
     ?`Cần trả: <strong>${fmt(v)}đ</strong> • Số dư: <strong>${fmt(u.vnd)}đ</strong>${u.vnd<v?` <span style="color:#fca5a5">(Thiếu ${fmt(v-u.vnd)}đ)</span>`:""}`
     :`Cần trả: <strong>${g} Xu Vàng</strong> • Số dư: <strong>${fmt(u.gold)} Xu Vàng</strong>${u.gold<g?` <span style="color:#fca5a5">(Thiếu ${g-u.gold} Xu)</span>`:""}`;
 }
+function triggerDirectUrl(targetUrl){
+  if(!targetUrl)return;
+  try{
+    const w=window.open(targetUrl,"_blank","noopener,noreferrer");
+    if(w && !w.closed){
+      w.focus();
+      return;
+    }
+  }catch(_){}
+  try{
+    const a=document.createElement("a");
+    a.href=targetUrl;
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }catch(_){}
+  try{
+    window.location.assign(targetUrl);
+  }catch(_){
+    window.location.href=targetUrl;
+  }
+}
+
 async function confirmBuy(){
   const u=meObj();if(!u||!curPkg)return;
+  const pkgToBuy=curPkg;
   const v=finalVnd(),g=Math.ceil(v/1000),m=$("buyPay").value;
   if(v>0){
     if(m==="vnd"){
       if((Number(u.vnd)||0)<v)return toast("Không đủ Tiền VNĐ!");
+    }else{
+      if((Number(u.gold)||0)<g)return toast("Không đủ Xu Vàng!");
+    }
+  }
+  if(pkgToBuy.url){
+    triggerDirectUrl(pkgToBuy.url);
+  }
+  if(v>0){
+    if(m==="vnd"){
       const nv=(Number(u.vnd)||0)-v;
       if(S.users[S.me])S.users[S.me].vnd=nv;
       await db.ref(`users/${S.me}/vnd`).set(nv);
     }else{
-      if((Number(u.gold)||0)<g)return toast("Không đủ Xu Vàng!");
       const ng=(Number(u.gold)||0)-g;
       if(S.users[S.me])S.users[S.me].gold=ng;
       await db.ref(`users/${S.me}/gold`).set(ng);
@@ -690,33 +791,68 @@ async function confirmBuy(){
     await db.ref(`codes/${disc.c}/uses`).transaction(x=>Math.max(0,(Number(x)||1)-1));
   }
   closeMod("buyMod");
-  await grantPkg(curPkg);
+  await grantPkg(pkgToBuy);
+}
+function openTargetUrl(targetUrl, pkgCode){
+  if(!targetUrl)return;
+  showBigAlert(
+    "🚀",
+    `ĐÃ MỞ GÓI ${esc(pkgCode||"")}`,
+    `Liên kết đích: <a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:800;word-break:break-all">${esc(targetUrl)}</a><br><br><button class="btn g" style="width:100%;margin-top:4px" onclick="window.open('${esc(targetUrl)}','_blank'
+```[span_3](start_span)[span_3](end_span)
+
+### Đoạn 4/5
+```javascript
+,'noopener,noreferrer');location.assign('${esc(targetUrl)}')">👉 Mở Link Đích Ngay</button>`
+  );
+  try{
+    const w=window.open(targetUrl,"_blank","noopener,noreferrer");
+    if(!w || w.closed){
+      const a=document.createElement("a");
+      a.href=targetUrl;a.target="_blank";a.rel="noopener noreferrer";
+      document.body.appendChild(a);a.click();a.remove();
+    }
+  }catch(_){}
+  setTimeout(()=>{
+    try{location.assign(targetUrl)}catch(_){location.href=targetUrl}
+  },450);
 }
 async function grantPkg(p){
-  const u=meObj();if(!u)return;
+  const meK=resolveMeKey()||S.me;const u=meObj();if(!u)return;
   const isTickPkg=(p.code==="002#");
-  if(S.users[S.me]){
-    S.users[S.me].pkgs=Object.assign({},S.users[S.me].pkgs||{},{[p.code]:true});
+  saveLocalPerk(meK,{
+    pkgs:{[p.code]:true},
+    tick:isTickPkg?true:undefined,
+    verified:isTickPkg?true:undefined,
+    hasTick:isTickPkg?true:undefined,
+    goldName:(p.code==="005#")?true:undefined
+  });
+  if(S.users[meK]){
+    S.users[meK].pkgs=Object.assign({},S.users[meK].pkgs||{},{[p.code]:true});
     if(isTickPkg){
-      S.users[S.me].tick=true;
-      S.users[S.me].verified=true;
-      S.users[S.me].hasTick=true;
+      S.users[meK].tick=true;
+      S.users[meK].verified=true;
+      S.users[meK].hasTick=true;
+    }
+    if(p.code==="005#"){
+      S.users[meK].goldName=true;
     }
   }
-  await db.ref(`users/${S.me}/pkgs/${p.code}`).set(true);
+  await db.ref(`users/${meK}/pkgs/${p.code}`).set(true);
   if(isTickPkg){
-    await db.ref(`users/${S.me}`).update({tick:true,verified:true,hasTick:true});
+    if(S.users[meK]){S.users[meK].tick=true;S.users[meK].verified=true;S.users[meK].hasTick=true;}
     if(typeof updateSpinUi==="function")updateSpinUi();
     render();
     showBigAlert("🔵","CHÚC MỪNG SỞ HỮU TÍCH XANH QUYỀN LỰC!","Tài khoản của bạn đã chính thức lên <b>Tích Xanh ✓</b> và nhận <b>50 lượt quay miễn phí/ngày</b>!");
     toast("Bạn đã nhận tích xanh quyền lực");
+    db.ref(`users/${meK}`).update({tick:true,verified:true,hasTick:true}).catch(()=>{});
     log(`💎 ${u.displayName} vừa mua và lên Tích Xanh Quyền Lực!`);
   }else if(p.code==="005#"){
-    if(S.users[S.me])S.users[S.me].goldName=true;
-    await db.ref(`users/${S.me}/goldName`).set(true);
+    if(S.users[meK]){S.users[meK].goldName=true;S.users[meK].pkgs=Object.assign({},S.users[meK].pkgs||{},{"005#":true});}
     render();
     showBigAlert("✨","CHÚC MỪNG SỞ HỮU TÊN MÀU VÀNG XỊN!","Gói <b>005#</b> đã kích hoạt: Tên của bạn đã đổi sang <b class=\"gold-name\">Màu Vàng Xịn</b> và được <b>tăng 20% giá trị nạp</b>!");
     toast("✨ Đã đổi màu tên sang màu vàng xịn!");
+    db.ref(`users/${meK}`).update({goldName:true,"pkgs/005#":true}).catch(()=>{});
     log(`✨ ${u.displayName} vừa mở gói 005# Đổi Màu Tên Vàng Xịn!`);
   }else if(p.code==="001#"){
     log(`🎁 ${u.displayName} mở gói 001#.`);
@@ -756,13 +892,7 @@ h1{font-size:30px;line-height:1.2;font-weight:900;color:#e0f2fe;text-shadow:0 0 
     }
   }else if(p.url){
     log(`🚀 ${u.displayName} mở gói ${p.code}.`);
-    const w=window.open(p.url,"_blank","noopener,noreferrer");
-    if(!w || w.closed){
-      const a=document.createElement("a");
-      a.href=p.url;a.target="_blank";a.rel="noopener noreferrer";
-      document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>{if(document.visibilityState==="visible")location.assign(p.url)},250);
-    }
+    openTargetUrl(p.url, p.code);
   }
 }
 
@@ -774,7 +904,7 @@ function normPkgCode(raw){
   return m ? (m[0]+"#") : s;
 }
 async function redeemCode(){
-  const u=meObj();if(!u)return;
+  const meK=resolveMeKey()||S.me;const u=meObj();if(!u)return;
   if(u.status==="game_only"&&!isSup(u))return toast("🎮 Tài khoản chỉ được chơi game!");
   const rawC=$("redeemInp").value.trim().toUpperCase();
   const c=rawC.replace(/\s+/g,"");
@@ -788,14 +918,14 @@ async function redeemCode(){
   const kind=String(obj.kind||"").trim().toLowerCase();
   if(kind==="vnd"){
     const nextV=(Number(u.vnd)||0)+Number(obj.val||0);
-    if(S.users[S.me])S.users[S.me].vnd=nextV;
-    await db.ref(`users/${S.me}/vnd`).set(nextV);
+    if(S.users[meK])S.users[meK].vnd=nextV;
+    await db.ref(`users/${meK}/vnd`).set(nextV);
     render();
     toast(`+${fmt(obj.val)}đ!`);
   }else if(kind==="gold"){
     const nextG=(Number(u.gold)||0)+Number(obj.val||0);
-    if(S.users[S.me])S.users[S.me].gold=nextG;
-    await db.ref(`users/${S.me}/gold`).set(nextG);
+    if(S.users[meK])S.users[meK].gold=nextG;
+    await db.ref(`users/${meK}/gold`).set(nextG);
     render();
     toast(`+${fmt(obj.val)} Xu Vàng!`);
   }else if(kind==="pkg" || kind==="package"){
@@ -803,14 +933,14 @@ async function redeemCode(){
     const p=PKGS.find(x=>x.code===targetCode);
     if(p){await grantPkg(p)}
     else if(targetCode==="TICK"){
-      if(S.users[S.me])Object.assign(S.users[S.me],{tick:true,verified:true,hasTick:true});
-      await db.ref(`users/${S.me}`).update({tick:true,verified:true,hasTick:true});
+      if(S.users[meK])Object.assign(S.users[meK],{tick:true,verified:true,hasTick:true});
+      await db.ref(`users/${meK}`).update({tick:true,verified:true,hasTick:true});
       render();
       showBigAlert("🔵","CHÚC MỪNG SỞ HỮU TÍCH XANH QUYỀN LỰC!","Tài khoản của bạn đã chính thức lên <b>Tích Xanh ✓</b> và nhận <b>50 lượt quay miễn phí/ngày</b>!");
       toast("Bạn đã nhận tích xanh quyền lực");
     }else if(targetCode==="GOLDNAME"){
-      if(S.users[S.me])Object.assign(S.users[S.me],{goldName:true,pkgs:Object.assign({},S.users[S.me].pkgs||{}, {"005#":true})});
-      await db.ref(`users/${S.me}`).update({goldName:true,"pkgs/005#":true});
+      if(S.users[meK])Object.assign(S.users[meK],{goldName:true,pkgs:Object.assign({},S.users[meK].pkgs||{}, {"005#":true})});
+      await db.ref(`users/${meK}`).update({goldName:true,"pkgs/005#":true});
       render();
       showBigAlert("✨","CHÚC MỪNG SỞ HỮU TÊN MÀU VÀNG XỊN!","Gói <b>005#</b> đã kích hoạt: Tên của bạn đã đổi sang <b class=\"gold-name\">Màu Vàng Xịn</b> và được <b>tăng 20% giá trị nạp</b>!");
       toast("✨ Đã đổi màu tên sang màu vàng xịn!");
@@ -818,14 +948,14 @@ async function redeemCode(){
       toast("Không tìm thấy gói tương ứng với code!");
     }
   }else if(kind==="tick"){
-    if(S.users[S.me])Object.assign(S.users[S.me],{tick:true,verified:true,hasTick:true});
-    await db.ref(`users/${S.me}`).update({tick:true,verified:true,hasTick:true});
+    if(S.users[meK])Object.assign(S.users[meK],{tick:true,verified:true,hasTick:true});
+    await db.ref(`users/${meK}`).update({tick:true,verified:true,hasTick:true});
     render();
     showBigAlert("🔵","CHÚC MỪNG SỞ HỮU TÍCH XANH QUYỀN LỰC!","Tài khoản của bạn đã chính thức lên <b>Tích Xanh ✓</b> và nhận <b>50 lượt quay miễn phí/ngày</b>!");
     toast("Bạn đã nhận tích xanh quyền lực");
   }else if(kind==="goldname"){
-    if(S.users[S.me])Object.assign(S.users[S.me],{goldName:true,pkgs:Object.assign({},S.users[S.me].pkgs||{}, {"005#":true})});
-    await db.ref(`users/${S.me}`).update({goldName:true,"pkgs/005#":true});
+    if(S.users[meK])Object.assign(S.users[meK],{goldName:true,pkgs:Object.assign({},S.users[meK].pkgs||{}, {"005#":true})});
+    await db.ref(`users/${meK}`).update({goldName:true,"pkgs/005#":true});
     render();
     showBigAlert("✨","CHÚC MỪNG SỞ HỮU TÊN MÀU VÀNG XỊN!","Gói <b>005#</b> đã kích hoạt: Tên của bạn đã đổi sang <b class=\"gold-name\">Màu Vàng Xịn</b> và được <b>tăng 20% giá trị nạp</b>!");
     toast("✨ Đã đổi màu tên sang màu vàng xịn!");
@@ -834,6 +964,7 @@ async function redeemCode(){
   }
 }
 
+// Deposit QR
 async function sendDeposit(){
   const u=meObj();if(!u)return openAuth("login");
   if(u.status==="game_only"&&!isSup(u))return toast("🎮 Tài khoản chỉ được chơi game!");
@@ -864,6 +995,7 @@ async function actDep(id,ok){
   }
 }
 
+// Wheel (6 slots, default 99.8% miss)
 function drawWheel(){
   const c=$("wCan");if(!c)return;const ctx=c.getContext("2d"),segs=S.cfg.wheel||DEF_WHEEL,arc=Math.PI*2/segs.length,r=c.width/2;
   ctx.clearRect(0,0,c.width,c.height);
@@ -934,12 +1066,18 @@ async function winWheel(w,td,nextUsed){
   else toast("😅 "+w.label);
 }
 
+// Mini-Game (Xu Game ONLY for skins)
 let gRun=false,lane=1,obs=[],score=0,frm=0;
 function tapLane(){if(gRun)lane=(lane+1)%3}
 $("gCan").onclick=tapLane;
 function startGame(){
   const u=meObj();if(!u)return openAuth("login");if(gRun)return;
-  gRun=true;lane=1;obs=[];score=0;frm=0;$("gStartBtn").disabled=true;loopGame();
+  gRun=true;lane=1;obs=[];score=
+```[span_4](start_span)[span_4](end_span)
+
+### Đoạn 5/5
+```javascript
+0;frm=0;$("gStartBtn").disabled=true;loopGame();
 }
 function loopGame(){
   if(!gRun)return;
@@ -973,6 +1111,7 @@ async function buySkin(id){
 }
 async function eqSkin(id){await db.ref(`users/${S.me}/eqSkin`).set(id)}
 
+// Profile Avatar (compressed 140x140) & Candidacy
 function upAvt(e){
   const f=e.target.files?.[0];if(!f||!meObj())return;
   const r=new FileReader();
@@ -998,6 +1137,7 @@ async function sendApp(){
   $("appNote").value="";toast("Đã gửi đơn ứng cử!");
 }
 
+// Gifts & Red Packets
 function renderGifts(){
   const u=meObj();if(!u){$("giftStack").innerHTML="";return}
   let h="";
@@ -1015,6 +1155,7 @@ async function giveItem(uk,type,val){
   else{const p=PKGS.find(x=>x.code===type);if(p)await grantPkg(p)}
 }
 
+// Admin Controls
 function searchNick(inpId,dropId,cb){
   const q=$(inpId).value.trim().toLowerCase(),d=$(dropId);
   const m=Object.entries(S.users).filter(([k,u])=>k!==SUP_U&&(!q||u.username.toLowerCase().includes(q)||(u.displayName||"").toLowerCase().includes(q))).slice(0,8);
@@ -1116,6 +1257,8 @@ async function actApp(id,ok){
 
 function renderAdmin(){
   if(!isSup(meObj()))return;
+  const activeEl=document.activeElement;
+  if(activeEl && activeEl.closest("#s-adm") && (activeEl.tagName==="INPUT" || activeEl.tagName==="SELECT"))return;
   const pr=S.cfg.priv||DEF_PRIV;
   $("privTbl").innerHTML=["near_supreme","vice_admin","tri_admin","member"].map(r=>{
     const c=pr[r]||DEF_PRIV[r];
@@ -1134,3 +1277,4 @@ function renderAdmin(){
 </script>
 </body>
 </html>
+```[span_5](start_span)[span_5](end_span)
