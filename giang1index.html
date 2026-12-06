@@ -1,2945 +1,814 @@
 <!DOCTYPE html>
-<html lang="vi" class="dark">
+<html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nguyễn Thế Giang Portal — Quản Trị &amp; Dịch Vụ</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-dark: #070913;
-      --glass-bg: rgba(15, 20, 42, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.14);
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      background-color: var(--bg-dark);
-      color: #f8fafc;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(236, 72, 153, 0.18), transparent 42%),
-        radial-gradient(circle at 86% 14%, rgba(34, 211, 238, 0.18), transparent 45%),
-        radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.18), transparent 48%);
-    }
-
-    .glass-card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    }
-
-    .neon-text-rainbow {
-      background: linear-gradient(90deg, #ff4ecd, #ff9e2c, #ffe600, #22ff88, #22d3ee, #a855f7, #ff4ecd);
-      background-size: 220% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: rainbowFlow 5s linear infinite;
-    }
-
-    @keyframes rainbowFlow {
-      0% { background-position: 0% center; }
-      100% { background-position: 220% center; }
-    }
-
-    .rainbow-border-animated {
-      position: relative;
-    }
-
-    .rainbow-border-animated::before {
-      content: "";
-      position: absolute;
-      inset: -1.5px;
-      border-radius: inherit;
-      padding: 1.5px;
-      background: linear-gradient(125deg, #ff4ecd, #ffe600, #22ff88, #22d3ee, #a855f7, #ff4ecd);
-      background-size: 300% 300%;
-      animation: rainbowBorderSpin 6s linear infinite;
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-    }
-
-    @keyframes rainbowBorderSpin {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    #fx-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-      overflow: hidden;
-    }
-
-    .falling-item {
-      position: fixed;
-      top: -40px;
-      user-select: none;
-      pointer-events: none;
-      will-change: transform, opacity;
-      animation-name: fallDrift;
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
-    }
-
-    @keyframes fallDrift {
-      0% {
-        transform: translate3d(0, -40px, 0) rotate(0deg);
-        opacity: 0;
-      }
-      12% { opacity: 0.9; }
-      88% { opacity: 0.85; }
-      100% {
-        transform: translate3d(var(--drift-x, 45px), 106vh, 0) rotate(var(--spin-deg, 280deg));
-        opacity: 0;
-      }
-    }
-
-    .game-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border-radius: 1rem;
-      touch-action: none;
-    }
-
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.35);
-      border-radius: 9999px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nguyễn Thế Giang</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#090e1a;color:#f1f5f9;font-size:14px;line-height:1.4;padding-bottom:70px}
+button,input,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;background:#0e1628;border-bottom:1px solid #1e293b;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill{background:#162038;border:1px solid #263554;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700}
+.tick{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:10px;margin-left:3px;vertical-align:middle}
+.role{font-size:11px;padding:2px 7px;border-radius:99px;background:#1e293b;color:#93c5fd;font-weight:700}
+.banner{background:#1d4ed8;padding:7px 12px;text-align:center;font-weight:700;font-size:13px;display:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#0b1120;border-bottom:1px solid #1e293b}
+.tab{background:#131c31;border:1px solid #23314d;padding:7px 12px;border-radius:10px;font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer}
+.tab.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.sec{display:none}.sec.on{display:block}
+.card{background:#11192c;border:1px solid #1e293b;border-radius:12px;padding:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.pkg{background:#152038;border:1px solid #253454;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.btn{background:#2563eb;border:none;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.btn.g{background:#059669}.btn.y{background:#d97706}.btn.r{background:#dc2626}.btn.p{background:#7c3aed}.btn.o{background:#162038;border:1px solid #2d3f63}.btn.sm{padding:5px 9px;font-size:12px}
+.inp{width:100%;background:#0a101d;border:1px solid #263554;border-radius:9px;padding:8px 10px;margin-bottom:8px}
+.avt{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#1e293b;flex-shrink:0}
+.sbox{position:relative}
+.sdrop{position:absolute;left:0;right:0;top:100%;background:#0f172a;border:1px solid #3b82f6;border-radius:10px;max-height:170px;overflow-y:auto;z-index:30;display:none}
+.sdrop.on{display:block}
+.sitem{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #1e293b;cursor:pointer}
+.sitem:hover{background:#1e293b}
+.drawer{position:fixed;inset:0 auto 0 0;width:255px;background:#0d1526;border-right:1px solid #1e293b;z-index:50;padding:14px;transform:translateX(-105%);transition:.2s;overflow-y:auto}
+.drawer.on{transform:translateX(0)}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:45;display:none}.mask.on{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:60;display:none;align-items:center;justify-content:center;padding:14px}
+.modal.on{display:flex}
+.mbox{background:#11192c;border:1px solid #263554;border-radius:14px;padding:16px;width:100%;max-width:400px;max-height:88vh;overflow-y:auto}
+.maint{position:fixed;inset:0;background:#060a12;z-index:90;display:none;align-items:center;justify-content:center;padding:16px;text-align:center}.maint.on{display:flex}
+.gifts{position:fixed;top:56px;right:10px;z-index:40;display:flex;flex-direction:column;gap:8px;max-width:310px}
+.gcard{background:#172554;border:1px solid #60a5fa;border-radius:11px;padding:10px;font-size:13px}
+.fb{position:fixed;right:14px;bottom:14px;z-index:35;width:46px;height:46px;border-radius:50%;background:#1877f2;color:#fff;display:grid;place-items:center;font-weight:800;text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;border-bottom:1px solid #1e293b;text-align:left}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #3b82f6;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700;z-index:99;display:none}
+</style>
 </head>
-<body class="selection:bg-pink-500 selection:text-white">
-  <!-- Falling Snow & Hearts Layer -->
-  <div id="fx-layer" aria-hidden="true"></div>
+<body>
 
-  <!-- Toast / Message Container (no alert/confirm) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2 max-w-sm w-full px-3 pointer-events-none"></div>
+<div id="maintScreen" class="maint">
+  <div class="mbox">
+    <h3>🛠️ Hệ Thống Đang Bảo Trì</h3>
+    <p id="maintMsg" style="color:#94a3b8;margin:10px 0">Trang web đang bảo trì, vui lòng quay lại sau.</p>
+    <button class="btn o sm" onclick="openAuth('login')">Đăng nhập Quản Trị</button>
+  </div>
+</div>
 
-  <!-- =====================================================================
-       AUTH VIEW: ĐĂNG NHẬP & TẠO TÀI KHOẢN (CLEAN, NO EXPOSED ADMIN HINTS)
-       ===================================================================== -->
-  <section id="login-view" class="relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-6">
-    <div class="w-full max-w-lg glass-card rainbow-border-animated rounded-3xl p-6 sm:p-8 space-y-5">
-      <div class="text-center space-y-2">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tracking-wide text-cyan-200">
-          <span>❄️</span>
-          <span>NEON GLASSMORPHISM PORTAL</span>
-          <span>💖</span>
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-black tracking-tight neon-text-rainbow">
-          NGUYỄN THẾ GIANG PORTAL
-        </h1>
-        <p class="text-xs sm:text-sm text-slate-300">
-          Đăng nhập hoặc tạo tài khoản mới để sử dụng dịch vụ, vòng quay, kho skin &amp; mini-game.
-        </p>
-      </div>
+<div id="banner" class="banner"></div>
 
-      <!-- Sync Status Pill -->
-      <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-slate-950/65 border border-white/10 text-xs">
-        <span class="text-slate-300 shrink-0">Máy chủ dữ liệu:</span>
-        <span id="auth-sync-badge" class="font-bold text-amber-300 truncate text-right">Đang kiểm tra kết nối...</span>
-      </div>
+<header class="top">
+  <div class="row">
+    <button class="btn o sm" onclick="toggleDrawer(true)">☰</button>
+    <strong>NGUYỄN THẾ GIANG <span class="tick">✓</span></strong>
+  </div>
+  <div class="row" id="topRight">
+    <button class="btn o sm" onclick="openAuth('login')">Đăng nhập</button>
+    <button class="btn sm" onclick="openAuth('register')">Đăng ký</button>
+  </div>
+</header>
 
-      <!-- Mode Switcher: Đăng Nhập / Tạo Tài Khoản -->
-      <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-950/80 border border-white/15">
-        <button
-          id="tab-auth-login"
-          type="button"
-          onclick="switchAuthTab('login')"
-          class="py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 transition cursor-pointer"
-        >
-          Đăng Nhập
-        </button>
-        <button
-          id="tab-auth-register"
-          type="button"
-          onclick="switchAuthTab('register')"
-          class="py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm text-slate-300 hover:text-white transition cursor-pointer"
-        >
-          Tạo Tài Khoản
-        </button>
-      </div>
+<div id="mask" class="mask" onclick="toggleDrawer(false)"></div>
+<aside id="drawer" class="drawer">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <strong>Menu</strong>
+    <button class="btn o sm" onclick="toggleDrawer(false)">✕</button>
+  </div>
+  <div id="drawerProfile" style="margin-bottom:12px"></div>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <button class="btn o" style="text-align:left" onclick="goTab('pkg');toggleDrawer(false)">📦 Gói Dịch Vụ (001# - 004#)</button>
+    <button class="btn o" style="text-align:left" onclick="goTab('dep');toggleDrawer(false)">💳 Nạp Tiền QR</button>
+    <button class="btn o" style="text-align:left" onclick="openCodeModal();toggleDrawer(false)">🎁 Nhập Code Nhận Quà</button>
+    <button class="btn o" style="text-align:left" onclick="goTab('wheel');toggleDrawer(false)">🎡 Vòng Quay 6 Ô</button>
+    <button class="btn o" style="text-align:left" onclick="goTab('game');toggleDrawer(false)">🎮 Mini-Game & Skin</button>
+    <button class="btn o" style="text-align:left" onclick="goTab('prof');toggleDrawer(false)">👤 Hồ Sơ & Ứng Cử</button>
+    <button class="btn r" id="dAdmin" style="display:none;text-align:left" onclick="goTab('adm');toggleDrawer(false)">👑 Quản Trị Tối Cao</button>
+    <button class="btn o" id="dLogout" style="display:none;text-align:left;color:#f87171" onclick="logout();toggleDrawer(false)">🚪 Đăng Xuất</button>
+  </div>
+</aside>
 
-      <!-- SIGN IN FORM -->
-      <form id="login-form" class="space-y-4">
-        <div>
-          <label for="login-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-            Tên tài khoản / Nick
-          </label>
-          <input
-            id="login-username"
-            type="text"
-            required
-            autocomplete="username"
-            placeholder="Nhập tên tài khoản hoặc nick..."
-            class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 transition"
-          />
-        </div>
+<div id="giftStack" class="gifts"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Mật khẩu
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              autocomplete="current-password"
-              placeholder="Nhập mật khẩu..."
-              class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-400/30 transition"
-            />
-          </div>
-          <div>
-            <label for="login-key" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Mã Key kích hoạt gói
-            </label>
-            <input
-              id="login-key"
-              type="text"
-              placeholder="Mã Key (nếu có)..."
-              class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-400/30 transition"
-            />
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between pt-1">
-          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none text-sm text-slate-200">
-            <input
-              id="login-remember"
-              type="checkbox"
-              checked
-              class="w-4 h-4 rounded accent-pink-500 cursor-pointer"
-            />
-            <span class="font-medium">Lưu cho lần sau</span>
-          </label>
-          <span class="text-xs text-slate-400">Tự nhớ phiên đăng nhập</span>
-        </div>
-
-        <button
-          type="submit"
-          class="w-full rounded-2xl py-3.5 px-5 font-bold text-sm sm:text-base text-white bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-400 hover:brightness-110 active:scale-[0.99] shadow-lg shadow-pink-500/25 transition cursor-pointer"
-        >
-          Đăng Nhập Hệ Thống ✨
-        </button>
-      </form>
-
-      <!-- CREATE ACCOUNT FORM -->
-      <form id="register-form" class="hidden space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="register-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Tên hiển thị
-            </label>
-            <input
-              id="register-name"
-              type="text"
-              required
-              placeholder="Tên hiển thị của bạn..."
-              class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 transition"
-            />
-          </div>
-          <div>
-            <label for="register-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Tên nick / Tài khoản
-            </label>
-            <input
-              id="register-username"
-              type="text"
-              required
-              autocomplete="username"
-              placeholder="VD: minh_khoe01..."
-              class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-pink-400 transition"
-            />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="register-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Mật khẩu tài khoản
-            </label>
-            <input
-              id="register-password"
-              type="password"
-              required
-              autocomplete="new-password"
-              placeholder="Tạo mật khẩu riêng..."
-              class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-400 transition"
-            />
-          </div>
-          <div>
-            <label for="register-key" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Mã Key kích hoạt gói
-            </label>
-            <input
-              id="register-key"
-              type="text"
-              placeholder="Mã Key (nếu có)..."
-              class="w-full rounded-2xl bg-slate-950/75 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 transition"
-            />
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between pt-1">
-          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none text-sm text-slate-200">
-            <input
-              id="register-remember"
-              type="checkbox"
-              checked
-              class="w-4 h-4 rounded accent-pink-500 cursor-pointer"
-            />
-            <span class="font-medium">Lưu cho lần sau</span>
-          </label>
-          <span class="text-xs text-slate-400">Đồng bộ danh sách lên hệ thống</span>
-        </div>
-
-        <button
-          type="submit"
-          class="w-full rounded-2xl py-3.5 px-5 font-bold text-sm sm:text-base text-slate-950 bg-gradient-to-r from-emerald-400 via-cyan-300 to-pink-400 hover:brightness-110 active:scale-[0.99] shadow-lg shadow-cyan-500/25 transition cursor-pointer"
-        >
-          Tạo Tài Khoản &amp; Vào Hệ Thống 🚀
-        </button>
-      </form>
+<nav class="tabs">
+  <button class="tab on" data-t="pkg" onclick="goTab('pkg')">📦 Gói</button>
+  <button class="tab" data-t="dep" onclick="goTab('dep')">💳 Nạp QR</button>
+  <button class="tab" onclick="openCodeModal()">🎁 Nhập Code</button>
+  <button class="tab" data-t="wheel" onclick="goTab('wheel')">🎡 Vòng Quay</button>
+  <button class="tab" data-t="game" onclick="goTab('game')">🎮 Game</button>
+  <button class="tab" data-t="prof" onclick="goTab('prof')">👤 Hồ Sơ</button>
+  <button class="tab" id="tAdmin" data-t="adm" style="display:none" onclick="goTab('adm')">👑 Quản Trị</button>
+</nav><main class="wrap">
+  <!-- PACKAGES -->
+  <section id="s-pkg" class="sec on">
+    <div id="pkgGrid" class="grid"></div>
+    <div class="card" style="margin-top:12px">
+      <strong>⚡ Hoạt Động Trực Tiếp</strong>
+      <div id="feedBox" style="margin-top:8px;max-height:160px;overflow-y:auto;font-size:12px;color:#cbd5e1"></div>
     </div>
   </section>
 
-  <!-- =====================================================================
-       MAIN PORTAL VIEW
-       ===================================================================== -->
-  <div id="portal-view" class="hidden relative z-10 min-h-screen flex flex-col">
-    <!-- 10-Second Auto-Dismissing Welcome Banner -->
-    <div id="welcome-banner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[95] w-[94%] max-w-2xl">
-      <div class="glass-card rainbow-border-animated rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-2xl">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="text-2xl shrink-0">🎉</span>
-          <div class="min-w-0">
-            <p id="welcome-banner-text" class="text-sm sm:text-base font-extrabold neon-text-rainbow truncate">
-              Xin chào!
-            </p>
-            <p id="welcome-banner-sub" class="text-xs text-slate-300">
-              Banner tự động ẩn sau <span id="welcome-countdown">10</span>s • Đồng bộ Firebase Realtime
-            </p>
-          </div>
+  <!-- DEPOSIT -->
+  <section id="s-dep" class="sec">
+    <div class="grid">
+      <div class="card">
+        <strong>💳 Nạp Tiền QR</strong>
+        <select id="depAmt" class="inp" style="margin-top:8px">
+          <option value="5000">5.000đ</option>
+          <option value="10000">10.000đ</option>
+          <option value="20000" selected>20.000đ</option>
+          <option value="50000">50.000đ</option>
+          <option value="100000">100.000đ</option>
+        </select>
+        <input id="depNote" class="inp" placeholder="Ghi chú tên tài khoản...">
+        <div style="background:#fff;padding:10px;border-radius:10px;text-align:center;margin-bottom:8px">
+          <img src="./IMG_8766.jpeg" alt="QR" style="max-width:200px;width:100%">
         </div>
-        <button
-          type="button"
-          onclick="dismissWelcomeBanner()"
-          class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-200 transition cursor-pointer shrink-0"
-        >
-          Đóng
-        </button>
+        <button class="btn g" style="width:100%" onclick="sendDeposit()">Xác Nhận Đã Chuyển Khoản</button>
+      </div>
+      <div class="card">
+        <strong>📋 Lịch Sử Đơn Nạp</strong>
+        <table><thead><tr><th>Tiền</th><th>Trạng thái</th></tr></thead><tbody id="myDepTbl"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHEEL -->
+  <section id="s-wheel" class="sec">
+    <div class="grid">
+      <div class="card" style="text-align:center">
+        <div style="font-size:20px;color:#fbbf24">▼</div>
+        <canvas id="wCan" width="260" height="260" style="max-width:100%;border-radius:50%"></canvas><br>
+        <button class="btn y" style="margin-top:10px" onclick="spinWheel()">🎯 QUAY (1 LƯỢT/NGÀY)</button>
+      </div>
+      <div class="card">
+        <strong>🏆 Phần Thưởng Vòng Quay</strong>
+        <div id="wLegend" style="margin-top:8px;font-size:13px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MINI-GAME -->
+  <section id="s-game" class="sec">
+    <div class="grid">
+      <div class="card" style="text-align:center">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <strong>🚀 Né Thiên Thạch</strong>
+          <span class="pill">🎮 <span id="gXuTxt">0</span> Xu Game</span>
+        </div>
+        <canvas id="gCan" width="340" height="210" style="width:100%;background:#060c18;border-radius:10px;border:1px solid #1e293b"></canvas>
+        <div class="row" style="justify-content:center;margin-top:8px">
+          <button id="gStartBtn" class="btn" onclick="startGame()">▶ Chơi</button>
+          <button class="btn o" onclick="tapLane()">⇅ Đổi Làn</button>
+        </div>
+      </div>
+      <div class="card">
+        <strong>🎨 Shop Skin (Chỉ dùng Xu Game)</strong>
+        <div id="skinBox" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="s-prof" class="sec">
+    <div class="grid">
+      <div class="card" id="profCard">Vui lòng đăng nhập.</div>
+      <div class="card">
+        <strong>🎖️ Ứng Cử Chức Danh</strong>
+        <select id="appRole" class="inp" style="margin-top:8px">
+          <option value="near_supreme">Quản Trị Gần Tối Cao</option>
+          <option value="vice_admin">Phó Quản Trị</option>
+          <option value="tri_admin">Tam Quản Trị</option>
+        </select>
+        <input id="appNote" class="inp" placeholder="Lời nhắn ứng cử...">
+        <button class="btn p" style="width:100%" onclick="sendApp()">Gửi Đơn Ứng Cử</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPREME ADMIN -->
+  <section id="s-adm" class="sec">
+    <div class="grid">
+      <div class="card">
+        <strong>🛡️ Bảo Trì & Thông Báo Server</strong>
+        <input id="maintInp" class="inp" style="margin-top:8px" placeholder="Lý do bảo trì...">
+        <div class="row" style="margin-bottom:8px">
+          <button class="btn r sm" onclick="setMaint(true)">🔒 Đóng Web</button>
+          <button class="btn g sm" onclick="setMaint(false)">🔓 Mở Web</button>
+        </div>
+        <div class="row">
+          <input id="bcInp" class="inp" style="margin:0;flex:1" placeholder="Thông báo toàn server...">
+          <button class="btn sm" onclick="setBc(true)">Phát</button>
+          <button class="btn o sm" onclick="setBc(false)">Tắt</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>🧧 Phát Bao Quà Toàn Server</strong>
+        <div class="row" style="margin-top:8px">
+          <select id="gpType" class="inp" style="margin:0;flex:1">
+            <option value="vnd">VNĐ</option>
+            <option value="gold">Xu Vàng</option>
+            <option value="002#">Gói 002# Tích Xanh</option>
+            <option value="003#">Gói 003#</option>
+            <option value="004#">Gói 004#</option>
+          </select>
+          <input id="gpVal" type="number" class="inp" style="margin:0;width:100px" value="10000">
+          <button class="btn y sm" onclick="sendGlobalGift()">Phát</button>
+        </div>
       </div>
     </div>
 
-    <!-- Top Header Bar with Hamburger ("3 gạch") & "💳 Nạp tiền" Button -->
-    <header class="sticky top-0 z-40 glass-card border-b border-white/15">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2.5">
-        <!-- Left: 3-Bar Menu Button + Brand -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <button
-            id="hamburger-btn"
-            type="button"
-            onclick="toggleDrawerMenu(true)"
-            aria-label="Mở menu điều hướng"
-            class="w-10 h-10 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 flex flex-col items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
-          >
-            <span class="w-5 h-0.5 bg-cyan-300 rounded-full"></span>
-            <span class="w-5 h-0.5 bg-pink-400 rounded-full"></span>
-            <span class="w-5 h-0.5 bg-amber-300 rounded-full"></span>
-          </button>
-
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-sm sm:text-base font-black neon-text-rainbow truncate">NGUYỄN THẾ GIANG</span>
-              <span id="live-sync-pill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                ● Đồng bộ
-              </span>
-            </div>
-            <p id="header-user-meta" class="text-[11px] sm:text-xs text-slate-300 truncate">
-              Đang tải hồ sơ...
-            </p>
-          </div>
+    <div class="grid">
+      <div class="card">
+        <strong>🎁 Tặng Quà / Cấp Danh Hiệu</strong>
+        <div class="sbox" style="margin-top:8px">
+          <input id="sGiftInp" class="inp" placeholder="Tìm nick (hiện Avatar + Tên)..." oninput="searchNick('sGiftInp','sGiftDrop',pickGift)">
+          <div id="sGiftDrop" class="sdrop"></div>
         </div>
-
-        <!-- Right: Balances + "💳 Nạp tiền" + Chat + Logout -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/75 border border-white/10 text-xs font-bold">
-            <span class="text-amber-300">🪙 <span id="hud-xu">0</span> Xu</span>
-            <span class="text-slate-600">|</span>
-            <span class="text-yellow-300">✨ <span id="hud-gold">0</span> Vàng</span>
-          </div>
-
-          <button
-            type="button"
-            onclick="switchPortalTab('deposit')"
-            class="px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm hover:brightness-110 active:scale-[0.98] shadow-md shadow-emerald-500/20 transition cursor-pointer"
-          >
-            💳 Nạp tiền
-          </button>
-
-          <button
-            type="button"
-            onclick="toggleChatDrawer()"
-            class="px-2.5 sm:px-3 py-2 rounded-2xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/35 text-pink-200 font-bold text-xs sm:text-sm transition cursor-pointer"
-            title="Mở Chat Trực Tiếp"
-          >
-            💬 <span class="hidden sm:inline">Chat</span>
-          </button>
-
-          <button
-            type="button"
-            onclick="logoutSession()"
-            class="px-2.5 sm:px-3 py-2 rounded-2xl bg-white/10 hover:bg-rose-500/25 border border-white/15 text-slate-200 hover:text-rose-200 font-semibold text-xs sm:text-sm transition cursor-pointer"
-          >
-            Thoát
-          </button>
+        <div id="giftTargetLbl" style="font-size:12px;color:#93c5fd;margin-bottom:6px">Chưa chọn nick</div>
+        <div class="row">
+          <select id="tgType" class="inp" style="margin:0;flex:1">
+            <option value="vnd">VNĐ</option>
+            <option value="gold">Xu Vàng</option>
+            <option value="001#">Gói 001#</option>
+            <option value="002#">Gói 002# Tích Xanh</option>
+            <option value="003#">Gói 003#</option>
+            <option value="004#">Gói 004#</option>
+          </select>
+          <input id="tgVal" type="number" class="inp" style="margin:0;width:100px" value="20000">
+          <button class="btn g sm" onclick="sendUserGift()">Tặng</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn p sm" onclick="setRole('near_supreme')">Quản Trị Gần Tối Cao</button>
+          <button class="btn sm" onclick="setRole('vice_admin')">Phó QT</button>
+          <button class="btn o sm" onclick="setRole('tri_admin')">Tam QT</button>
+          <button class="btn r sm" onclick="setRole('member')">Tước Danh Hiệu</button>
         </div>
       </div>
 
-      <!-- Mobile Balance Strip -->
-      <div class="flex md:hidden items-center justify-around px-3 py-1.5 bg-slate-950/65 border-t border-white/10 text-xs font-bold">
-        <span class="text-amber-300">🪙 <span id="hud-xu-mobile">0</span> Xu</span>
-        <span class="text-yellow-300">✨ <span id="hud-gold-mobile">0</span> Vàng</span>
-        <span id="hud-pkg-mobile" class="text-cyan-300 truncate max-w-[130px]">Gói Miễn Phí</span>
-      </div>
-
-      <!-- Quick Navigation Tab Bar -->
-      <nav id="quick-tab-bar" class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto custom-scroll border-t border-white/10">
-        <button data-tab-btn="overview" type="button" onclick="switchPortalTab('overview')" class="portal-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">
-          🏠 Tổng Quan &amp; Gói
-        </button>
-        <button data-tab-btn="deposit" type="button" onclick="switchPortalTab('deposit')" class="portal-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">
-          💳 Nạp Tiền QR
-        </button>
-        <button data-tab-btn="spin" type="button" onclick="switchPortalTab('spin')" class="portal-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">
-          🎡 Vòng Quay May Mắn
-        </button>
-        <button data-tab-btn="skins" type="button" onclick="switchPortalTab('skins')" class="portal-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">
-          🎭 Kho 52+ Skin
-        </button>
-        <button data-tab-btn="games" type="button" onclick="switchPortalTab('games')" class="portal-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">
-          🕹️ 3 Mini-Game
-        </button>
-        <button data-tab-btn="gps" type="button" onclick="switchPortalTab('gps')" class="portal-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">
-          📍 Bản Đồ GPS
-        </button>
-        <button id="nav-admin-tab" data-tab-btn="admin" type="button" onclick="switchPortalTab('admin')" class="hidden portal-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">
-          🛡️ Quản Trị
-        </button>
-      </nav>
-    </header>
-
-    <!-- Slide-Out Hamburger Drawer Menu ("3 gạch") -->
-    <div id="drawer-backdrop" onclick="toggleDrawerMenu(false)" class="hidden fixed inset-0 z-[70] bg-black/65 backdrop-blur-xs"></div>
-    <aside id="nav-drawer" class="fixed top-0 left-0 bottom-0 z-[80] w-80 max-w-[86vw] -translate-x-full glass-card border-r border-white/15 p-5 flex flex-col justify-between transition-transform duration-300 overflow-y-auto custom-scroll">
-      <div class="space-y-5">
-        <div class="flex items-center justify-between pb-3 border-b border-white/10">
-          <div>
-            <p class="text-sm font-black neon-text-rainbow">MENU ĐIỀU HƯỚNG</p>
-            <p id="drawer-role-label" class="text-xs text-cyan-300 font-semibold mt-0.5">Thành viên</p>
-          </div>
-          <button
-            type="button"
-            onclick="toggleDrawerMenu(false)"
-            class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer"
-          >
-            ✕
-          </button>
+      <div class="card">
+        <strong>⚖️ Thu Hồi Mọi Thứ & Ban</strong>
+        <div class="sbox" style="margin-top:8px">
+          <input id="sRevInp" class="inp" placeholder="Tìm nick thu hồi / ban..." oninput="searchNick('sRevInp','sRevDrop',pickRev)">
+          <div id="sRevDrop" class="sdrop"></div>
         </div>
-
-        <div class="space-y-1.5">
-          <button type="button" onclick="switchPortalTab('overview'); toggleDrawerMenu(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-sm font-semibold transition cursor-pointer">
-            🏠 Tổng Quan, Gói Dịch Vụ &amp; Key
-          </button>
-          <button type="button" onclick="switchPortalTab('deposit'); toggleDrawerMenu(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-sm font-semibold transition cursor-pointer">
-            💳 Nạp Tiền QR &amp; Lịch Sử Đơn
-          </button>
-          <button type="button" onclick="switchPortalTab('spin'); toggleDrawerMenu(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-sm font-semibold transition cursor-pointer">
-            🎡 Vòng Quay May Mắn (24h/lượt)
-          </button>
-          <button type="button" onclick="switchPortalTab('skins'); toggleDrawerMenu(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-sm font-semibold transition cursor-pointer">
-            🎭 Kho 52+ Skin (Tới 1.000.000 Vàng)
-          </button>
-          <button type="button" onclick="switchPortalTab('games'); toggleDrawerMenu(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-sm font-semibold transition cursor-pointer">
-            🕹️ 3 Mini-Game Không Giới Hạn
-          </button>
-          <button type="button" onclick="switchPortalTab('gps'); toggleDrawerMenu(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-sm font-semibold transition cursor-pointer">
-            📍 Bản Đồ GPS &amp; Vị Trí Trực Tiếp
-          </button>
-          <button type="button" onclick="toggleDrawerMenu(false); toggleChatDrawer(true);" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-pink-500/15 hover:bg-pink-500/25 border border-pink-400/30 text-sm font-semibold text-pink-200 transition cursor-pointer">
-            💬 Chat Trực Tiếp (Reset 24h)
-          </button>
-          <button id="drawer-admin-btn" type="button" onclick="switchPortalTab('admin'); toggleDrawerMenu(false);" class="hidden w-full text-left px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-sm font-bold text-amber-200 transition cursor-pointer">
-            🛡️ Bảng Điều Khiển Quản Trị
-          </button>
+        <div id="revTargetLbl" style="font-size:12px;color:#fca5a5;margin-bottom:6px">Chưa chọn nick</div>
+        <div class="row">
+          <select id="revType" class="inp" style="margin:0;flex:1">
+            <option value="all">Thu hồi TẤT CẢ</option>
+            <option value="vnd">Thu hồi VNĐ</option>
+            <option value="gold">Thu hồi Xu Vàng</option>
+            <option value="game">Thu hồi Xu Game</option>
+            <option value="tick">Thu hồi Tích Xanh</option>
+            <option value="role">Tước Quản Trị Gần Tối Cao</option>
+            <option value="001#">Thu hồi 001#</option>
+            <option value="003#">Thu hồi 003#</option>
+            <option value="004#">Thu hồi 004#</option>
+          </select>
+          <input id="revAmt" type="number" class="inp" style="margin:0;width:90px" placeholder="Hết">
+          <button class="btn y sm" onclick="doRevoke()">Thu Hồi</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn y sm" onclick="setBan('game_only')">🎮 Ban Chỉ Chơi Game</button>
+          <button class="btn r sm" onclick="setBan('banned')">🚫 Ban Vĩnh Viễn</button>
+          <button class="btn g sm" onclick="setBan('active')">✅ Gỡ Ban</button>
+          <button class="btn o sm" style="color:#fca5a5" onclick="delUser()">🗑️ Xóa Nick</button>
         </div>
       </div>
-
-      <div class="pt-4 border-t border-white/10 space-y-2 text-xs text-slate-300">
-        <p class="font-bold text-white" id="drawer-account-summary">Tài khoản: --</p>
-        <p class="text-slate-400">Vàng game chỉ dùng cho Skin &amp; Mini-Game, không quy đổi tiền mặt hay gói dịch vụ.</p>
-      </div>
-    </aside>
-
-    <!-- =====================================================================
-         MAIN CONTENT CONTAINER
-         ===================================================================== -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
-
-      <!-- -------------------------------------------------------------------
-           TAB 1: OVERVIEW, SERVICE PACKAGES & KEY REDEMPTION
-           ------------------------------------------------------------------- -->
-      <section id="tab-overview" class="portal-tab-section space-y-6">
-        <!-- Profile & Key Activation Row -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="lg:col-span-2 glass-card rainbow-border-animated rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
-              <img
-                id="profile-equipped-avatar"
-                src="https://placehold.co/160x160/1e1b4b/22d3ee?text=NTG"
-                alt="Skin đang trang bị"
-                onerror="this.src='https://placehold.co/160x160/1e1b4b/22d3ee?text=NTG'"
-                class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-cyan-400 shadow-lg shadow-cyan-500/20 shrink-0"
-              />
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h2 id="profile-display-name" class="text-lg sm:text-xl font-black text-white">Đang tải...</h2>
-                  <span id="profile-role-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-400/35">
-                    Thành viên
-                  </span>
-                </div>
-                <p id="profile-handle-line" class="text-xs text-slate-300">@handle • Gói: Miễn Phí</p>
-                <p id="profile-equipped-skin-name" class="text-xs text-pink-300 font-semibold">Skin trang bị: Khởi Nguyên Neon</p>
-              </div>
-            </div>
-
-            <div class="flex sm:flex-col items-end justify-between w-full sm:w-auto gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/10">
-              <div class="text-right">
-                <p class="text-[11px] text-slate-400 uppercase font-semibold">Số dư Xu</p>
-                <p id="overview-xu" class="text-lg font-black text-amber-300">0 Xu</p>
-              </div>
-              <div class="text-right">
-                <p class="text-[11px] text-slate-400 uppercase font-semibold">Vàng Game</p>
-                <p id="overview-gold" class="text-lg font-black text-yellow-300">0 Vàng</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Key Activation Box -->
-          <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-3">
-            <div>
-              <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-                <span>🔑</span>
-                <span>Kích Hoạt Mã Key</span>
-              </h3>
-              <p class="text-xs text-slate-300 mt-1">
-                Nhập mã Key do Quản Trị cấp (đồng bộ trực tiếp qua Firebase) để mở gói hoặc nhận Xu.
-              </p>
-            </div>
-            <form id="redeem-key-form" class="space-y-2.5">
-              <input
-                id="redeem-key-input"
-                type="text"
-                required
-                placeholder="Nhập mã Key (VD: VIP-GIANG-2026)..."
-                class="w-full rounded-2xl bg-slate-950/80 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 transition"
-              />
-              <button
-                type="submit"
-                class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm hover:brightness-110 transition cursor-pointer"
-              >
-                Kích Hoạt Key Ngay
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <!-- Service Packages Grid -->
-        <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-lg sm:text-xl font-black text-white">💎 Gói Dịch Vụ Hệ Thống</h3>
-              <p class="text-xs text-slate-300">
-                Mua trực tiếp bằng Xu hoặc kích hoạt bằng Key. Tên và giá gói có thể chỉnh sửa trực tiếp trong Quản Trị.
-              </p>
-            </div>
-          </div>
-          <div id="packages-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
-        </div>
-      </section>
-
-      <!-- -------------------------------------------------------------------
-           TAB 2: DEPOSIT WITH QR CODE & 1-TAP ADMIN APPROVAL QUEUE
-           ------------------------------------------------------------------- -->
-      <section id="tab-deposit" class="portal-tab-section hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- Left: QR Payment Display -->
-          <div class="lg:col-span-5 glass-card rainbow-border-animated rounded-3xl p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="text-lg font-black text-white">📱 Mã QR Thanh Toán</h3>
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
-                Xác thực 1 chạm
-              </span>
-            </div>
-
-            <div class="rounded-2xl bg-white p-3 flex items-center justify-center shadow-inner">
-              <img
-                id="qr-payment-image"
-                src="./IMG_8766.jpeg"
-                alt="Mã QR Thanh Toán Nguyễn Thế Giang"
-                onerror="this.onerror=null; this.src='https://placehold.co/320x320/ffffff/0f172a?text=QR+THANH+TOAN';"
-                class="w-60 h-60 sm:w-64 sm:h-64 object-contain rounded-xl"
-              />
-            </div>
-
-            <div id="bank-info-box" class="rounded-2xl bg-slate-950/75 border border-white/10 p-3.5 space-y-1.5 text-xs sm:text-sm">
-              <p class="text-slate-300">Ngân hàng / Ví: <strong id="display-bank-name" class="text-cyan-300">MB Bank / Momo</strong></p>
-              <p class="text-slate-300">Số tài khoản: <strong id="display-bank-account" class="text-amber-300">0900000000</strong></p>
-              <p class="text-slate-300">Chủ tài khoản: <strong id="display-bank-owner" class="text-pink-300">NGUYEN THE GIANG</strong></p>
-              <p class="text-slate-300">Nội dung CK: <strong id="display-transfer-memo" class="text-emerald-300">NAP XU ...</strong></p>
-            </div>
-          </div>
-
-          <!-- Right: Submit Deposit Request + User/Admin Queue -->
-          <div class="lg:col-span-7 space-y-5">
-            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-              <h3 class="text-lg font-black text-white">💳 Gửi Yêu Cầu Nạp Tiền</h3>
-              <p class="text-xs text-slate-300">
-                Đồng bộ vị trí qua <code class="text-cyan-300">portal/locations</code>. Quản Trị xem toàn bộ thành viên; thành viên thường xem vị trí của mình &amp; cấp cao.
-              </p>
-            </div>
-
-            <div class="flex flex-wrap gap-2">
-              <button
-                id="gps-toggle-btn"
-                type="button"
-                onclick="toggleLiveGpsTracking()"
-                class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-xs sm:text-sm hover:brightness-110 transition cursor-pointer"
-              >
-                📡 Bật Chia Sẻ GPS
-              </button>
-              <button
-                type="button"
-                onclick="shareSimulatedGpsPoint()"
-                class="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer"
-              >
-                📌 Cập Nhật Tọa Độ Nhanh
-              </button>
-            </div>
-          </div>
-
-          <p id="gps-status-line" class="text-xs text-cyan-200 font-semibold">
-            Trạng thái GPS: Đang tắt chia sẻ trực tiếp.
-          </p>
-
-          <div class="overflow-x-auto custom-scroll rounded-2xl border border-white/10">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-950/90 text-slate-300 uppercase text-[11px]">
-                <tr>
-                  <th class="py-3 px-4">Người dùng</th>
-                  <th class="py-3 px-4">Vai trò</th>
-                  <th class="py-3 px-4">Tọa độ (Lat, Lng)</th>
-                  <th class="py-3 px-4">Cập nhật</th>
-                  <th class="py-3 px-4">Bản đồ</th>
-                </tr>
-              </thead>
-              <tbody id="gps-locations-tbody" class="divide-y divide-white/10 bg-slate-950/50"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- -------------------------------------------------------------------
-           TAB 7: ADMIN CONTROL PANEL (ROLE MANAGEMENT, PACKAGES, KEYS, DEPOSITS, SPIN & QR)
-           ------------------------------------------------------------------- -->
-      <section id="tab-admin" class="portal-tab-section hidden space-y-6">
-        <div class="glass-card rainbow-border-animated rounded-3xl p-5 sm:p-6 space-y-2">
-          <h3 class="text-xl font-black neon-text-rainbow">🛡️ Trung Tâm Quản Trị Hệ Thống</h3>
-          <p class="text-xs sm:text-sm text-slate-300">
-            Xem danh sách mọi tài khoản đã tạo trên web, phân quyền, tặng Xu, tạo Key dùng chung đa thiết bị, chỉnh giá/tên gói, cấu hình QR &amp; Vòng Quay.
-          </p>
-        </div>
-
-        <!-- 1. Registered Users & Role Assignment -->
-        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-lg font-black text-white">👥 Tài Khoản Đã Đăng Ký &amp; Phân Quyền</h4>
-            <span id="admin-users-count" class="text-xs font-bold text-cyan-300">0 tài khoản</span>
-          </div>
-          <div class="overflow-x-auto custom-scroll rounded-2xl border border-white/10">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-950/90 text-slate-300 uppercase text-[11px]">
-                <tr>
-                  <th class="py-3 px-3">Thành viên</th>
-                  <th class="py-3 px-3">Quyền hạn</th>
-                  <th class="py-3 px-3">Xu / Vàng</th>
-                  <th class="py-3 px-3">Trạng thái</th>
-                  <th class="py-3 px-3">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody id="admin-users-tbody" class="divide-y divide-white/10 bg-slate-950/50"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 2. Create Synced Key + Edit Packages -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- Key Generator & List -->
-          <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-            <h4 class="text-base sm:text-lg font-black text-white">🔑 Tạo Key Đồng Bộ (portal/keys)</h4>
-            <form id="admin-create-key-form" class="space-y-3">
-              <div>
-                <label for="new-key-code" class="block text-xs font-semibold text-slate-300 mb-1">Mã Key (để trống để tự sinh)</label>
-                <input id="new-key-code" type="text" placeholder="VD: VIP-GIANG-999" class="w-full rounded-2xl bg-slate-950/80 border border-white/15 px-3.5 py-2 text-sm text-white" />
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label for="new-key-package" class="block text-xs font-semibold text-slate-300 mb-1">Gói kích hoạt</label>
-                  <select id="new-key-package" class="w-full rounded-2xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs sm:text-sm text-white"></select>
-                </div>
-                <div>
-                  <label for="new-key-bonus-xu" class="block text-xs font-semibold text-slate-300 mb-1">Tặng kèm Xu</label>
-                  <input id="new-key-bonus-xu" type="number" min="0" step="10" value="100" class="w-full rounded-2xl bg-slate-950/80 border border-white/15 px-3 py-2 text-sm text-white" />
-                </div>
-              </div>
-              <button type="submit" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm hover:brightness-110 transition cursor-pointer">
-                + Tạo &amp; Đồng Bộ Key
-              </button>
-            </form>
-
-            <div class="space-y-2 max-h-64 overflow-y-auto custom-scroll pr-1" id="admin-keys-list"></div>
-          </div>
-
-          <!-- Package Name & Xu Price Editor -->
-          <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-            <h4 class="text-base sm:text-lg font-black text-white">💎 Chỉnh Tên &amp; Giá Xu Các Gói Dịch Vụ</h4>
-            <div id="admin-packages-editor" class="space-y-3"></div>
-          </div>
-        </div>
-
-        <!-- 3. QR & Bank Config + Spin Wheel Prizes Editor -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-6 glass-card rounded-3xl p-5 sm:p-6 space-y-3">
-            <h4 class="text-base sm:text-lg font-black text-white">📱 Cấu Hình Ảnh QR &amp; Thông Tin Nhận Tiền</h4>
-            <form id="admin-qr-config-form" class="space-y-3">
-              <div>
-                <label for="cfg-qr-url" class="block text-xs font-semibold text-slate-300 mb-1">Đường dẫn ảnh QR (mặc định ./IMG_8766.jpeg)</label>
-                <input id="cfg-qr-url" type="text" class="w-full rounded-2xl bg-slate-950/80 border border-white/15 px-3.5 py-2 text-sm text-white" />
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label for="cfg-bank-name" class="block text-xs font-semibold text-slate-300 mb-1">Ngân hàng / Ví</label>
-                  <input id="cfg-bank-name" type="text" class="w-full rounded-2xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs sm:text-sm text-white" />
-                </div>
-                <div>
-                  <label for="cfg-bank-acc" class="block text-xs font-semibold text-slate-300 mb-1">Số tài khoản</label>
-                  <input id="cfg-bank-acc" type="text" class="w-full rounded-2xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs sm:text-sm text-white" />
-                </div>
-                <div>
-                  <label for="cfg-bank-owner" class="block text-xs font-semibold text-slate-300 mb-1">Chủ tài khoản</label>
-                  <input id="cfg-bank-owner" type="text" class="w-full rounded-2xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs sm:text-sm text-white" />
-                </div>
-              </div>
-              <button type="submit" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm hover:brightness-110 transition cursor-pointer">
-                Lưu Cấu Hình QR
-              </button>
-            </form>
-          </div>
-
-          <div class="lg:col-span-6 glass-card rounded-3xl p-5 sm:p-6 space-y-3">
-            <h4 class="text-base sm:text-lg font-black text-white">🎡 Tùy Chỉnh 6 Ô Giải Vòng Quay May Mắn</h4>
-            <div id="admin-spin-prizes-editor" class="space-y-2 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
-            <button type="button" onclick="saveSpinPrizesFromAdmin()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-extrabold text-xs sm:text-sm hover:brightness-110 transition cursor-pointer">
-              Cập Nhật Giải Vòng Quay
-            </button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- =====================================================================
-         SLIDE-OUT LIVE CHAT DRAWER (24H RESET + MEDIA + SUPREME MEDIA VAULT)
-         ===================================================================== -->
-    <div id="chat-drawer" class="hidden fixed bottom-4 right-4 z-[85] w-[94vw] max-w-md glass-card rainbow-border-animated rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
-      <div class="px-4 py-3 bg-slate-950/85 border-b border-white/10 flex items-center justify-between gap-2">
-        <div>
-          <p class="text-sm font-black text-white">💬 Chat Trực Tiếp</p>
-          <p class="text-[11px] text-cyan-300">Tự động làm mới sau mỗi 24 giờ • Đồng bộ Firebase</p>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button
-            id="supreme-vault-toggle-btn"
-            type="button"
-            onclick="toggleSupremeVaultModal(true)"
-            class="hidden px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[11px] font-extrabold text-amber-200 cursor-pointer"
-          >
-            🗄️ Kho Media Riêng
-          </button>
-          <button
-            type="button"
-            onclick="toggleChatDrawer(false)"
-            class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
-          >
-            ✕
-          </button>
-        </div>
-      </div>
-
-      <div id="chat-messages-list" class="flex-1 p-3.5 space-y-2.5 overflow-y-auto custom-scroll bg-slate-950/45 min-h-[240px]"></div>
-
-      <form id="chat-send-form" class="p-3 bg-slate-950/85 border-t border-white/10 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-cyan-200 font-semibold cursor-pointer">
-            <span>📎 Ảnh / Video</span>
-            <input id="chat-media-input" type="file" accept="image/*,video/*" class="hidden" onchange="handleChatMediaSelected(event)" />
-          </label>
-          <span id="chat-media-preview-label" class="text-[11px] text-pink-300 truncate max-w-[190px]"></span>
-        </div>
-        <div class="flex gap-2">
-          <input
-            id="chat-text-input"
-            type="text"
-            placeholder="Nhập tin nhắn..."
-            class="flex-1 rounded-2xl bg-slate-900 border border-white/15 px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400"
-          />
-          <button type="submit" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-pink-500 to-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer">
-            Gửi
-          </button>
-        </div>
-      </form>
     </div>
 
-    <!-- =====================================================================
-         SUPREME ADMIN PRIVATE MEDIA VAULT MODAL
-         ===================================================================== -->
-    <div id="supreme-vault-modal" class="hidden fixed inset-0 z-[105] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="w-full max-w-3xl glass-card rainbow-border-animated rounded-3xl p-5 sm:p-6 space-y-4 max-h-[88vh] flex flex-col">
-        <div class="flex items-center justify-between border-b border-white/10 pb-3">
-          <div>
-            <h3 class="text-lg font-black neon-text-rainbow">🗄️ Kho Media Riêng Của Quản Trị Tối Cao</h3>
-            <p class="text-xs text-slate-300">Chỉ Quản Trị Tối Cao mới có quyền xem toàn bộ ảnh/video đã tải lên.</p>
-          </div>
-          <button type="button" onclick="toggleSupremeVaultModal(false)" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">
-            Đóng
-          </button>
-        </div>
-        <div id="supreme-vault-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 overflow-y-auto custom-scroll pr-1"></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <strong>⚙️ Đặc Quyền & Bật/Tắt Từng Gói Theo Cấp Bậc</strong>
+        <button class="btn sm" onclick="savePrivs()">Lưu</button>
       </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Cấp Bậc</th><th>Tích Xanh</th><th>001#</th><th>002#</th><th>003#</th><th>004#</th></tr></thead>
+          <tbody id="privTbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <strong>🎟️ Tạo Code / Mã Giảm & Key</strong>
+        <div class="row" style="margin-top:8px">
+          <input id="cStr" class="inp" style="margin:0;flex:1" placeholder="Mã (trống=tự tạo)">
+          <select id="cKind" class="inp" style="margin:0;flex:1">
+            <option value="pkg">Nhận Gói (0đ)</option>
+            <option value="vnd">Nhận VNĐ</option>
+            <option value="gold">Nhận Xu Vàng</option>
+            <option value="dvnd">Giảm VNĐ</option>
+            <option value="dpct">Giảm %</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <input id="cVal" class="inp" style="margin:0;flex:1" value="002#" placeholder="002# hoặc số tiền">
+          <input id="cUses" type="number" class="inp" style="margin:0;width:75px" value="1" min="1">
+          <button class="btn sm" onclick="makeCode()">Tạo Code</button>
+        </div>
+        <div id="codeList" style="margin-top:8px;max-height:110px;overflow-y:auto;font-size:12px"></div>
+        <div class="row" style="margin-top:8px">
+          <input id="kStr" class="inp" style="margin:0;flex:1" placeholder="Tạo Key mới...">
+          <button class="btn g sm" onclick="makeKey()">Tạo Key</button>
+        </div>
+        <div id="keyList" style="margin-top:6px;font-size:12px"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <strong>🎡 Chỉnh Vòng Quay 6 Ô</strong>
+          <button class="btn y sm" onclick="saveWheel()">Lưu</button>
+        </div>
+        <div id="wEdit"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <strong>💳 Duyệt Nạp QR</strong>
+        <table><thead><tr><th>Nick</th><th>Tiền</th><th>Trạng thái</th><th>Duyệt</th></tr></thead><tbody id="admDepTbl"></tbody></table>
+      </div>
+      <div class="card">
+        <strong>🎖️ Duyệt Ứng Cử</strong>
+        <table><thead><tr><th>Nick</th><th>Chức danh</th><th>Duyệt</th></tr></thead><tbody id="admAppTbl"></tbody></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>👥 Toàn Bộ Tài Khoản (Xem Tài Khoản & Mật Khẩu)</strong>
+      <div style="overflow-x:auto;margin-top:8px">
+        <table><thead><tr><th>Nick</th><th>TK / MK</th><th>Chức danh</th><th>Ví</th><th>TT</th></tr></thead><tbody id="admUserTbl"></tbody></table>
+      </div>
+    </div>
+  </section>
+</main><a class="fb" href="https://www.facebook.com/share/1bQRaD71ZC/?mibextid=wwXIfr" target="_blank" rel="noopener">FB</a>
+
+<!-- Modals -->
+<div id="authMod" class="modal">
+  <div class="mbox">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <strong id="authTitle">Đăng Nhập</strong>
+      <button class="btn o sm" onclick="closeMod('authMod')">✕</button>
+    </div>
+    <input id="aName" class="inp" style="display:none" placeholder="Tên hiển thị...">
+    <input id="aUser" class="inp" placeholder="Tên tài khoản...">
+    <input id="aPass" type="password" class="inp" placeholder="Mật khẩu...">
+    <button class="btn" style="width:100%" onclick="submitAuth()">Xác Nhận</button>
+    <div style="text-align:center;margin-top:10px;font-size:12px">
+      <button style="background:none;border:none;color:#60a5fa;cursor:pointer" onclick="switchAuth()">Chuyển Đăng Nhập / Đăng Ký</button>
     </div>
   </div>
+</div>
 
-  <!-- =====================================================================
-       FIREBASE REALTIME DATABASE REST API + APPLICATION LOGIC
-       ===================================================================== -->
-  <script>
-    /**
-     * Firebase project 'thegiang' configuration & REST API endpoint.
-     * Using direct REST API (.json endpoints) avoids ESM module import stalls
-     * and guarantees reliable multi-device reads/writes on GitHub Pages.
-     */
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDQNLGESS2jD-qhw696feWRDZVqvlr-f9s",
-      authDomain: "thegiang.firebaseapp.com",
-      databaseURL: "https://thegiang-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "thegiang",
-      storageBucket: "thegiang.firebasestorage.app",
-      messagingSenderId: "275999136170",
-      appId: "1:275999136170:web:9e93d065626995d4e573d3",
-      measurementId: "G-6JQ8Q130F7"
-    };
+<div id="buyMod" class="modal">
+  <div class="mbox">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <strong id="buyTitle">Mua Gói</strong>
+      <button class="btn o sm" onclick="closeMod('buyMod')">✕</button>
+    </div>
+    <div id="buyInfo" style="font-size:13px;margin-bottom:8px"></div>
+    <div class="row">
+      <input id="buyCode" class="inp" style="margin:0;flex:1" placeholder="Mã giảm / code gói...">
+      <button class="btn o sm" onclick="applyBuyCode()">Áp dụng</button>
+    </div>
+    <div id="buyCodeMsg" style="font-size:12px;margin:4px 0 8px"></div>
+    <select id="buyPay" class="inp" onchange="calcBuy()">
+      <option value="vnd">Thanh toán Tiền VNĐ</option>
+      <option value="gold">Thanh toán Xu Vàng (1 Xu = 1.000đ)</option>
+    </select>
+    <div id="buySummary" style="background:#0a101d;padding:10px;border-radius:9px;margin-bottom:10px;font-size:13px"></div>
+    <div class="row">
+      <button class="btn g" style="flex:1" onclick="confirmBuy()">Xác Nhận</button>
+      <button class="btn o" onclick="closeMod('buyMod');goTab('dep')">Nạp QR</button>
+    </div>
+  </div>
+</div>
 
-    const DB_BASE_URL = FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
+<div id="codeMod" class="modal">
+  <div class="mbox">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <strong>🎁 Nhập Code Nhận Quà</strong>
+      <button class="btn o sm" onclick="closeMod('codeMod')">✕</button>
+    </div>
+    <input id="redeemInp" class="inp" placeholder="Nhập mã code...">
+    <button class="btn y" style="width:100%" onclick="redeemCode()">Nhận Quà</button>
+  </div>
+</div>
 
-    // Role labels & rank hierarchy (Quản Trị Tối Cao is inviolable)
-    const ROLE_LABELS = {
-      supreme_admin: "Quản Trị Tối Cao",
-      full_admin: "Quản Trị Viên Toàn Diện",
-      sub_admin: "Phó Quản Trị",
-      tri_admin: "Tam Quản Trị",
-      member: "Thành viên"
-    };
+<div id="toast" class="toast"></div>
 
-    const ADMIN_ROLES = new Set(["supreme_admin", "full_admin", "sub_admin", "tri_admin"]);
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({databaseURL:"https://thegiang-default-rtdb.asia-southeast1.firebasedatabase.app"});
+const db=firebase.database();
+const SUP_U="nguyenthegiang22",SUP_P="thegiang2008",LINK_OK="https://heylocket.xyz/g/QmB1hjaVwe";
+const AVT="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="#2563eb"/><circle cx="40" cy="30" r="14" fill="#fff"/><path d="M16 70c4-14 14-20 24-20s20 6 24 20" fill="#fff"/></svg>');
+const TICK_IMG="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="#0f172a"/><circle cx="40" cy="40" r="26" fill="#0ea5e9"/><path d="M29 41l8 8 15-16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>');
 
-    // Supreme Admin identifiers (never exposed on login UI)
-    const SUPREME_HANDLES = new Set(["nguyenthegiang22", "thegiang2008"]);
-    const SUPREME_PASSWORDS = new Set(["thegiang2008", "nguyenthegiang22"]);
+const PKGS=[
+  {code:"001#",name:"Miễn Phí",vnd:0,gold:0,icon:"🎁"},
+  {code:"002#",name:"Tích Xanh Quyền Lực",vnd:5000,gold:5,img:TICK_IMG},
+  {code:"003#",name:"20k Dùng Thử",vnd:20000,gold:20,icon:"⚡",url:LINK_OK},
+  {code:"004#",name:"50k Xịn Full",vnd:50000,gold:50,icon:"👑",url:LINK_OK}
+];
+const DEF_PRIV={
+  near_supreme:{label:"Quản Trị Gần Tối Cao",tick:true,p:{"001#":true,"002#":true,"003#":true,"004#":true}},
+  vice_admin:{label:"Phó Quản Trị",tick:true,p:{"001#":true,"002#":true,"003#":true,"004#":true}},
+  tri_admin:{label:"Tam Quản Trị",tick:true,p:{"001#":false,"002#":false,"003#":false,"004#":false}},
+  member:{label:"Thành Viên",tick:false,p:{"001#":false,"002#":false,"003#":false,"004#":false}}
+};
+const DEF_WHEEL=[
+  {label:"Chúc may mắn lần sau",type:"none",val:0,w:99.8,c:"#1e293b"},
+  {label:"5.000 VNĐ",type:"vnd",val:5000,w:0.05,c:"#059669"},
+  {label:"10.000 VNĐ",type:"vnd",val:10000,w:0.05,c:"#2563eb"},
+  {label:"50 Xu Vàng",type:"gold",val:50,w:0.04,c:"#d97706"},
+  {label:"Giảm 20%",type:"dpct",val:20,w:0.04,c:"#7c3aed"},
+  {label:"20.000 VNĐ",type:"vnd",val:20000,w:0.02,c:"#db2777"}
+];
+const SKINS=[
+  {id:"s0",name:"Mặc Định",p:0,c:"#38bdf8"},
+  {id:"s1",name:"Lục Bảo",p:50,c:"#10b981"},
+  {id:"s2",name:"Hoàng Kim",p:120,c:"#f59e0b"},
+  {id:"s3",name:"Neon Tím",p:250,c:"#c084fc"}
+];
 
-    const SESSION_STORAGE_KEY = "ntg_portal_session_v2";
-    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+let S={me:localStorage.getItem("tg_u")||null,users:{},deps:{},codes:{},keys:{},apps:{},gifts:{},gpkts:{},feed:{},cfg:{maint:false,maintMsg:"Web đang bảo trì!",bc:"",priv:DEF_PRIV,wheel:DEF_WHEEL}};
+let aMode="login",curPkg=null,disc=null,pickG=null,pickR=null,wAng=0,spinning=false;
 
-    // Default service packages (editable in Admin tab)
-    const DEFAULT_PACKAGES = {
-      pkg_free: { id: "pkg_free", name: "Gói Cơ Bản", xuPrice: 0, perks: "Truy cập cổng thành viên, vòng quay 24h & 3 mini-game" },
-      pkg_vip1: { id: "pkg_vip1", name: "Gói VIP Neon", xuPrice: 150, perks: "Mở khóa huy hiệu VIP Neon + ưu tiên duyệt nạp" },
-      pkg_pro: { id: "pkg_pro", name: "Gói Pro Rainbow", xuPrice: 350, perks: "Huy hiệu Pro Rainbow + mở rộng quyền tiện ích" },
-      pkg_ultra: { id: "pkg_ultra", name: "Gói Ultra Độc Quyền", xuPrice: 700, perks: "Đặc quyền cao nhất cho gói thành viên + hỗ trợ trực tiếp" }
-    };
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const fmt=n=>Number(n||0).toLocaleString("vi-VN");
+const nKey=u=>String(u||"").trim().toLowerCase().replace(/[.#$\[\]\/]/g,"_");
+const meObj=()=>S.me?S.users[S.me]:null;
+const isSup=u=>u&&nKey(u.username)===SUP_U;
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3000)}
+function log(t){db.ref("feed").push({t,ts:Date.now()})}
+function rCfg(r){return (S.cfg.priv||DEF_PRIV)[r]||DEF_PRIV.member}
+function hasTick(u){if(!u)return false;if(isSup(u)||u.tick||(u.pkgs&&u.pkgs["002#"]))return true;return !!rCfg(u.role||"member").tick}
+const tickHtml=u=>hasTick(u)?'<span class="tick">✓</span>':"";
+function roleHtml(u){
+  if(isSup(u))return'<span class="role" style="color:#fca5a5">👑 Quản Trị Tối Cao</span>';
+  const m={near_supreme:"⚡ Quản Trị Gần Tối Cao",vice_admin:"🛡️ Phó Quản Trị",tri_admin:"💠 Tam Quản Trị",member:"Thành Viên"};
+  return`<span class="role">${m[u?.role]||"Thành Viên"}</span>`;
+}
+function isPkgFree(u,code){if(!u)return false;if(isSup(u))return true;const p=rCfg(u.role||"member").p;return!!(p&&p[code])}
 
-    // Default 6 Lucky Spin prizes
-    const DEFAULT_SPIN_PRIZES = [
-      { id: "sp1", label: "+2.500 Vàng", type: "gold", amount: 2500, color: "#ec4899" },
-      { id: "sp2", label: "+30 Xu", type: "xu", amount: 30, color: "#06b6d4" },
-      { id: "sp3", label: "+15.000 Vàng", type: "gold", amount: 15000, color: "#8b5cf6" },
-      { id: "sp4", label: "+80 Xu", type: "xu", amount: 80, color: "#f59e0b" },
-      { id: "sp5", label: "+50.000 Vàng", type: "gold", amount: 50000, color: "#10b981" },
-      { id: "sp6", label: "+5.000 Vàng", type: "gold", amount: 5000, color: "#ef4444" }
-    ];
+// Boot Supreme & Listeners
+db.ref("users/"+SUP_U).once("value",s=>{if(!s.exists())db.ref("users/"+SUP_U).set({username:SUP_U,password:SUP_P,displayName:"Nguyễn Thế Giang Tối Cao",avatar:AVT,role:"supreme",tick:true,vnd:999999000,gold:999999,gameXu:999999,status:"active",pkgs:{"001#":true,"002#":true,"003#":true,"004#":true},skins:["s0","s1","s2","s3"],eqSkin:"s2"})});
+["users","deps","codes","keys","apps","gifts","gpkts"].forEach(k=>db.ref(k).on("value",s=>{S[k]=s.val()||{};render()}));
+db.ref("cfg").on("value",s=>{const v=s.val()||{};S.cfg={maint:!!v.maint,maintMsg:v.maintMsg||"Web đang bảo trì!",bc:v.bc||"",priv:v.priv||DEF_PRIV,wheel:v.wheel||DEF_WHEEL};render()});
+db.ref("feed").limitToLast(15).on("value",s=>{S.feed=s.val()||{};const f=Object.values(S.feed).reverse();$("feedBox").innerHTML=f.map(x=>`<div style="padding:4px 0;border-bottom:1px solid #1e293b">• ${esc(x.t)}</div>`).join("")||"Chưa có hoạt động"});// Auth
+function openAuth(m){aMode=m;$("authTitle").textContent=m==="login"?"Đăng Nhập":"Đăng Ký";$("aName").style.display=m==="register"?"block":"none";$("authMod").classList.add("on")}
+function switchAuth(){openAuth(aMode==="login"?"register":"login")}
+function closeMod(id){$(id).classList.remove("on")}
+function toggleDrawer(o){$("drawer").classList.toggle("on",o);$("mask").classList.toggle("on",o)}
+function goTab(t){document.querySelectorAll(".sec").forEach(e=>e.classList.remove("on"));document.querySelectorAll(".tab").forEach(e=>e.classList.remove("on"));$("s-"+t)?.classList.add("on");document.querySelector(`.tab[data-t="${t}"]`)?.classList.add("on")}
 
-    // Generate 54 Skins scaling up to 1,000,000 Game Gold
-    function buildSkinsCatalog() {
-      const rarities = [
-        { name: "Common", badge: "bg-slate-500/25 text-slate-200 border-slate-400/30", accent: "#94a3b8" },
-        { name: "Rare", badge: "bg-cyan-500/25 text-cyan-200 border-cyan-400/35", accent: "#22d3ee" },
-        { name: "Epic", badge: "bg-purple-500/25 text-purple-200 border-purple-400/35", accent: "#c084fc" },
-        { name: "Mythic", badge: "bg-pink-500/25 text-pink-200 border-pink-400/35", accent: "#f472b6" },
-        { name: "Supreme", badge: "bg-amber-500/25 text-amber-200 border-amber-400/40", accent: "#fbbf24" }
-      ];
+async function submitAuth(){
+  const u=$("aUser").value.trim(),p=$("aPass").value.trim(),n=$("aName").value.trim();
+  if(!u||!p)return toast("Nhập đủ tài khoản và mật khẩu!");
+  const k=nKey(u);
+  if(aMode==="register"){
+    if(u.length<4)return toast("Tài khoản tối thiểu 4 ký tự!");
+    const s=await db.ref("users/"+k).once("value");
+    if(s.exists())return toast("Tên tài khoản đã tồn tại!");
+    await db.ref("users/"+k).set({username:u,password:p,displayName:n||u,avatar:AVT,role:"member",tick:false,vnd:0,gold:0,gameXu:0,status:"active",pkgs:{},skins:["s0"],eqSkin:"s0"});
+    S.me=k;localStorage.setItem("tg_u",k);closeMod("authMod");log(`🎉 ${n||u} vừa đăng ký.`);toast("Đăng ký thành công!");render();
+  }else{
+    if(k===SUP_U&&p===SUP_P){S.me=SUP_U;localStorage.setItem("tg_u",SUP_U);closeMod("authMod");toast("👑 Chào Quản Trị Tối Cao!");render();return}
+    const s=await db.ref("users/"+k).once("value");
+    if(!s.exists())return toast("Tài khoản không tồn tại!");
+    const d=s.val();
+    if(d.password!==p)return toast("Sai mật khẩu!");
+    if(d.status==="banned")return toast("🚫 Tài khoản bị Ban vĩnh viễn!");
+    S.me=k;localStorage.setItem("tg_u",k);closeMod("authMod");toast("Đăng nhập thành công!");render();
+  }
+}
+function logout(){S.me=null;localStorage.removeItem("tg_u");toast("Đã đăng xuất");render()}
 
-      const themes = [
-        "Băng Tuyết Neon", "Ánh Hồng Cầu Vồng", "Thiên Thạch Cyber", "Hào Quang Hoàng Kim",
-        "Bóng Đêm Huyền Bí", "Ngân Hà Pha Lê", "Lửa Phượng Hoàng", "Sóng Âm Tương Lai",
-        "Tinh Vân Lam Ngọc", "Mặt Trời Rực Cháy", "Bão Tố Lôi Điện", "Thiên Đàng Kẹo Ngọt"
-      ];
+// Main Render
+function render(){
+  const u=meObj();
+  if(u&&u.status==="banned"&&!isSup(u)){logout();return toast("🚫 Bạn đã bị Ban vĩnh viễn!")}
+  $("maintScreen").classList.toggle("on",S.cfg.maint&&!isSup(u));
+  $("maintMsg").textContent=S.cfg.maintMsg;
+  $("banner").style.display=S.cfg.bc?"block":"none";
+  $("banner").textContent="📢 "+S.cfg.bc;
 
-      const list = [];
-      for (let i = 1; i <= 54; i++) {
-        let rarityObj = rarities[0];
-        let goldCost = 1500 + (i - 1) * 450;
+  if(u){
+    $("topRight").innerHTML=`<span class="pill" style="color:#34d399">💵 ${fmt(u.vnd)}đ</span><span class="pill" style="color:#fbbf24">🪙 ${fmt(u.gold)}</span><span class="pill" style="color:#22d3ee">🎮 ${fmt(u.gameXu)}</span><img class="avt" src="${u.avatar||AVT}">`;
+    $("drawerProfile").innerHTML=`<div class="row"><img class="avt" src="${u.avatar||AVT}"><div><strong>${esc(u.displayName)}${tickHtml(u)}</strong><br>${roleHtml(u)}</div></div>`;
+    $("dLogout").style.display="block";
+    $("dAdmin").style.display=isSup(u)?"block":"none";
+    $("tAdmin").style.display=isSup(u)?"inline-block":"none";
+    $("gXuTxt").textContent=fmt(u.gameXu);
+    $("profCard").innerHTML=`
+      <div class="row" style="margin-bottom:10px"><img class="avt" style="width:52px;height:52px" src="${u.avatar||AVT}"><div><strong>${esc(u.displayName)}${tickHtml(u)}</strong><br><small style="color:#94a3b8">@${esc(u.username)}</small><br>${roleHtml(u)}</div></div>
+      <input type="file" accept="image/*" class="inp" onchange="upAvt(event)">
+      <div class="row"><input id="avtUrl" class="inp" style="margin:0;flex:1" placeholder="Link ảnh avatar..."><button class="btn sm" onclick="saveAvtUrl()">Lưu</button></div>
+      <div style="margin-top:8px;font-size:12px">Gói đã mở: <strong>${Object.keys(u.pkgs||{}).join(", ")||"Chưa có"}</strong></div>`;
+  }else{
+    $("topRight").innerHTML=`<button class="btn o sm" onclick="openAuth('login')">Đăng nhập</button><button class="btn sm" onclick="openAuth('register')">Đăng ký</button>`;
+    $("drawerProfile").innerHTML="";$("dLogout").style.display="none";$("dAdmin").style.display="none";$("tAdmin").style.display="none";
+    $("profCard").textContent="Vui lòng đăng nhập để xem hồ sơ và đổi avatar.";
+  }
 
-        if (i >= 13 && i <= 24) {
-          rarityObj = rarities[1];
-          goldCost = 12000 + (i - 13) * 2500;
-        } else if (i >= 25 && i <= 36) {
-          rarityObj = rarities[2];
-          goldCost = 55000 + (i - 25) * 9000;
-        } else if (i >= 37 && i <= 46) {
-          rarityObj = rarities[3];
-          goldCost = 180000 + (i - 37) * 32000;
-        } else if (i >= 47) {
-          rarityObj = rarities[4];
-          const supremeSteps = [520000, 620000, 720000, 800000, 860000, 910000, 955000, 1000000];
-          goldCost = supremeSteps[Math.min(i - 47, supremeSteps.length - 1)];
-        }
+  $("pkgGrid").innerHTML=PKGS.map(p=>{
+    const free=isPkgFree(u,p.code);
+    const media=p.img?`<img src="${p.img}" style="width:48px;height:48px;border-radius:10px">`:`<span style="font-size:32px">${p.icon}</span>`;
+    return`<div class="pkg">
+      <div class="row" style="justify-content:space-between">${media}<span class="pill">${p.code}</span></div>
+      <div><strong>${p.name}</strong><div style="font-size:13px;color:#34d399;font-weight:700;margin-top:3px">${free?"0đ (Đặc quyền chức danh)":p.vnd===0?"0đ (Miễn phí)":fmt(p.vnd)+"đ / "+p.gold+" Xu Vàng"}</div></div>
+      <button class="btn ${free?"p":""}" onclick="clickPkg('${p.code}')">${free?"⚡ Vào Thẳng Đích":"Chọn Gói "+p.code}</button>
+    </div>`;
+  }).join("");
 
-        const themeName = themes[(i - 1) % themes.length];
-        const skinName = i === 54 ? "Đế Vương Tối Cao 1M" : `${themeName} #${String(i).padStart(2, "0")}`;
-        const hexBg = rarityObj.accent.replace("#", "");
+  drawWheel();
+  $("wLegend").innerHTML=(S.cfg.wheel||DEF_WHEEL).map((w,i)=>`<div style="padding:5px 0;border-bottom:1px solid #1e293b">Ô ${i+1}: <strong>${esc(w.label)}</strong> (${w.w}%)</div>`).join("");
+  renderSkins();
+  renderDeps();
+  renderGifts();
+  if(isSup(u))renderAdmin();
+}
 
-        list.push({
-          id: `skin_${i}`,
-          code: `S-${String(i).padStart(2, "0")}`,
-          name: skinName,
-          rarity: rarityObj.name,
-          badgeClass: rarityObj.badge,
-          accent: rarityObj.accent,
-          goldCost,
-          avatarUrl: `https://placehold.co/220x220/0f172a/${hexBg}?text=${encodeURIComponent("S" + i)}`
-        });
-      }
-      return list;
+// Packages & Codes
+function clickPkg(code){
+  const u=meObj();if(!u)return openAuth("login");
+  if(u.status==="game_only"&&!isSup(u))return toast("🎮 Tài khoản bị Ban Hạn Chế: chỉ được chơi game!");
+  const p=PKGS.find(x=>x.code===code);
+  if(isPkgFree(u,code))return grantPkg(p);
+  curPkg=p;disc=null;$("buyCode").value="";$("buyCodeMsg").textContent="";
+  $("buyTitle").textContent=`Gói ${p.code} — ${p.name}`;
+  $("buyInfo").textContent=`Giá: ${fmt(p.vnd)}đ hoặc ${p.gold} Xu Vàng`;
+  calcBuy();$("buyMod").classList.add("on");
+}
+function applyBuyCode(){
+  const c=$("buyCode").value.trim().toUpperCase(),obj=S.codes[c];
+  if(!obj||obj.uses<=0){disc=null;$("buyCodeMsg").textContent="❌ Mã không hợp lệ!";calcBuy();return}
+  if(obj.kind==="pkg"&&String(obj.val).toUpperCase()===curPkg.code){disc={c,type:"free"};$("buyCodeMsg").textContent="✅ Miễn phí 0đ!"}
+  else if(obj.kind==="dvnd"||obj.kind==="dpct"){disc={c,type:obj.kind,val:Number(obj.val)};$("buyCodeMsg").textContent="✅ Đã áp dụng giảm giá!"}
+  else{$("buyCodeMsg").textContent="ℹ️ Nhập mã này ở mục Nhập Code Nhận Quà!"}
+  calcBuy();
+}
+function finalVnd(){
+  if(!curPkg)return 0;if(disc?.type==="free")return 0;
+  let v=curPkg.vnd;
+  if(disc?.type==="dvnd")v=Math.max(0,v-disc.val);
+  if(disc?.type==="dpct")v=Math.max(0,Math.round(v*(100-disc.val)/100));
+  return v;
+}
+function calcBuy(){
+  const u=meObj();if(!u||!curPkg)return;
+  const v=finalVnd(),g=Math.ceil(v/1000),m=$("buyPay").value;
+  $("buySummary").innerHTML=m==="vnd"
+    ?`Cần trả: <strong>${fmt(v)}đ</strong> • Số dư: <strong>${fmt(u.vnd)}đ</strong>${u.vnd<v?` <span style="color:#fca5a5">(Thiếu ${fmt(v-u.vnd)}đ)</span>`:""}`
+    :`Cần trả: <strong>${g} Xu Vàng</strong> • Số dư: <strong>${fmt(u.gold)} Xu Vàng</strong>${u.gold<g?` <span style="color:#fca5a5">(Thiếu ${g-u.gold} Xu)</span>`:""}`;
+}
+async function confirmBuy(){
+  const u=meObj();if(!u||!curPkg)return;
+  const v=finalVnd(),g=Math.ceil(v/1000),m=$("buyPay").value;
+  if(v>0){
+    if(m==="vnd"){if(u.vnd<v)return toast("Không đủ Tiền VNĐ!");await db.ref(`users/${S.me}/vnd`).set(u.vnd-v)}
+    else{if(u.gold<g)return toast("Không đủ Xu Vàng!");await db.ref(`users/${S.me}/gold`).set(u.gold-g)}
+  }
+  if(disc?.c)await db.ref(`codes/${disc.c}/uses`).transaction(x=>Math.max(0,(x||1)-1));
+  closeMod("buyMod");await grantPkg(curPkg);
+}
+async function grantPkg(p){
+  const u=meObj();if(!u)return;
+  await db.ref(`users/${S.me}/pkgs/${p.code}`).set(true);
+  if(p.code==="002#"){
+    await db.ref(`users/${S.me}/tick`).set(true);
+    alert("Bạn đã nhận tích xanh quyền lực");
+    toast("Bạn đã nhận tích xanh quyền lực");
+    log(`💎 ${u.displayName} nhận Tích Xanh Quyền Lực!`);
+  }else if(p.code==="001#"){
+    alert("😜 Có làm mới có ăn!");
+    log(`🎁 ${u.displayName} mở gói 001#.`);
+  }else if(p.url){
+    log(`🚀 ${u.displayName} mở gói ${p.code}.`);
+    window.open(p.url,"_blank","noopener");
+  }
+}
+
+function openCodeModal(){if(!meObj())return openAuth("login");$("redeemInp").value="";$("codeMod").classList.add("on")}
+async function redeemCode(){
+  const u=meObj();if(!u)return;
+  if(u.status==="game_only"&&!isSup(u))return toast("🎮 Tài khoản chỉ được chơi game!");
+  const c=$("redeemInp").value.trim().toUpperCase(),obj=S.codes[c];
+  if(!obj||obj.uses<=0)return toast("Code không hợp lệ hoặc hết lượt!");
+  if(obj.used?.[S.me])return toast("Bạn đã dùng code này rồi!");
+  await db.ref(`codes/${c}/uses`).transaction(x=>Math.max(0,(x||1)-1));
+  await db.ref(`codes/${c}/used/${S.me}`).set(true);
+  closeMod("codeMod");
+  if(obj.kind==="vnd"){await db.ref(`users/${S.me}/vnd`).set((u.vnd||0)+Number(obj.val));toast(`+${fmt(obj.val)}đ!`)}
+  else if(obj.kind==="gold"){await db.ref(`users/${S.me}/gold`).set((u.gold||0)+Number(obj.val));toast(`+${fmt(obj.val)} Xu Vàng!`)}
+  else if(obj.kind==="pkg"){const p=PKGS.find(x=>x.code===String(obj.val).toUpperCase());if(p)await grantPkg(p)}
+  else toast("Đây là mã giảm giá, hãy nhập khi mua gói!");
+}// Deposit QR
+async function sendDeposit(){
+  const u=meObj();if(!u)return openAuth("login");
+  if(u.status==="game_only"&&!isSup(u))return toast("🎮 Tài khoản chỉ được chơi game!");
+  const amt=Number($("depAmt").value),note=$("depNote").value.trim()||u.username;
+  const r=db.ref("deps").push();
+  await r.set({id:r.key,uk:S.me,u:u.username,n:u.displayName,amt,note,st:"pending",ts:Date.now()});
+  $("depNote").value="";toast("Đã gửi lệnh nạp QR!");
+}
+function renderDeps(){
+  const list=Object.values(S.deps).reverse();
+  const stMap={pending:"Đang chờ duyệt",approved:"Đã duyệt",rejected:"Từ chối"};
+  $("myDepTbl").innerHTML=list.filter(d=>d.uk===S.me).map(d=>`<tr><td>${fmt(d.amt)}đ</td><td>${stMap[d.st]||d.st}</td></tr>`).join("")||"<tr><td colspan='2'>Trống</td></tr>";
+  if($("admDepTbl"))$("admDepTbl").innerHTML=list.map(d=>`<tr><td>${esc(d.n)}</td><td>${fmt(d.amt)}đ</td><td>${stMap[d.st]}</td><td>${d.st==="pending"?`<button class="btn g sm" onclick="actDep('${d.id}',1)">✓</button> <button class="btn r sm" onclick="actDep('${d.id}',0)">✕</button>`:"—"}</td></tr>`).join("");
+}
+async function actDep(id,ok){
+  const d=S.deps[id];if(!d||d.st!=="pending")return;
+  await db.ref(`deps/${id}/st`).set(ok?"approved":"rejected");
+  if(ok){const s=await db.ref(`users/${d.uk}/vnd`).once("value");await db.ref(`users/${d.uk}/vnd`).set(Number(s.val()||0)+Number(d.amt));toast("Đã duyệt nạp!")}
+}
+
+// Wheel (6 slots, default 99.8% miss)
+function drawWheel(){
+  const c=$("wCan");if(!c)return;const ctx=c.getContext("2d"),segs=S.cfg.wheel||DEF_WHEEL,arc=Math.PI*2/segs.length,r=c.width/2;
+  ctx.clearRect(0,0,c.width,c.height);
+  segs.forEach((s,i)=>{
+    const a=wAng+i*arc;ctx.beginPath();ctx.moveTo(r,r);ctx.arc(r,r,r-4,a,a+arc);ctx.fillStyle=s.c||"#2563eb";ctx.fill();
+    ctx.save();ctx.translate(r,r);ctx.rotate(a+arc/2);ctx.fillStyle="#fff";ctx.font="bold 11px sans-serif";ctx.textAlign="right";ctx.fillText(s.label.slice(0,15),r-12,4);ctx.restore();
+  });
+}
+function spinWheel(){
+  const u=meObj();if(!u)return openAuth("login");if(spinning)return;
+  const td=new Date().toISOString().slice(0,10);
+  if(u.spinDay===td&&!isSup(u))return toast("Hôm nay bạn đã hết lượt quay!");
+  const segs=S.cfg.wheel||DEF_WHEEL;let r=Math.random()*segs.reduce((a,b)=>a+Number(b.w||0),0),idx=0;
+  for(let i=0;i<segs.length;i++){r-=Number(segs[i].w||0);if(r<=0){idx=i;break}}
+  spinning=true;const arc=Math.PI*2/segs.length,end=(Math.PI*1.5-(idx*arc+arc/2))+Math.PI*10,st=wAng%(Math.PI*2),t0=performance.now();
+  function step(t){
+    const p=Math.min((t-t0)/3000,1);wAng=st+(end-st)*(1-Math.pow(1-p,3));drawWheel();
+    if(p<1)requestAnimationFrame(step);else{spinning=false;winWheel(segs[idx],td)}
+  }
+  requestAnimationFrame(step);
+}
+async function winWheel(w,td){
+  const u=meObj();await db.ref(`users/${S.me}/spinDay`).set(td);
+  if(w.type==="vnd"){await db.ref(`users/${S.me}/vnd`).set((u.vnd||0)+Number(w.val));toast(`🎉 Trúng ${fmt(w.val)}đ!`)}
+  else if(w.type==="gold"){await db.ref(`users/${S.me}/gold`).set((u.gold||0)+Number(w.val));toast(`🎉 Trúng ${w.val} Xu Vàng!`)}
+  else toast("😅 "+w.label);
+}
+
+// Mini-Game (Xu Game ONLY for skins)
+let gRun=false,lane=1,obs=[],score=0,frm=0;
+function tapLane(){if(gRun)lane=(lane+1)%3}
+$("gCan").onclick=tapLane;
+function startGame(){
+  const u=meObj();if(!u)return openAuth("login");if(gRun)return;
+  gRun=true;lane=1;obs=[];score=0;frm=0;$("gStartBtn").disabled=true;loopGame();
+}
+function loopGame(){
+  if(!gRun)return;
+  const c=$("gCan"),ctx=c.getContext("2d"),ys=[42,105,168],u=meObj(),sk=SKINS.find(s=>s.id===u?.eqSkin)||SKINS[0];
+  ctx.clearRect(0,0,c.width,c.height);
+  if(++frm%38===0)obs.push({x:c.width+15,l:Math.floor(Math.random()*3)});
+  ctx.fillStyle=sk.c;ctx.fillRect(36,ys[lane]-10,24,20);
+  for(let i=obs.length-1;i>=0;i--){
+    obs[i].x-=5;ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(obs[i].x,ys[obs[i].l],11,0,Math.PI*2);ctx.fill();
+    if(obs[i].l===lane&&Math.abs(obs[i].x-48)<20){
+      gRun=false;$("gStartBtn").disabled=false;
+      const xu=score*2;if(xu>0){db.ref(`users/${S.me}/gameXu`).set((u.gameXu||0)+xu);toast(`+${xu} Xu Game (dùng mua Skin)!`)}else toast("Thử lại nhé!");
+      return;
     }
-
-    const SKINS_CATALOG = buildSkinsCatalog();
-
-    function createDefaultSupremeUser() {
-      return {
-        id: "user_supreme_ntg",
-        handle: "nguyenthegiang22",
-        altHandles: ["thegiang2008"],
-        password: "",
-        name: "Nguyễn Thế Giang",
-        role: "supreme_admin",
-        locked: false,
-        xu: 99999,
-        gold: 2500000,
-        ownedSkins: SKINS_CATALOG.map((s) => s.id),
-        equippedSkinId: "skin_54",
-        activePackageId: "pkg_ultra",
-        lastSpinAt: 0,
-        createdAt: Date.now()
-      };
-    }
-
-    // Shared reactive portal state synced via Firebase Realtime Database REST API
-    const portalData = {
-      users: {
-        user_supreme_ntg: createDefaultSupremeUser()
-      },
-      packages: { ...DEFAULT_PACKAGES },
-      keys: {},
-      deposits: {},
-      chat: {},
-      privateMedia: {},
-      locations: {},
-      config: {
-        qrImageUrl: "./IMG_8766.jpeg",
-        bankName: "MB Bank / Momo",
-        bankAccount: "0900000000",
-        bankOwner: "NGUYEN THE GIANG",
-        spinPrizes: DEFAULT_SPIN_PRIZES,
-        chatResetAt: Date.now()
-      }
-    };
-
-    let currentUserId = null;
-    let currentTab = "overview";
-    let welcomeTimer = null;
-    let wheelAngle = 0;
-    let isSpinning = false;
-    let pendingChatMedia = null;
-    let gpsWatchId = null;
-    let syncTimer = null;
-    let lastSyncErrorShown = "";
-
-    // Mini-game state
-    let activeGame = "dodge";
-    let gameRunning = false;
-    let gameScore = 0;
-    let gameRoundGold = 0;
-    let gameAnimFrame = null;
-    let gameEntities = [];
-    let gamePlayer = { x: 0.5, y: 0.82, vy: 0, grounded: true };
-    const gameInput = { left: false, right: false, boost: false };
-
-    /* =======================================================================
-       1. FIREBASE REST API TRANSPORT LAYER (/portal/...json)
-       ======================================================================= */
-    function buildDbUrl(path) {
-      const cleanPath = String(path || "").replace(/^\/+/, "").replace(/\.json$/, "");
-      return `${DB_BASE_URL}/${cleanPath}.json`;
-    }
-
-    async function dbGet(path) {
-      const url = buildDbUrl(path);
-      const res = await fetch(url, { method: "GET", cache: "no-store" });
-      if (!res.ok) {
-        const txt = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status} (${path}): ${txt || res.statusText}`);
-      }
-      return await res.json();
-    }
-
-    async function dbPut(path, data) {
-      const url = buildDbUrl(path);
-      const res = await fetch(url, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) {
-        const txt = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status} PUT (${path}): ${txt || res.statusText}`);
-      }
-      return await res.json();
-    }
-
-    async function dbPatch(path, partialData) {
-      const url = buildDbUrl(path);
-      const res = await fetch(url, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(partialData)
-      });
-      if (!res.ok) {
-        const txt = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status} PATCH (${path}): ${txt || res.statusText}`);
-      }
-      return await res.json();
-    }
-
-    async function dbPost(path, itemData) {
-      const url = buildDbUrl(path);
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(itemData)
-      });
-      if (!res.ok) {
-        const txt = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status} POST (${path}): ${txt || res.statusText}`);
-      }
-      return await res.json();
-    }
-
-    function setConnectionStatusUI(ok, detailText) {
-      const badge = document.getElementById("auth-sync-badge");
-      const pill = document.getElementById("live-sync-pill");
-      if (ok) {
-        lastSyncErrorShown = "";
-        if (badge) {
-          badge.textContent = `● Kết nối thành công (${detailText || "Live"})`;
-          badge.className = "font-bold text-emerald-300 truncate text-right";
-        }
-        if (pill) {
-          pill.textContent = `● ${detailText || "Live"}`;
-          pill.classList.remove("hidden");
-        }
-      } else {
-        const msg = detailText || "Không kết nối được Firebase Realtime Database";
-        if (badge) {
-          badge.textContent = `✕ ${msg}`;
-          badge.className = "font-bold text-rose-300 truncate text-right";
-        }
-        if (pill) {
-          pill.classList.add("hidden");
-        }
-        if (lastSyncErrorShown !== msg) {
-          lastSyncErrorShown = msg;
-          showToast(`Lỗi đồng bộ máy chủ: ${msg}`, "error");
-        }
-      }
-    }
-
-    async function seedAndSyncPortal(isInitialBoot = false) {
-      try {
-        const existingPortal = await dbGet("portal");
-        const now = Date.now();
-
-        if (!existingPortal || typeof existingPortal !== "object") {
-          const seedPayload = {
-            users: {
-              user_supreme_ntg: createDefaultSupremeUser()
-            },
-            packages: { ...DEFAULT_PACKAGES },
-            keys: {},
-            deposits: {},
-            chat: {},
-            privateMedia: {},
-            locations: {},
-            config: {
-              qrImageUrl: "./IMG_8766.jpeg",
-              bankName: "MB Bank / Momo",
-              bankAccount: "0900000000",
-              bankOwner: "NGUYEN THE GIANG",
-              spinPrizes: DEFAULT_SPIN_PRIZES,
-              chatResetAt: now
-            }
-          };
-          await dbPut("portal", seedPayload);
-          portalData.users = seedPayload.users;
-          portalData.packages = seedPayload.packages;
-          portalData.config = seedPayload.config;
-        } else {
-          // Ensure supreme admin exists & remains inviolable
-          const usersObj = existingPortal.users && typeof existingPortal.users === "object"
-            ? { ...existingPortal.users }
-            : {};
-          if (!usersObj.user_supreme_ntg) {
-            const sup = createDefaultSupremeUser();
-            usersObj.user_supreme_ntg = sup;
-            await dbPut("portal/users/user_supreme_ntg", sup);
-          } else {
-            usersObj.user_supreme_ntg.role = "supreme_admin";
-            usersObj.user_supreme_ntg.locked = false;
-          }
-
-          // Ensure packages exist
-          let pkgsObj = existingPortal.packages && typeof existingPortal.packages === "object"
-            ? { ...existingPortal.packages }
-            : {};
-          if (!Object.keys(pkgsObj).length) {
-            pkgsObj = { ...DEFAULT_PACKAGES };
-            await dbPut("portal/packages", pkgsObj);
-          }
-
-          // Ensure config exists
-          const cfgRaw = existingPortal.config && typeof existingPortal.config === "object"
-            ? existingPortal.config
-            : {};
-          const mergedCfg = {
-            qrImageUrl: cfgRaw.qrImageUrl || "./IMG_8766.jpeg",
-            bankName: cfgRaw.bankName || "MB Bank / Momo",
-            bankAccount: cfgRaw.bankAccount || "0900000000",
-            bankOwner: cfgRaw.bankOwner || "NGUYEN THE GIANG",
-            spinPrizes: Array.isArray(cfgRaw.spinPrizes) && cfgRaw.spinPrizes.length === 6
-              ? cfgRaw.spinPrizes
-              : DEFAULT_SPIN_PRIZES,
-            chatResetAt: cfgRaw.chatResetAt || now
-          };
-
-          // 24-hour chat auto-reset check
-          let chatObj = existingPortal.chat && typeof existingPortal.chat === "object"
-            ? { ...existingPortal.chat }
-            : {};
-          if (now - Number(mergedCfg.chatResetAt || now) >= TWENTY_FOUR_HOURS_MS) {
-            chatObj = {};
-            mergedCfg.chatResetAt = now;
-            await dbPut("portal/chat", {});
-            await dbPatch("portal/config", { chatResetAt: now });
-          }
-
-          portalData.users = usersObj;
-          portalData.packages = pkgsObj;
-          portalData.keys = existingPortal.keys && typeof existingPortal.keys === "object" ? existingPortal.keys : {};
-          portalData.deposits = existingPortal.deposits && typeof existingPortal.deposits === "object" ? existingPortal.deposits : {};
-          portalData.chat = chatObj;
-          portalData.privateMedia = existingPortal.privateMedia && typeof existingPortal.privateMedia === "object" ? existingPortal.privateMedia : {};
-          portalData.locations = existingPortal.locations && typeof existingPortal.locations === "object" ? existingPortal.locations : {};
-          portalData.config = mergedCfg;
-        }
-
-        const timeStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        setConnectionStatusUI(true, timeStr);
-
-        if (currentUserId) {
-          renderAllPortalSections();
-        }
-        return isInitialBoot;
-      } catch (err) {
-        console.error("REST sync error:", err);
-        const shortErr = (err && err.message) ? err.message.slice(0, 95) : "Lỗi mạng / Rules";
-        setConnectionStatusUI(false, shortErr);
-        return false;
-      }
-    }
-
-    /* =======================================================================
-       2. TOAST NOTIFICATIONS (NO ALERT / CONFIRM)
-       ======================================================================= */
-    function showToast(message, type = "info") {
-      const container = document.getElementById("toast-container");
-      const colorMap = {
-        success: "border-emerald-400/50 bg-emerald-950/90 text-emerald-100",
-        warn: "border-amber-400/50 bg-amber-950/90 text-amber-100",
-        error: "border-rose-400/50 bg-rose-950/90 text-rose-100",
-        info: "border-cyan-400/50 bg-slate-900/95 text-cyan-100"
-      };
-      const el = document.createElement("div");
-      el.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl backdrop-blur-md transition ${colorMap[type] || colorMap.info}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        el.style.transform = "translateY(8px)";
-        setTimeout(() => el.remove(), 250);
-      }, 3400);
-    }
-
-    window.showToast = showToast;
-
-    /* =======================================================================
-       3. FALLING SNOW & HEARTS ANIMATION
-       ======================================================================= */
-    function initFallingSnowAndHearts() {
-      const layer = document.getElementById("fx-layer");
-      layer.innerHTML = "";
-      const symbols = ["❄️", "❅", "💖", "💗", "✨"];
-      const count = window.innerWidth < 640 ? 22 : 36;
-
-      for (let i = 0; i < count; i++) {
-        const span = document.createElement("span");
-        span.className = "falling-item";
-        span.textContent = symbols[i % symbols.length];
-        const leftPct = Math.random() * 100;
-        const duration = 8 + Math.random() * 10;
-        const delay = -(Math.random() * duration);
-        const sizePx = 13 + Math.random() * 12;
-        const driftX = (Math.random() - 0.5) * 140;
-        const spinDeg = (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 260);
-
-        span.style.left = `${leftPct}%`;
-        span.style.fontSize = `${sizePx}px`;
-        span.style.animationDuration = `${duration}s`;
-        span.style.animationDelay = `${delay}s`;
-        span.style.setProperty("--drift-x", `${driftX}px`);
-        span.style.setProperty("--spin-deg", `${spinDeg}deg`);
-        layer.appendChild(span);
-      }
-    }
-
-    function getCurrentUser() {
-      if (!currentUserId) return null;
-      return portalData.users[currentUserId] || null;
-    }
-
-    function isSupremeAdmin(user = getCurrentUser()) {
-      return Boolean(user && user.role === "supreme_admin");
-    }
-
-    function isAnyAdmin(user = getCurrentUser()) {
-      return Boolean(user && ADMIN_ROLES.has(user.role));
-    }
-
-    /* =======================================================================
-       4. AUTHENTICATION, ACCOUNT CREATION, SESSION & 10S WELCOME BANNER
-       ======================================================================= */
-    window.switchAuthTab = function switchAuthTab(mode) {
-      const loginTabBtn = document.getElementById("tab-auth-login");
-      const registerTabBtn = document.getElementById("tab-auth-register");
-      const loginForm = document.getElementById("login-form");
-      const registerForm = document.getElementById("register-form");
-
-      if (mode === "login") {
-        loginTabBtn.className = "py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 transition cursor-pointer";
-        registerTabBtn.className = "py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm text-slate-300 hover:text-white transition cursor-pointer";
-        loginForm.classList.remove("hidden");
-        registerForm.classList.add("hidden");
-      } else {
-        registerTabBtn.className = "py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 transition cursor-pointer";
-        loginTabBtn.className = "py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm text-slate-300 hover:text-white transition cursor-pointer";
-        registerForm.classList.remove("hidden");
-        loginForm.classList.add("hidden");
-      }
-    };
-
-    async function completeLogin(user, remember, keyCode) {
-      currentUserId = user.id;
-
-      if (remember) {
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ userId: user.id, remember: true }));
-      } else {
-        localStorage.removeItem(SESSION_STORAGE_KEY);
-      }
-
-      document.getElementById("login-view").classList.add("hidden");
-      document.getElementById("portal-view").classList.remove("hidden");
-
-      renderAllPortalSections();
-      showWelcomeBanner(user);
-      drawSpinWheelCanvas();
-      selectMiniGame(activeGame);
-
-      if (keyCode) {
-        await redeemKeyCode(keyCode);
-      }
-    }
-
-    function showWelcomeBanner(user) {
-      const banner = document.getElementById("welcome-banner");
-      const textEl = document.getElementById("welcome-banner-text");
-      const cdEl = document.getElementById("welcome-countdown");
-      if (!banner || !textEl || !cdEl) return;
-
-      if (welcomeTimer) {
-        clearInterval(welcomeTimer);
-        welcomeTimer = null;
-      }
-
-      let secondsLeft = 10;
-      textEl.textContent = `Xin chào ${user.name} (${ROLE_LABELS[user.role] || "Thành viên"})!`;
-      cdEl.textContent = String(secondsLeft);
-      banner.classList.remove("hidden");
-
-      welcomeTimer = setInterval(() => {
-        secondsLeft -= 1;
-        if (secondsLeft <= 0) {
-          dismissWelcomeBanner();
-        } else {
-          cdEl.textContent = String(secondsLeft);
-        }
-      }, 1000);
-    }
-
-    window.dismissWelcomeBanner = function dismissWelcomeBanner() {
-      if (welcomeTimer) {
-        clearInterval(welcomeTimer);
-        welcomeTimer = null;
-      }
-      const banner = document.getElementById("welcome-banner");
-      if (banner) banner.classList.add("hidden");
-    };
-
-    window.logoutSession = function logoutSession() {
-      stopLiveGpsTracking();
-      currentUserId = null;
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-      dismissWelcomeBanner();
-      document.getElementById("portal-view").classList.add("hidden");
-      document.getElementById("login-view").classList.remove("hidden");
-      document.getElementById("login-password").value = "";
-      document.getElementById("login-key").value = "";
-      showToast("Đã đăng xuất khỏi phiên hiện tại.", "info");
-    };
-
-    async function handleLoginSubmit(e) {
-      e.preventDefault();
-      await seedAndSyncPortal(false);
-
-      const rawHandle = document.getElementById("login-username").value.trim().toLowerCase().replace(/^@+/, "");
-      const password = document.getElementById("login-password").value;
-      const keyCode = document.getElementById("login-key").value.trim();
-      const remember = document.getElementById("login-remember").checked;
-
-      if (!rawHandle) {
-        showToast("Vui lòng nhập tên tài khoản hoặc nick.", "warn");
-        return;
-      }
-
-      if (SUPREME_HANDLES.has(rawHandle)) {
-        if (!SUPREME_PASSWORDS.has(password)) {
-          showToast("Mật khẩu không chính xác.", "error");
-          return;
-        }
-        const supId = "user_supreme_ntg";
-        const existingSup = portalData.users[supId] || createDefaultSupremeUser();
-        const supUser = {
-          ...existingSup,
-          id: supId,
-          handle: "nguyenthegiang22",
-          altHandles: ["thegiang2008"],
-          role: "supreme_admin",
-          locked: false
-        };
-        await dbPut(`portal/users/${supId}`, supUser);
-        portalData.users[supId] = supUser;
-        await completeLogin(supUser, remember, keyCode);
-        return;
-      }
-
-      const foundUser = Object.values(portalData.users).find(
-        (u) => u && u.handle && u.handle.toLowerCase() === rawHandle
-      );
-
-      if (!foundUser) {
-        showToast("Tài khoản chưa tồn tại. Hãy chuyển sang tab Tạo Tài Khoản!", "warn");
-        return;
-      }
-
-      if (foundUser.locked) {
-        showToast("Tài khoản này đang bị tạm khóa bởi Quản Trị.", "error");
-        return;
-      }
-
-      if ((foundUser.password || "") !== password) {
-        showToast("Mật khẩu tài khoản không đúng.", "error");
-        return;
-      }
-
-      await completeLogin(foundUser, remember, keyCode);
-    }
-
-    async function handleRegisterSubmit(e) {
-      e.preventDefault();
-      await seedAndSyncPortal(false);
-
-      const displayName = document.getElementById("register-name").value.trim();
-      const rawHandle = document.getElementById("register-username").value.trim().toLowerCase().replace(/^@+/, "");
-      const password = document.getElementById("register-password").value;
-      const keyCode = document.getElementById("register-key").value.trim();
-      const remember = document.getElementById("register-remember").checked;
-
-      const cleanHandle = rawHandle.replace(/[^a-z0-9._-]/g, "");
-      if (!displayName || cleanHandle.length < 3) {
-        showToast("Vui lòng nhập tên hiển thị và tên nick ít nhất 3 ký tự.", "warn");
-        return;
-      }
-
-      if (!password || password.length < 3) {
-        showToast("Vui lòng đặt mật khẩu ít nhất 3 ký tự.", "warn");
-        return;
-      }
-
-      if (SUPREME_HANDLES.has(cleanHandle)) {
-        showToast("Tên nick này không khả dụng.", "error");
-        return;
-      }
-
-      const duplicate = Object.values(portalData.users).find(
-        (u) => u && u.handle && u.handle.toLowerCase() === cleanHandle
-      );
-      if (duplicate) {
-        showToast("Tên nick này đã được đăng ký, hãy chọn tên khác.", "warn");
-        return;
-      }
-
-      const newUserId = `user_${cleanHandle}_${Date.now().toString(36)}`;
-      const newUser = {
-        id: newUserId,
-        handle: cleanHandle,
-        password,
-        name: displayName,
-        role: "member",
-        locked: false,
-        xu: 50,
-        gold: 2000,
-        ownedSkins: ["skin_1"],
-        equippedSkinId: "skin_1",
-        activePackageId: "pkg_free",
-        lastSpinAt: 0,
-        createdAt: Date.now()
-      };
-
-      await dbPut(`portal/users/${newUserId}`, newUser);
-      portalData.users[newUserId] = newUser;
-      showToast(`Tạo tài khoản @${cleanHandle} thành công & đã đồng bộ lên máy chủ!`, "success");
-      await completeLogin(newUser, remember, keyCode);
-    }
-
-    /* =======================================================================
-       5. NAVIGATION DRAWER ("3 GẠCH") & TABS
-       ======================================================================= */
-    window.toggleDrawerMenu = function toggleDrawerMenu(open) {
-      const backdrop = document.getElementById("drawer-backdrop");
-      const drawer = document.getElementById("nav-drawer");
-      const shouldOpen = typeof open === "boolean" ? open : drawer.classList.contains("-translate-x-full");
-
-      if (shouldOpen) {
-        backdrop.classList.remove("hidden");
-        drawer.classList.remove("-translate-x-full");
-      } else {
-        backdrop.classList.add("hidden");
-        drawer.classList.add("-translate-x-full");
-      }
-    };
-
-    window.switchPortalTab = function switchPortalTab(tabName) {
-      const user = getCurrentUser();
-      if (!user) return;
-
-      if (tabName === "admin" && !isAnyAdmin(user)) {
-        showToast("Bạn không có quyền truy cập khu vực Quản Trị.", "error");
-        return;
-      }
-
-      currentTab = tabName;
-      document.querySelectorAll(".portal-tab-section").forEach((sec) => {
-        sec.classList.add("hidden");
-      });
-
-      const targetSec = document.getElementById(`tab-${tabName}`);
-      if (targetSec) targetSec.classList.remove("hidden");
-
-      document.querySelectorAll(".portal-tab-btn").forEach((btn) => {
-        const isActive = btn.getAttribute("data-tab-btn") === tabName;
-        btn.className = isActive
-          ? "portal-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-gradient-to-r from-pink-500 to-cyan-400 text-slate-950 shadow-sm transition cursor-pointer"
-          : "portal-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-white/5 hover:bg-white/15 text-slate-300 transition cursor-pointer";
-      });
-
-      if (tabName === "spin") {
-        drawSpinWheelCanvas();
-        renderSpinLegend();
-        updateSpinCooldownUI();
-      } else if (tabName === "skins") {
-        renderSkinsCatalog();
-      } else if (tabName === "games") {
-        selectMiniGame(activeGame);
-      } else if (tabName === "gps") {
-        renderGpsLocationsTable();
-      } else if (tabName === "deposit") {
-        applyPaymentConfigUI();
-        renderDepositsSection();
-      } else if (tabName === "admin") {
-        renderAdminPanel();
-      }
-    };
-
-    /* =======================================================================
-       6. PACKAGES & FIREBASE-SYNCED KEY SYSTEM
-       ======================================================================= */
-    function renderPackagesSection() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const grid = document.getElementById("packages-grid");
-      const pkgs = Object.values(portalData.packages || {});
-
-      grid.innerHTML = pkgs.map((pkg) => {
-        const isCurrent = user.activePackageId === pkg.id;
-        const canAfford = (user.xu || 0) >= (pkg.xuPrice || 0);
-        return `
-          <div class="glass-card rounded-3xl p-5 flex flex-col justify-between space-y-4 ${isCurrent ? "border-cyan-400/70" : ""}">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="text-base font-black text-white">${escapeHtml(pkg.name)}</h4>
-                ${isCurrent ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300">Đang dùng</span>` : ""}
-              </div>
-              <p class="text-xl font-black text-amber-300">${Number(pkg.xuPrice || 0).toLocaleString("vi-VN")} Xu</p>
-              <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(pkg.perks || "")}</p>
-            </div>
-            <button
-              type="button"
-              onclick="purchasePackage('${escapeAttr(pkg.id)}')"
-              ${isCurrent || (!canAfford && pkg.xuPrice > 0) ? "disabled" : ""}
-              class="w-full py-2.5 px-4 rounded-2xl font-extrabold text-xs sm:text-sm transition ${
-                isCurrent
-                  ? "bg-white/10 text-slate-400 cursor-default"
-                  : canAfford || pkg.xuPrice === 0
-                    ? "bg-gradient-to-r from-cyan-400 to-pink-500 text-slate-950 hover:brightness-110 cursor-pointer"
-                    : "bg-white/10 text-slate-400 cursor-not-allowed"
-              }"
-            >
-              ${isCurrent ? "Đang Kích Hoạt" : pkg.xuPrice === 0 ? "Chọn Gói Cơ Bản" : canAfford ? "Mua Gói Bằng Xu" : "Không Đủ Xu"}
-            </button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.purchasePackage = async function purchasePackage(pkgId) {
-      const user = getCurrentUser();
-      const pkg = portalData.packages[pkgId];
-      if (!user || !pkg) return;
-
-      const price = Number(pkg.xuPrice || 0);
-      if ((user.xu || 0) < price) {
-        showToast("Bạn chưa đủ Xu. Hãy vào mục 💳 Nạp tiền để nạp thêm Xu!", "warn");
-        return;
-      }
-
-      const nextXu = (user.xu || 0) - price;
-      await dbPatch(`portal/users/${user.id}`, {
-        xu: nextXu,
-        activePackageId: pkg.id
-      });
-      user.xu = nextXu;
-      user.activePackageId = pkg.id;
-      renderAllPortalSections();
-      showToast(`Đã kích hoạt ${pkg.name}!`, "success");
-    };
-
-    async function redeemKeyCode(rawCode) {
-      await seedAndSyncPortal(false);
-      const user = getCurrentUser();
-      if (!user) return;
-      const code = String(rawCode || "").trim().toUpperCase();
-      if (!code) return;
-
-      const keyEntry = portalData.keys[code];
-      if (!keyEntry) {
-        showToast(`Mã Key "${code}" không tồn tại hoặc chưa được đồng bộ.`, "error");
-        return;
-      }
-
-      if (keyEntry.usedBy && keyEntry.usedBy !== user.id) {
-        showToast(`Mã Key "${code}" đã được tài khoản khác sử dụng.`, "error");
-        return;
-      }
-
-      const bonusXu = Number(keyEntry.bonusXu || 0);
-      const nextXu = (user.xu || 0) + bonusXu;
-      const nextPkg = keyEntry.packageId && portalData.packages[keyEntry.packageId]
-        ? keyEntry.packageId
-        : user.activePackageId;
-
-      await dbPatch(`portal/users/${user.id}`, {
-        xu: nextXu,
-        activePackageId: nextPkg
-      });
-
-      await dbPatch(`portal/keys/${code}`, {
-        used: true,
-        usedBy: user.id,
-        usedByHandle: user.handle,
-        usedAt: Date.now()
-      });
-
-      user.xu = nextXu;
-      user.activePackageId = nextPkg;
-      portalData.keys[code] = { ...keyEntry, used: true, usedBy: user.id, usedByHandle: user.handle };
-      renderAllPortalSections();
-      showToast(`Kích hoạt Key ${code} thành công (+${bonusXu} Xu)!`, "success");
-    }
-
-    /* =======================================================================
-       7. DEPOSIT WITH QR CODE & 1-TAP ADMIN APPROVAL
-       ======================================================================= */
-    function applyPaymentConfigUI() {
-      const user = getCurrentUser();
-      const cfg = portalData.config || {};
-      const qrImg = document.getElementById("qr-payment-image");
-      if (qrImg && cfg.qrImageUrl) {
-        qrImg.src = cfg.qrImageUrl;
-      }
-
-      document.getElementById("display-bank-name").textContent = cfg.bankName || "MB Bank / Momo";
-      document.getElementById("display-bank-account").textContent = cfg.bankAccount || "0900000000";
-      document.getElementById("display-bank-owner").textContent = cfg.bankOwner || "NGUYEN THE GIANG";
-      const nickTag = user ? user.handle.toUpperCase() : "NICK";
-      document.getElementById("display-transfer-memo").textContent = `NAP ${nickTag}`;
-    }
-
-    window.updateDepositPreview = function updateDepositPreview() {
-      const vnd = Math.max(0, Number(document.getElementById("deposit-amount-vnd").value || 0));
-      const xu = Math.floor(vnd / 1000);
-      document.getElementById("deposit-xu-preview").textContent = `+${xu.toLocaleString("vi-VN")} Xu`;
-    };
-
-    async function handleDepositRequestSubmit(e) {
-      e.preventDefault();
-      const user = getCurrentUser();
-      if (!user) return;
-
-      const vnd = Math.max(1000, Number(document.getElementById("deposit-amount-vnd").value || 0));
-      const xuReward = Math.floor(vnd / 1000);
-      const note = document.getElementById("deposit-note").value.trim() || `NAP ${user.handle.toUpperCase()}`;
-
-      const created = await dbPost("portal/deposits", {
-        userId: user.id,
-        userHandle: user.handle,
-        userName: user.name,
-        amountVnd: vnd,
-        xuReward,
-        note,
-        status: "pending",
-        createdAt: Date.now()
-      });
-
-      if (created && created.name) {
-        const depId = created.name;
-        await dbPatch(`portal/deposits/${depId}`, { id: depId });
-        portalData.deposits[depId] = {
-          id: depId,
-          userId: user.id,
-          userHandle: user.handle,
-          userName: user.name,
-          amountVnd: vnd,
-          xuReward,
-          note,
-          status: "pending",
-          createdAt: Date.now()
-        };
-      }
-
-      document.getElementById("deposit-note").value = "";
-      renderDepositsSection();
-      showToast(`Đã gửi đơn nạp ${vnd.toLocaleString("vi-VN")}đ (+${xuReward} Xu) chờ duyệt!`, "success");
-    }
-
-    function renderDepositsSection() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const canManage = isAnyAdmin(user);
-      const listEl = document.getElementById("deposit-requests-list");
-      const countEl = document.getElementById("deposit-queue-count");
-
-      const allDeposits = Object.entries(portalData.deposits || {})
-        .map(([key, d]) => ({ ...(d || {}), id: (d && d.id) || key }))
-        .filter((d) => d && (canManage || d.userId === user.id))
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      countEl.textContent = `${allDeposits.length} đơn`;
-
-      if (!allDeposits.length) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Chưa có đơn nạp tiền nào.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = allDeposits.map((dep) => {
-        const statusBadge = dep.status === "approved"
-          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">Đã duyệt (+${dep.xuReward} Xu)</span>`
-          : dep.status === "rejected"
-            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300">Đã từ chối</span>`
-            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">Chờ duyệt</span>`;
-
-        const adminActions = canManage && dep.status === "pending"
-          ? `
-            <div class="flex items-center gap-2 mt-2">
-              <button type="button" onclick="approveDeposit('${escapeAttr(dep.id)}')" class="px-3 py-1 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs hover:brightness-110 cursor-pointer">
-                ✓ Duyệt +${dep.xuReward} Xu
-              </button>
-              <button type="button" onclick="rejectDeposit('${escapeAttr(dep.id)}')" class="px-3 py-1 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 font-bold text-xs cursor-pointer">
-                ✕ Từ chối
-              </button>
-            </div>
-          `
-          : "";
-
-        return `
-          <div class="rounded-2xl bg-slate-950/75 border border-white/10 p-3 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(dep.userName)} (@${escapeHtml(dep.userHandle)})</span>
-              ${statusBadge}
-            </div>
-            <p class="text-xs text-cyan-300 font-semibold">
-              Số tiền: ${Number(dep.amountVnd || 0).toLocaleString("vi-VN")} VNĐ • Nhận: ${Number(dep.xuReward || 0).toLocaleString("vi-VN")} Xu
-            </p>
-            <p class="text-[11px] text-slate-400">Ghi chú: ${escapeHtml(dep.note || "")} • ${formatTime(dep.createdAt)}</p>
-            ${adminActions}
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.approveDeposit = async function approveDeposit(depositId) {
-      if (!isAnyAdmin()) return;
-      const dep = portalData.deposits[depositId];
-      if (!dep || dep.status !== "pending") return;
-
-      const targetUser = portalData.users[dep.userId];
-      if (!targetUser) {
-        showToast("Không tìm thấy tài khoản của đơn nạp này.", "error");
-        return;
-      }
-
-      const nextXu = (targetUser.xu || 0) + Number(dep.xuReward || 0);
-      await dbPatch(`portal/users/${targetUser.id}`, { xu: nextXu });
-      await dbPatch(`portal/deposits/${depositId}`, {
-        status: "approved",
-        reviewedBy: getCurrentUser().handle,
-        reviewedAt: Date.now()
-      });
-
-      targetUser.xu = nextXu;
-      dep.status = "approved";
-      renderAllPortalSections();
-      showToast(`Đã duyệt đơn cho @${targetUser.handle} (+${dep.xuReward} Xu)!`, "success");
-    };
-
-    window.rejectDeposit = async function rejectDeposit(depositId) {
-      if (!isAnyAdmin()) return;
-      const dep = portalData.deposits[depositId];
-      if (!dep || dep.status !== "pending") return;
-
-      await dbPatch(`portal/deposits/${depositId}`, {
-        status: "rejected",
-        reviewedBy: getCurrentUser().handle,
-        reviewedAt: Date.now()
-      });
-      dep.status = "rejected";
-      renderDepositsSection();
-      showToast("Đã từ chối đơn nạp tiền.", "info");
-    };
-
-    /* =======================================================================
-       8. LUCKY SPIN WHEEL ("VÒNG QUAY MAY MẮN") - 24H COOLDOWN
-       ======================================================================= */
-    function getSpinCooldownRemainingMs(user) {
-      if (!user || isSupremeAdmin(user)) return 0;
-      const lastSpin = Number(user.lastSpinAt || 0);
-      if (!lastSpin) return 0;
-      const elapsed = Date.now() - lastSpin;
-      return Math.max(0, TWENTY_FOUR_HOURS_MS - elapsed);
-    }
-
-    function formatDurationHhMmSs(ms) {
-      const totalSec = Math.ceil(ms / 1000);
-      const h = Math.floor(totalSec / 3600);
-      const m = Math.floor((totalSec % 3600) / 60);
-      const s = totalSec % 60;
-      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
-    function updateSpinCooldownUI() {
-      const user = getCurrentUser();
-      const statusEl = document.getElementById("spin-cooldown-status");
-      const btnEl = document.getElementById("spin-wheel-btn");
-      if (!user || !statusEl || !btnEl) return;
-
-      if (isSupremeAdmin(user)) {
-        statusEl.textContent = "Quản Trị Tối Cao: Không giới hạn lượt quay.";
-        btnEl.disabled = isSpinning;
-        return;
-      }
-
-      const rem = getSpinCooldownRemainingMs(user);
-      if (rem > 0) {
-        statusEl.textContent = `Hồi lượt sau: ${formatDurationHhMmSs(rem)} (24 giờ / lượt)`;
-        btnEl.disabled = true;
-        btnEl.classList.add("opacity-60", "cursor-not-allowed");
-      } else {
-        statusEl.textContent = "Bạn đang có 1 lượt quay miễn phí sẵn sàng!";
-        btnEl.disabled = isSpinning;
-        btnEl.classList.remove("opacity-60", "cursor-not-allowed");
-      }
-    }
-
-    function renderSpinLegend() {
-      const legendEl = document.getElementById("spin-prizes-legend");
-      if (!legendEl) return;
-      const prizes = portalData.config.spinPrizes || DEFAULT_SPIN_PRIZES;
-      legendEl.innerHTML = prizes.map((p) => `
-        <div class="flex items-center gap-2.5 rounded-xl bg-slate-950/75 border border-white/10 px-3 py-2 text-xs font-bold">
-          <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${escapeAttr(p.color || "#22d3ee")}"></span>
-          <span class="text-white truncate">${escapeHtml(p.label)}</span>
-        </div>
-      `).join("");
-    }
-
-    function drawSpinWheelCanvas() {
-      const canvas = document.getElementById("spin-wheel-canvas");
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const size = Math.max(240, Math.floor(rect.width || 300));
-      canvas.width = size;
-      canvas.height = size;
-
-      const ctx = canvas.getContext("2d");
-      const prizes = portalData.config.spinPrizes || DEFAULT_SPIN_PRIZES;
-      const count = prizes.length;
-      const arc = (Math.PI * 2) / count;
-      const cx = size / 2;
-      const cy = size / 2;
-      const radius = size / 2 - 6;
-
-      ctx.clearRect(0, 0, size, size);
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(wheelAngle);
-
-      for (let i = 0; i < count; i++) {
-        const start = i * arc;
-        const end = start + arc;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, radius, start, end);
-        ctx.closePath();
-        ctx.fillStyle = prizes[i].color || "#06b6d4";
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "rgba(15, 23, 42, 0.7)";
-        ctx.stroke();
-
-        ctx.save();
-        ctx.rotate(start + arc / 2);
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = `800 ${Math.max(11, Math.floor(size * 0.042))}px Inter, sans-serif`;
-        ctx.fillText(prizes[i].label, radius - 14, 4);
-        ctx.restore();
-      }
-
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.16, 0, Math.PI * 2);
-      ctx.fillStyle = "#090d1a";
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#ffffff";
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    window.spinLuckyWheel = async function spinLuckyWheel() {
-      const user = getCurrentUser();
-      if (!user || isSpinning) return;
-
-      if (!isSupremeAdmin(user) && getSpinCooldownRemainingMs(user) > 0) {
-        showToast("Bạn đã dùng lượt quay hôm nay. Vui lòng đợi đủ 24 giờ!", "warn");
-        updateSpinCooldownUI();
-        return;
-      }
-
-      const prizes = portalData.config.spinPrizes || DEFAULT_SPIN_PRIZES;
-      const winIndex = Math.floor(Math.random() * prizes.length);
-      const prize = prizes[winIndex];
-      const count = prizes.length;
-      const arc = (Math.PI * 2) / count;
-
-      const targetCenter = winIndex * arc + arc / 2;
-      const desiredMod = ((-Math.PI / 2 - targetCenter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-      const currentMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-      const deltaMod = ((desiredMod - currentMod) + Math.PI * 2) % (Math.PI * 2);
-      const startAngle = wheelAngle;
-      const endAngle = startAngle + Math.PI * 2 * 6 + deltaMod;
-
-      isSpinning = true;
-      updateSpinCooldownUI();
-
-      const duration = 3600;
-      const startTime = performance.now();
-
-      function animateWheel(now) {
-        const t = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
-        wheelAngle = startAngle + (endAngle - startAngle) * eased;
-        drawSpinWheelCanvas();
-
-        if (t < 1) {
-          requestAnimationFrame(animateWheel);
-        } else {
-          isSpinning = false;
-          applySpinReward(user, prize);
-        }
-      }
-
-      requestAnimationFrame(animateWheel);
-    };
-
-    async function applySpinReward(user, prize) {
-      const amt = Number(prize.amount || 0);
-      const updates = {
-        lastSpinAt: isSupremeAdmin(user) ? (user.lastSpinAt || 0) : Date.now()
-      };
-
-      if (prize.type === "xu") {
-        updates.xu = (user.xu || 0) + amt;
-        user.xu = updates.xu;
-      } else {
-        updates.gold = (user.gold || 0) + amt;
-        user.gold = updates.gold;
-      }
-      user.lastSpinAt = updates.lastSpinAt;
-
-      await dbPatch(`portal/users/${user.id}`, updates);
-      document.getElementById("spin-last-result").textContent = `Trúng giải: ${prize.label}!`;
-      renderAllPortalSections();
-      showToast(`Chúc mừng! Bạn nhận được ${prize.label}.`, "success");
-      updateSpinCooldownUI();
-    }
-
-    setInterval(() => {
-      if (currentUserId && currentTab === "spin") {
-        updateSpinCooldownUI();
-      }
-    }, 1000);
-
-    /* =======================================================================
-       9. 52+ SKINS CATALOG (UP TO 1,000,000 GAME GOLD)
-       ======================================================================= */
-    window.renderSkinsCatalog = function renderSkinsCatalog() {
-      const user = getCurrentUser();
-      if (!user) return;
-
-      const rarityFilter = document.getElementById("skin-rarity-filter").value;
-      const searchText = document.getElementById("skin-search-input").value.trim().toLowerCase();
-      const grid = document.getElementById("skins-grid");
-      const ownedSet = new Set(user.ownedSkins || ["skin_1"]);
-
-      const filtered = SKINS_CATALOG.filter((s) => {
-        const matchRarity = rarityFilter === "all" || s.rarity === rarityFilter;
-        const matchSearch = !searchText || s.name.toLowerCase().includes(searchText) || s.code.toLowerCase().includes(searchText);
-        return matchRarity && matchSearch;
-      });
-
-      grid.innerHTML = filtered.map((skin) => {
-        const isOwned = ownedSet.has(skin.id);
-        const isEquipped = user.equippedSkinId === skin.id;
-        const canBuy = (user.gold || 0) >= skin.goldCost;
-
-        let actionBtn = "";
-        if (isEquipped) {
-          actionBtn = `<button type="button" disabled class="w-full py-2 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold text-xs cursor-default">✓ Đang Trang Bị</button>`;
-        } else if (isOwned) {
-          actionBtn = `<button type="button" onclick="equipSkin('${escapeAttr(skin.id)}')" class="w-full py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs hover:brightness-110 transition cursor-pointer">Trang Bị Skin</button>`;
-        } else {
-          actionBtn = `
-            <button
-              type="button"
-              onclick="buySkin('${escapeAttr(skin.id)}')"
-              ${!canBuy ? "disabled" : ""}
-              class="w-full py-2 rounded-xl font-extrabold text-xs transition ${
-                canBuy
-                  ? "bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 hover:brightness-110 cursor-pointer"
-                  : "bg-white/10 text-slate-400 cursor-not-allowed"
-              }"
-            >
-              ${canBuy ? "Mua Bằng Vàng" : "Thiếu Vàng"}
-            </button>
-          `;
-        }
-
-        return `
-          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between space-y-3">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold text-slate-400">${escapeHtml(skin.code)}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${skin.badgeClass}">${escapeHtml(skin.rarity)}</span>
-              </div>
-              <img
-                src="${escapeAttr(skin.avatarUrl)}"
-                alt="${escapeAttr(skin.name)}"
-                onerror="this.src='https://placehold.co/220x220/0f172a/22d3ee?text=SKIN';"
-                class="w-full h-32 object-cover rounded-xl border border-white/10"
-              />
-              <h4 class="text-sm font-extrabold text-white truncate">${escapeHtml(skin.name)}</h4>
-              <p class="text-xs font-black text-yellow-300">${Number(skin.goldCost).toLocaleString("vi-VN")} Vàng</p>
-            </div>
-            ${actionBtn}
-          </div>
-        `;
-      }).join("");
-    };
-
-    window.buySkin = async function buySkin(skinId) {
-      const user = getCurrentUser();
-      const skin = SKINS_CATALOG.find((s) => s.id === skinId);
-      if (!user || !skin) return;
-
-      if ((user.gold || 0) < skin.goldCost) {
-        showToast("Chưa đủ Vàng. Hãy chơi Vòng Quay hoặc 3 Mini-Game để kiếm thêm Vàng!", "warn");
-        return;
-      }
-
-      const ownedSet = new Set(user.ownedSkins || ["skin_1"]);
-      ownedSet.add(skin.id);
-      const nextGold = (user.gold || 0) - skin.goldCost;
-      const nextOwned = Array.from(ownedSet);
-
-      await dbPatch(`portal/users/${user.id}`, {
-        gold: nextGold,
-        ownedSkins: nextOwned,
-        equippedSkinId: skin.id
-      });
-      user.gold = nextGold;
-      user.ownedSkins = nextOwned;
-      user.equippedSkinId = skin.id;
-      renderAllPortalSections();
-      showToast(`Đã mua & trang bị skin "${skin.name}"!`, "success");
-    };
-
-    window.equipSkin = async function equipSkin(skinId) {
-      const user = getCurrentUser();
-      const skin = SKINS_CATALOG.find((s) => s.id === skinId);
-      if (!user || !skin) return;
-
-      await dbPatch(`portal/users/${user.id}`, {
-        equippedSkinId: skin.id
-      });
-      user.equippedSkinId = skin.id;
-      renderAllPortalSections();
-      showToast(`Đã trang bị skin "${skin.name}"!`, "success");
-    };
-
-    /* =======================================================================
-       10. THREE UNLIMITED MINI-GAMES ON CANVAS
-       ======================================================================= */
-    window.selectMiniGame = function selectMiniGame(gameKey) {
-      activeGame = gameKey;
-      const titles = {
-        dodge: "🛡️ Né Chướng Ngại Vật (Trái/Phải né khối gai, Tăng Tốc lướt nhanh)",
-        catch: "🪙 Hứng Vàng & Né Bom (Hứng Vàng rơi, tránh Bom nổ)",
-        race: "🏎️ Đua Xe (Lái xe Trái/Phải trên đường đua, nhấn Tăng Tốc)"
-      };
-      document.getElementById("game-active-title").textContent = titles[gameKey] || "Mini-Game";
-
-      const btnMap = {
-        dodge: "game-btn-dodge",
-        catch: "game-btn-catch",
-        race: "game-btn-race"
-      };
-      Object.entries(btnMap).forEach(([k, id]) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.className = k === gameKey
-          ? "px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-400 to-pink-500 text-slate-950 transition cursor-pointer"
-          : "px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-slate-200 transition cursor-pointer";
-      });
-
-      startCurrentMiniGame();
-    };
-
-    window.setGameInput = function setGameInput(dir, pressed) {
-      gameInput[dir] = Boolean(pressed);
-    };
-
-    window.startCurrentMiniGame = function startCurrentMiniGame() {
-      if (gameAnimFrame) {
-        cancelAnimationFrame(gameAnimFrame);
-        gameAnimFrame = null;
-      }
-
-      const canvas = document.getElementById("mini-game-canvas");
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(300, Math.floor(rect.width || 600));
-      canvas.height = Math.max(240, Math.floor(rect.height || 340));
-
-      gameScore = 0;
-      gameRoundGold = 0;
-      gameEntities = [];
-      gamePlayer = { x: canvas.width * 0.5, y: canvas.height - 38, vx: 0, vy: 0 };
-      gameRunning = true;
-      updateGameHud();
-
-      let lastSpawn = 0;
-      let prevTime = performance.now();
-
-      function loop(now) {
-        const dt = Math.min(0.05, (now - prevTime) / 1000);
-        prevTime = now;
-
-        if (!gameRunning) return;
-        stepMiniGame(canvas, now, dt, lastSpawn, (nextSpawn) => {
-          lastSpawn = nextSpawn;
-        });
-        drawMiniGame(canvas);
-
-        gameAnimFrame = requestAnimationFrame(loop);
-      }
-
-      gameAnimFrame = requestAnimationFrame(loop);
-    };
-
-    function stepMiniGame(canvas, now, dt, lastSpawn, setSpawn) {
-      const speedMult = gameInput.boost ? 1.65 : 1.0;
-      const moveSpeed = 340 * speedMult * dt;
-
-      if (gameInput.left) gamePlayer.x -= moveSpeed;
-      if (gameInput.right) gamePlayer.x += moveSpeed;
-      gamePlayer.x = Math.max(24, Math.min(canvas.width - 24, gamePlayer.x));
-
-      const spawnInterval = activeGame === "catch" ? 560 : 680;
-      if (now - lastSpawn > spawnInterval) {
-        setSpawn(now);
-        const x = 26 + Math.random() * Math.max(40, canvas.width - 52);
-        let kind = "hazard";
-        if (activeGame === "catch") {
-          kind = Math.random() < 0.72 ? "gold" : "bomb";
-        } else if (activeGame === "race") {
-          kind = Math.random() < 0.35 ? "gold" : "car";
-        }
-        gameEntities.push({
-          x,
-          y: -24,
-          r: 16,
-          vy: (180 + Math.random() * 120) * speedMult,
-          kind
-        });
-      }
-
-      for (let i = gameEntities.length - 1; i >= 0; i--) {
-        const ent = gameEntities[i];
-        ent.y += ent.vy * dt;
-
-        const dx = ent.x - gamePlayer.x;
-        const dy = ent.y - gamePlayer.y;
-        const dist = Math.hypot(dx, dy);
-
-        if (dist < ent.r + 18) {
-          if (ent.kind === "gold") {
-            gameScore += 25;
-            gameRoundGold += 120;
-            gameEntities.splice(i, 1);
-            updateGameHud();
-            continue;
-          } else {
-            finishMiniGameRound();
-            return;
-          }
-        }
-
-        if (ent.y > canvas.height + 30) {
-          gameEntities.splice(i, 1);
-          if (activeGame !== "catch") {
-            gameScore += 10;
-            gameRoundGold += 35;
-            updateGameHud();
-          }
-        }
-      }
-    }
-
-    function drawMiniGame(canvas) {
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = "#090d1c";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      if (activeGame === "race") {
-        ctx.strokeStyle = "rgba(34, 211, 238, 0.25)";
-        ctx.setLineDash([18, 16]);
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(canvas.width * 0.33, 0);
-        ctx.lineTo(canvas.width * 0.33, canvas.height);
-        ctx.moveTo(canvas.width * 0.66, 0);
-        ctx.lineTo(canvas.width * 0.66, canvas.height);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      gameEntities.forEach((ent) => {
-        ctx.save();
-        ctx.font = "24px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        const icon = ent.kind === "gold" ? "🪙" : ent.kind === "bomb" ? "💣" : ent.kind === "car" ? "🚗" : "🔺";
-        ctx.fillText(icon, ent.x, ent.y);
-        ctx.restore();
-      });
-
-      ctx.save();
-      ctx.font = "28px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const playerIcon = activeGame === "race" ? "🏎️" : activeGame === "catch" ? "🧺" : "🛡️";
-      ctx.fillText(playerIcon, gamePlayer.x, gamePlayer.y);
-      ctx.restore();
-    }
-
-    function updateGameHud() {
-      document.getElementById("game-live-stats").textContent = `Điểm: ${gameScore} • Vàng ván này: +${gameRoundGold.toLocaleString("vi-VN")}`;
-    }
-
-    async function finishMiniGameRound() {
-      gameRunning = false;
-      const earned = Math.max(50, gameRoundGold);
-      const user = getCurrentUser();
-      if (user) {
-        const nextGold = (user.gold || 0) + earned;
-        await dbPatch(`portal/users/${user.id}`, { gold: nextGold });
-        user.gold = nextGold;
-        renderAllPortalSections();
-      }
-      showToast(`Kết thúc ván! Bạn nhận được +${earned.toLocaleString("vi-VN")} Vàng Game.`, "success");
-    }
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") gameInput.left = true;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") gameInput.right = true;
-      if (e.key === "ArrowUp" || e.key === " " || e.key === "w" || e.key === "W") gameInput.boost = true;
-    });
-
-    window.addEventListener("keyup", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") gameInput.left = false;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") gameInput.right = false;
-      if (e.key === "ArrowUp" || e.key === " " || e.key === "w" || e.key === "W") gameInput.boost = false;
-    });
-
-    /* =======================================================================
-       11. LIVE GPS TRACKING ("BẢN ĐỒ GPS & VỊ TRÍ") -> portal/locations
-       ======================================================================= */
-    window.toggleLiveGpsTracking = function toggleLiveGpsTracking() {
-      const btn = document.getElementById("gps-toggle-btn");
-      const statusEl = document.getElementById("gps-status-line");
-
-      if (gpsWatchId !== null) {
-        stopLiveGpsTracking();
-        showToast("Đã tắt chia sẻ GPS trực tiếp.", "info");
-        return;
-      }
-
-      if (!navigator.geolocation) {
-        showToast("Trình duyệt không hỗ trợ GPS, dùng nút Cập Nhật Tọa Độ Nhanh.", "warn");
-        return;
-      }
-
-      gpsWatchId = navigator.geolocation.watchPosition(
-        async (pos) => {
-          await pushUserLocation(pos.coords.latitude, pos.coords.longitude);
-          statusEl.textContent = `Trạng thái GPS: Đang phát trực tiếp (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)})`;
-        },
-        () => {
-          statusEl.textContent = "Trạng thái GPS: Không lấy được quyền vị trí trình duyệt.";
-        },
-        { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
-      );
-
-      btn.textContent = "⏹ Tắt Chia Sẻ GPS";
-      statusEl.textContent = "Trạng thái GPS: Đang khởi động cảm biến vị trí...";
-    };
-
-    function stopLiveGpsTracking() {
-      if (gpsWatchId !== null && navigator.geolocation) {
-        navigator.geolocation.clearWatch(gpsWatchId);
-        gpsWatchId = null;
-      }
-      const btn = document.getElementById("gps-toggle-btn");
-      const statusEl = document.getElementById("gps-status-line");
-      if (btn) btn.textContent = "📡 Bật Chia Sẻ GPS";
-      if (statusEl) statusEl.textContent = "Trạng thái GPS: Đang tắt chia sẻ trực tiếp.";
-    }
-
-    window.shareSimulatedGpsPoint = async function shareSimulatedGpsPoint() {
-      const lat = 21.028511 + (Math.random() - 0.5) * 0.03;
-      const lng = 105.804817 + (Math.random() - 0.5) * 0.03;
-      await pushUserLocation(lat, lng);
-      showToast("Đã cập nhật tọa độ vị trí lên portal/locations!", "success");
-    };
-
-    async function pushUserLocation(lat, lng) {
-      const user = getCurrentUser();
-      if (!user) return;
-      const locObj = {
-        userId: user.id,
-        handle: user.handle,
-        name: user.name,
-        role: user.role,
-        lat: Number(lat.toFixed(6)),
-        lng: Number(lng.toFixed(6)),
-        updatedAt: Date.now()
-      };
-      await dbPut(`portal/locations/${user.id}`, locObj);
-      portalData.locations[user.id] = locObj;
-      renderGpsLocationsTable();
-    }
-
-    function renderGpsLocationsTable() {
-      const user = getCurrentUser();
-      const tbody = document.getElementById("gps-locations-tbody");
-      if (!user || !tbody) return;
-
-      const canSeeAll = isAnyAdmin(user);
-      const rows = Object.values(portalData.locations || {}).filter((loc) => {
-        if (!loc) return false;
-        if (canSeeAll) return true;
-        return loc.userId === user.id || isAnyAdmin(portalData.users[loc.userId]);
-      });
-
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-4 px-4 text-center text-slate-400">Chưa có dữ liệu vị trí hiển thị.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = rows.map((loc) => {
-        const mapsUrl = `https://www.google.com/maps?q=${encodeURIComponent(loc.lat)},${encodeURIComponent(loc.lng)}`;
-        return `
-          <tr>
-            <td class="py-3 px-4 font-bold text-white">${escapeHtml(loc.name)} <span class="text-cyan-300 font-normal">(@${escapeHtml(loc.handle)})</span></td>
-            <td class="py-3 px-4 text-xs text-purple-200">${escapeHtml(ROLE_LABELS[loc.role] || loc.role)}</td>
-            <td class="py-3 px-4 font-mono text-xs text-emerald-300">${Number(loc.lat).toFixed(5)}, ${Number(loc.lng).toFixed(5)}</td>
-            <td class="py-3 px-4 text-xs text-slate-400">${formatTime(loc.updatedAt)}</td>
-            <td class="py-3 px-4">
-              <a href="${escapeAttr(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 font-bold text-xs inline-block">
-                Mở Maps ↗
-              </a>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    /* =======================================================================
-       12. LIVE CHAT (24H RESET) + MEDIA + SUPREME ADMIN PRIVATE VAULT
-       ======================================================================= */
-    window.toggleChatDrawer = function toggleChatDrawer(open) {
-      const drawer = document.getElementById("chat-drawer");
-      const shouldOpen = typeof open === "boolean" ? open : drawer.classList.contains("hidden");
-      drawer.classList.toggle("hidden", !shouldOpen);
-      if (shouldOpen) {
-        renderChatMessages();
-      }
-    };
-
-    window.toggleSupremeVaultModal = function toggleSupremeVaultModal(open) {
-      if (!isSupremeAdmin()) return;
-      const modal = document.getElementById("supreme-vault-modal");
-      modal.classList.toggle("hidden", !open);
-      if (open) renderSupremeMediaVault();
-    };
-
-    window.handleChatMediaSelected = function handleChatMediaSelected(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (file.size > 2 * 1024 * 1024) {
-        showToast("File media tối đa 2MB để đồng bộ nhanh qua Realtime Database.", "warn");
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        pendingChatMedia = {
-          name: file.name,
-          mimeType: file.type || "image/png",
-          dataUrl: reader.result
-        };
-        document.getElementById("chat-media-preview-label").textContent = `Đã chọn: ${file.name}`;
-      };
-      reader.readAsDataURL(file);
-    };
-
-    async function handleChatSendSubmit(e) {
-      e.preventDefault();
-      const user = getCurrentUser();
-      if (!user) return;
-
-      const textEl = document.getElementById("chat-text-input");
-      const text = textEl.value.trim();
-      if (!text && !pendingChatMedia) return;
-
-      const now = Date.now();
-      const mediaPayload = pendingChatMedia
-        ? { name: pendingChatMedia.name, mimeType: pendingChatMedia.mimeType, dataUrl: pendingChatMedia.dataUrl }
-        : null;
-
-      const msgPayload = {
-        userId: user.id,
-        handle: user.handle,
-        name: user.name,
-        roleLabel: ROLE_LABELS[user.role] || "Thành viên",
-        text,
-        media: mediaPayload,
-        createdAt: now
-      };
-
-      const posted = await dbPost("portal/chat", msgPayload);
-      if (posted && posted.name) {
-        portalData.chat[posted.name] = { id: posted.name, ...msgPayload };
-      }
-
-      if (mediaPayload) {
-        const vaultPayload = {
-          uploadedBy: user.handle,
-          uploaderName: user.name,
-          name: mediaPayload.name,
-          mimeType: mediaPayload.mimeType,
-          dataUrl: mediaPayload.dataUrl,
-          createdAt: now
-        };
-        const postedVault = await dbPost("portal/privateMedia", vaultPayload);
-        if (postedVault && postedVault.name) {
-          portalData.privateMedia[postedVault.name] = { id: postedVault.name, ...vaultPayload };
-        }
-      }
-
-      textEl.value = "";
-      pendingChatMedia = null;
-      document.getElementById("chat-media-input").value = "";
-      document.getElementById("chat-media-preview-label").textContent = "";
-      renderChatMessages();
-      renderSupremeMediaVault();
-    }
-
-    function renderChatMessages() {
-      const list = document.getElementById("chat-messages-list");
-      if (!list) return;
-      const now = Date.now();
-      const msgs = Object.values(portalData.chat || {})
-        .filter((m) => m && now - Number(m.createdAt || 0) < TWENTY_FOUR_HOURS_MS)
-        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
-      if (!msgs.length) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Chưa có tin nhắn nào trong chu kỳ 24 giờ.</p>`;
-        return;
-      }
-
-      list.innerHTML = msgs.map((m) => {
-        let mediaHtml = "";
-        if (m.media && m.media.dataUrl) {
-          if ((m.media.mimeType || "").startsWith("video/")) {
-            mediaHtml = `<video src="${escapeAttr(m.media.dataUrl)}" controls class="mt-2 rounded-xl max-h-40 w-full object-cover"></video>`;
-          } else {
-            mediaHtml = `<img src="${escapeAttr(m.media.dataUrl)}" alt="${escapeAttr(m.media.name || "Media")}" class="mt-2 rounded-xl max-h-40 w-full object-cover" />`;
-          }
-        }
-        return `
-          <div class="rounded-2xl bg-slate-900/90 border border-white/10 p-2.5 space-y-1">
-            <div class="flex items-center justify-between gap-2 text-[11px]">
-              <span class="font-extrabold text-cyan-300">${escapeHtml(m.name)} <span class="text-pink-300">(${escapeHtml(m.roleLabel || "")})</span></span>
-              <span class="text-slate-400">${formatTime(m.createdAt)}</span>
-            </div>
-            ${m.text ? `<p class="text-xs sm:text-sm text-white break-words">${escapeHtml(m.text)}</p>` : ""}
-            ${mediaHtml}
-          </div>
-        `;
-      }).join("");
-
-      list.scrollTop = list.scrollHeight;
-    }
-
-    function renderSupremeMediaVault() {
-      const vaultBtn = document.getElementById("supreme-vault-toggle-btn");
-      if (vaultBtn) {
-        vaultBtn.classList.toggle("hidden", !isSupremeAdmin());
-      }
-      if (!isSupremeAdmin()) return;
-
-      const grid = document.getElementById("supreme-vault-grid");
-      if (!grid) return;
-
-      const items = Object.values(portalData.privateMedia || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      if (!items.length) {
-        grid.innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-8">Chưa có tệp media nào trong kho riêng.</p>`;
-        return;
-      }
-
-      grid.innerHTML = items.map((item) => {
-        const preview = (item.mimeType || "").startsWith("video/")
-          ? `<video src="${escapeAttr(item.dataUrl)}" controls class="w-full h-36 object-cover rounded-xl"></video>`
-          : `<img src="${escapeAttr(item.dataUrl)}" alt="${escapeAttr(item.name)}" class="w-full h-36 object-cover rounded-xl" />`;
-        return `
-          <div class="rounded-2xl bg-slate-950/80 border border-white/10 p-2.5 space-y-1.5">
-            ${preview}
-            <p class="text-xs font-bold text-white truncate">${escapeHtml(item.name || "Media")}</p>
-            <p class="text-[11px] text-amber-300">Gửi bởi: @${escapeHtml(item.uploadedBy)}</p>
-          </div>
-        `;
-      }).join("");
-    }
-
-    /* =======================================================================
-       13. ADMIN CONTROL PANEL (USERS, ROLES, GIFT XU, LOCK, KEYS, PACKAGES, QR, SPIN)
-       ======================================================================= */
-    function renderAdminPanel() {
-      const currentUser = getCurrentUser();
-      if (!currentUser || !isAnyAdmin(currentUser)) return;
-
-      const usersArr = Object.values(portalData.users || {}).filter(Boolean);
-      document.getElementById("admin-users-count").textContent = `${usersArr.length} tài khoản`;
-
-      const tbody = document.getElementById("admin-users-tbody");
-      tbody.innerHTML = usersArr.map((u) => {
-        const isSup = u.role === "supreme_admin";
-        const roleSelect = isSup
-          ? `<span class="px-2.5 py-1 rounded-xl text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-400/40">Quản Trị Tối Cao</span>`
-          : `
-            <select onchange="adminChangeUserRole('${escapeAttr(u.id)}', this.value)" class="rounded-xl bg-slate-900 border border-white/15 px-2.5 py-1.5 text-xs text-white">
-              <option value="member" ${u.role === "member" ? "selected" : ""}>Thành viên</option>
-              <option value="tri_admin" ${u.role === "tri_admin" ? "selected" : ""}>Tam Quản Trị</option>
-              <option value="sub_admin" ${u.role === "sub_admin" ? "selected" : ""}>Phó Quản Trị</option>
-              <option value="full_admin" ${u.role === "full_admin" ? "selected" : ""}>Quản Trị Viên Toàn Diện</option>
-            </select>
-          `;
-
-        const lockBtn = isSup
-          ? `<span class="text-[11px] text-amber-300 font-semibold">Bất khả xâm phạm</span>`
-          : `
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="adminGiftXu('${escapeAttr(u.id)}', 100)" class="px-2.5 py-1 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 font-bold text-xs cursor-pointer">
-                +100 Xu
-              </button>
-              <button type="button" onclick="adminToggleLockUser('${escapeAttr(u.id)}')" class="px-2.5 py-1 rounded-xl ${u.locked ? "bg-emerald-500/25 text-emerald-200" : "bg-rose-500/25 text-rose-200"} font-bold text-xs cursor-pointer">
-                ${u.locked ? "Mở khóa" : "Khóa"}
-              </button>
-            </div>
-          `;
-
-        return `
-          <tr>
-            <td class="py-3 px-3">
-              <p class="font-bold text-white">${escapeHtml(u.name)}</p>
-              <p class="text-xs text-cyan-300">@${escapeHtml(u.handle)}</p>
-            </td>
-            <td class="py-3 px-3">${roleSelect}</td>
-            <td class="py-3 px-3 text-xs font-bold">
-              <span class="text-amber-300">${Number(u.xu || 0).toLocaleString("vi-VN")} Xu</span> •
-              <span class="text-yellow-300">${Number(u.gold || 0).toLocaleString("vi-VN")} Vàng</span>
-            </td>
-            <td class="py-3 px-3 text-xs">
-              ${u.locked ? `<span class="text-rose-300 font-bold">Đã khóa</span>` : `<span class="text-emerald-300 font-bold">Hoạt động</span>`}
-            </td>
-            <td class="py-3 px-3">${lockBtn}</td>
-          </tr>
-        `;
-      }).join("");
-
-      const pkgSelect = document.getElementById("new-key-package");
-      const pkgs = Object.values(portalData.packages || {});
-      pkgSelect.innerHTML = pkgs.map((p) => `<option value="${escapeAttr(p.id)}">${escapeHtml(p.name)}</option>`).join("");
-
-      const keysList = document.getElementById("admin-keys-list");
-      const keysArr = Object.values(portalData.keys || {});
-      keysList.innerHTML = keysArr.length
-        ? keysArr.map((k) => `
-          <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950/75 border border-white/10 px-3 py-2 text-xs">
-            <div>
-              <span class="font-mono font-extrabold text-amber-300">${escapeHtml(k.code)}</span>
-              <span class="text-slate-400"> • +${Number(k.bonusXu || 0)} Xu</span>
-            </div>
-            <span class="${k.used ? "text-rose-300" : "text-emerald-300"} font-bold">
-              ${k.used ? `Đã dùng (@${escapeHtml(k.usedByHandle || "")})` : "Khả dụng"}
-            </span>
-          </div>
-        `).join("")
-        : `<p class="text-xs text-slate-400">Chưa có Key nào được tạo.</p>`;
-
-      const pkgEditor = document.getElementById("admin-packages-editor");
-      pkgEditor.innerHTML = pkgs.map((p) => `
-        <div class="rounded-2xl bg-slate-950/75 border border-white/10 p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-          <div class="sm:col-span-5">
-            <label class="block text-[10px] text-slate-400 mb-0.5">Tên gói</label>
-            <input id="edit-pkg-name-${escapeAttr(p.id)}" type="text" value="${escapeAttr(p.name)}" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-1.5 text-xs text-white" />
-          </div>
-          <div class="sm:col-span-4">
-            <label class="block text-[10px] text-slate-400 mb-0.5">Giá (Xu)</label>
-            <input id="edit-pkg-xu-${escapeAttr(p.id)}" type="number" min="0" step="10" value="${Number(p.xuPrice || 0)}" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-1.5 text-xs text-white" />
-          </div>
-          <div class="sm:col-span-3 sm:pt-4">
-            <button type="button" onclick="adminSavePackage('${escapeAttr(p.id)}')" class="w-full py-1.5 px-3 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs hover:brightness-110 cursor-pointer">
-              Lưu gói
-            </button>
-          </div>
-        </div>
-      `).join("");
-
-      const cfg = portalData.config || {};
-      document.getElementById("cfg-qr-url").value = cfg.qrImageUrl || "./IMG_8766.jpeg";
-      document.getElementById("cfg-bank-name").value = cfg.bankName || "MB Bank / Momo";
-      document.getElementById("cfg-bank-acc").value = cfg.bankAccount || "0900000000";
-      document.getElementById("cfg-bank-owner").value = cfg.bankOwner || "NGUYEN THE GIANG";
-
-      const spinEditor = document.getElementById("admin-spin-prizes-editor");
-      const prizes = cfg.spinPrizes || DEFAULT_SPIN_PRIZES;
-      spinEditor.innerHTML = prizes.map((pr, idx) => `
-        <div class="grid grid-cols-12 gap-2 items-center rounded-xl bg-slate-950/75 border border-white/10 p-2 text-xs">
-          <input id="spin-label-${idx}" type="text" value="${escapeAttr(pr.label)}" class="col-span-5 rounded-lg bg-slate-900 border border-white/15 px-2 py-1 text-white" />
-          <select id="spin-type-${idx}" class="col-span-3 rounded-lg bg-slate-900 border border-white/15 px-1.5 py-1 text-white">
-            <option value="gold" ${pr.type === "gold" ? "selected" : ""}>Vàng</option>
-            <option value="xu" ${pr.type === "xu" ? "selected" : ""}>Xu</option>
-          </select>
-          <input id="spin-amt-${idx}" type="number" min="1" value="${Number(pr.amount || 10)}" class="col-span-4 rounded-lg bg-slate-900 border border-white/15 px-2 py-1 text-white" />
-        </div>
-      `).join("");
-    }
-
-    window.adminChangeUserRole = async function adminChangeUserRole(targetUserId, newRole) {
-      if (!isAnyAdmin()) return;
-      const target = portalData.users[targetUserId];
-      if (!target || target.role === "supreme_admin") {
-        showToast("Không thể thay đổi quyền của Quản Trị Tối Cao.", "error");
-        return;
-      }
-      await dbPatch(`portal/users/${targetUserId}`, { role: newRole });
-      target.role = newRole;
-      renderAdminPanel();
-      showToast(`Đã cập nhật quyền cho @${target.handle} -> ${ROLE_LABELS[newRole]}.`, "success");
-    };
-
-    window.adminGiftXu = async function adminGiftXu(targetUserId, xuAmt) {
-      if (!isAnyAdmin()) return;
-      const target = portalData.users[targetUserId];
-      if (!target) return;
-      const nextXu = (target.xu || 0) + Number(xuAmt || 0);
-      await dbPatch(`portal/users/${targetUserId}`, { xu: nextXu });
-      target.xu = nextXu;
-      renderAllPortalSections();
-      showToast(`Đã tặng +${xuAmt} Xu cho @${target.handle}!`, "success");
-    };
-
-    window.adminToggleLockUser = async function adminToggleLockUser(targetUserId) {
-      if (!isAnyAdmin()) return;
-      const target = portalData.users[targetUserId];
-      if (!target || target.role === "supreme_admin") {
-        showToast("Quản Trị Tối Cao không thể bị khóa.", "error");
-        return;
-      }
-      const nextLock = !target.locked;
-      await dbPatch(`portal/users/${targetUserId}`, { locked: nextLock });
-      target.locked = nextLock;
-      renderAdminPanel();
-      showToast(nextLock ? `Đã khóa tài khoản @${target.handle}.` : `Đã mở khóa tài khoản @${target.handle}.`, "info");
-    };
-
-    async function handleAdminCreateKeySubmit(e) {
-      e.preventDefault();
-      if (!isAnyAdmin()) return;
-
-      let code = document.getElementById("new-key-code").value.trim().toUpperCase().replace(/\s+/g, "-");
-      if (!code) {
-        code = "GIANG-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-      }
-      const packageId = document.getElementById("new-key-package").value || "pkg_vip1";
-      const bonusXu = Math.max(0, Number(document.getElementById("new-key-bonus-xu").value || 0));
-
-      const keyObj = {
-        code,
-        packageId,
-        bonusXu,
-        used: false,
-        usedBy: null,
-        usedByHandle: null,
-        createdBy: getCurrentUser().handle,
-        createdAt: Date.now()
-      };
-
-      await dbPut(`portal/keys/${code}`, keyObj);
-      portalData.keys[code] = keyObj;
-      document.getElementById("new-key-code").value = "";
-      renderAdminPanel();
-      showToast(`Đã tạo & đồng bộ Key "${code}" (+${bonusXu} Xu)!`, "success");
-    }
-
-    window.adminSavePackage = async function adminSavePackage(pkgId) {
-      if (!isAnyAdmin()) return;
-      const nameVal = document.getElementById(`edit-pkg-name-${pkgId}`).value.trim();
-      const xuVal = Math.max(0, Number(document.getElementById(`edit-pkg-xu-${pkgId}`).value || 0));
-      if (!nameVal) {
-        showToast("Tên gói không được để trống.", "warn");
-        return;
-      }
-      await dbPatch(`portal/packages/${pkgId}`, {
-        name: nameVal,
-        xuPrice: xuVal
-      });
-      portalData.packages[pkgId] = {
-        ...(portalData.packages[pkgId] || {}),
-        name: nameVal,
-        xuPrice: xuVal
-      };
-      renderPackagesSection();
-      showToast(`Đã cập nhật gói "${nameVal}" (${xuVal} Xu)!`, "success");
-    };
-
-    async function handleAdminQrConfigSubmit(e) {
-      e.preventDefault();
-      if (!isAnyAdmin()) return;
-
-      const qrImageUrl = document.getElementById("cfg-qr-url").value.trim() || "./IMG_8766.jpeg";
-      const bankName = document.getElementById("cfg-bank-name").value.trim() || "MB Bank / Momo";
-      const bankAccount = document.getElementById("cfg-bank-acc").value.trim() || "0900000000";
-      const bankOwner = document.getElementById("cfg-bank-owner").value.trim() || "NGUYEN THE GIANG";
-
-      await dbPatch("portal/config", {
-        qrImageUrl,
-        bankName,
-        bankAccount,
-        bankOwner
-      });
-      portalData.config = { ...portalData.config, qrImageUrl, bankName, bankAccount, bankOwner };
-      applyPaymentConfigUI();
-      showToast("Đã cập nhật cấu hình QR & thông tin thanh toán!", "success");
-    }
-
-    window.saveSpinPrizesFromAdmin = async function saveSpinPrizesFromAdmin() {
-      if (!isAnyAdmin()) return;
-      const baseColors = ["#ec4899", "#06b6d4", "#8b5cf6", "#f59e0b", "#10b981", "#ef4444"];
-      const updated = [];
-
-      for (let i = 0; i < 6; i++) {
-        const label = document.getElementById(`spin-label-${i}`).value.trim() || `Giải #${i + 1}`;
-        const type = document.getElementById(`spin-type-${i}`).value === "xu" ? "xu" : "gold";
-        const amount = Math.max(1, Number(document.getElementById(`spin-amt-${i}`).value || 10));
-        updated.push({
-          id: `sp_${i + 1}`,
-          label,
-          type,
-          amount,
-          color: baseColors[i % baseColors.length]
-        });
-      }
-
-      await dbPatch("portal/config", { spinPrizes: updated });
-      portalData.config.spinPrizes = updated;
-      drawSpinWheelCanvas();
-      renderSpinLegend();
-      showToast("Đã cập nhật 6 ô giải của Vòng Quay May Mắn!", "success");
-    };
-
-    /* =======================================================================
-       14. RENDER ALL PORTAL HUD & SECTIONS
-       ======================================================================= */
-    function renderAllPortalSections() {
-      const user = getCurrentUser();
-      if (!user) return;
-
-      const roleLabel = ROLE_LABELS[user.role] || "Thành viên";
-      const pkg = portalData.packages[user.activePackageId] || DEFAULT_PACKAGES.pkg_free;
-      const skin = SKINS_CATALOG.find((s) => s.id === user.equippedSkinId) || SKINS_CATALOG[0];
-
-      document.getElementById("header-user-meta").textContent = `${user.name} (@${user.handle}) • ${roleLabel}`;
-      document.getElementById("hud-xu").textContent = Number(user.xu || 0).toLocaleString("vi-VN");
-      document.getElementById("hud-gold").textContent = Number(user.gold || 0).toLocaleString("vi-VN");
-      document.getElementById("hud-xu-mobile").textContent = Number(user.xu || 0).toLocaleString("vi-VN");
-      document.getElementById("hud-gold-mobile").textContent = Number(user.gold || 0).toLocaleString("vi-VN");
-      document.getElementById("hud-pkg-mobile").textContent = pkg.name;
-
-      document.getElementById("drawer-role-label").textContent = roleLabel;
-      document.getElementById("drawer-account-summary").textContent = `Tài khoản: ${user.name} (@${user.handle})`;
-
-      const showAdmin = isAnyAdmin(user);
-      document.getElementById("nav-admin-tab").classList.toggle("hidden", !showAdmin);
-      document.getElementById("drawer-admin-btn").classList.toggle("hidden", !showAdmin);
-      document.getElementById("supreme-vault-toggle-btn").classList.toggle("hidden", !isSupremeAdmin(user));
-
-      document.getElementById("profile-display-name").textContent = user.name;
-      document.getElementById("profile-role-badge").textContent = roleLabel;
-      document.getElementById("profile-handle-line").textContent = `@${user.handle} • Gói: ${pkg.name}`;
-      document.getElementById("profile-equipped-skin-name").textContent = `Skin trang bị: ${skin.name} (${skin.rarity})`;
-      document.getElementById("profile-equipped-avatar").src = skin.avatarUrl;
-      document.getElementById("overview-xu").textContent = `${Number(user.xu || 0).toLocaleString("vi-VN")} Xu`;
-      document.getElementById("overview-gold").textContent = `${Number(user.gold || 0).toLocaleString("vi-VN")} Vàng`;
-
-      renderPackagesSection();
-      applyPaymentConfigUI();
-      renderDepositsSection();
-      renderSpinLegend();
-      updateSpinCooldownUI();
-      renderSkinsCatalog();
-      renderGpsLocationsTable();
-      renderChatMessages();
-      renderSupremeMediaVault();
-      if (showAdmin) {
-        renderAdminPanel();
-      }
-    }
-
-    /* =======================================================================
-       15. HELPERS & BOOTSTRAP
-       ======================================================================= */
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function escapeAttr(str) {
-      return String(str || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-    }
-
-    function formatTime(ts) {
-      if (!ts) return "";
-      try {
-        return new Date(Number(ts)).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-      } catch {
-        return "";
-      }
-    }
-
-    function bindForms() {
-      document.getElementById("login-form").addEventListener("submit", handleLoginSubmit);
-      document.getElementById("register-form").addEventListener("submit", handleRegisterSubmit);
-      document.getElementById("redeem-key-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const input = document.getElementById("redeem-key-input");
-        await redeemKeyCode(input.value);
-        input.value = "";
-      });
-      document.getElementById("deposit-request-form").addEventListener("submit", handleDepositRequestSubmit);
-      document.getElementById("admin-create-key-form").addEventListener("submit", handleAdminCreateKeySubmit);
-      document.getElementById("admin-qr-config-form").addEventListener("submit", handleAdminQrConfigSubmit);
-      document.getElementById("chat-send-form").addEventListener("submit", handleChatSendSubmit);
-    }
-
-    window.addEventListener("resize", () => {
-      initFallingSnowAndHearts();
-      if (currentUserId && currentTab === "spin") {
-        drawSpinWheelCanvas();
-      }
-      if (currentUserId && currentTab === "games") {
-        startCurrentMiniGame();
-      }
-    });
-
-    window.addEventListener("DOMContentLoaded", async () => {
-      initFallingSnowAndHearts();
-      bindForms();
-      updateDepositPreview();
-
-      await seedAndSyncPortal(true);
-
-      // Polling loop every 2.5s for cross-device updates
-      if (syncTimer) clearInterval(syncTimer);
-      syncTimer = setInterval(() => {
-        seedAndSyncPortal(false);
-      }, 2500);
-
-      // Restore saved session if present ("Lưu cho lần sau")
-      try {
-        const savedSessionRaw = localStorage.getItem(SESSION_STORAGE_KEY);
-        if (savedSessionRaw) {
-          const parsed = JSON.parse(savedSessionRaw);
-          if (parsed && parsed.remember && parsed.userId && portalData.users[parsed.userId]) {
-            const userObj = portalData.users[parsed.userId];
-            if (!userObj.locked) {
-              await completeLogin(userObj, true, "");
-              return;
-            }
-          }
-        }
-      } catch (err) {
-        console.error("Session restore error:", err);
-      }
-
-      switchPortalTab("overview");
-    });
-  </script>
+    if(obs[i].x<-15){obs.splice(i,1);score++}
+  }
+  ctx.fillStyle="#fff";ctx.font="bold 13px sans-serif";ctx.fillText(`Điểm: ${score} (+${score*2} Xu Game)`,10,20);
+  requestAnimationFrame(loopGame);
+}
+function renderSkins(){
+  const u=meObj(),own=u?.skins||["s0"],eq=u?.eqSkin||"s0";
+  $("skinBox").innerHTML=SKINS.map(s=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b">
+    <span><b style="color:${s.c}">●</b> ${s.name} (${s.p} Xu Game)</span>
+    ${eq===s.id?'<span class="role">Đang dùng</span>':own.includes(s.id)?`<button class="btn o sm" onclick="eqSkin('${s.id}')">Dùng</button>`:`<button class="btn sm" onclick="buySkin('${s.id}')">Mua</button>`}
+  </div>`).join("");
+}
+async function buySkin(id){
+  const u=meObj();if(!u)return openAuth("login");const s=SKINS.find(x=>x.id===id);
+  if((u.gameXu||0)<s.p)return toast("Không đủ Xu Game!");
+  await db.ref(`users/${S.me}`).update({gameXu:u.gameXu-s.p,skins:[...(u.skins||["s0"]),id],eqSkin:id});toast("Đã mua Skin!");
+}
+async function eqSkin(id){await db.ref(`users/${S.me}/eqSkin`).set(id)}
+
+// Profile & Candidacy
+function upAvt(e){const f=e.target.files[0];if(!f||!meObj())return;const r=new FileReader();r.onload=async ev=>{await db.ref(`users/${S.me}/avatar`).set(ev.target.result);toast("Đã đổi Avatar!")};r.readAsDataURL(f)}
+async function saveAvtUrl(){const v=$("avtUrl").value.trim();if(v&&meObj()){await db.ref(`users/${S.me}/avatar`).set(v);toast("Đã đổi Avatar!")}}
+async function sendApp(){
+  const u=meObj();if(!u)return openAuth("login");
+  if(u.status==="game_only"&&!isSup(u))return toast("🎮 Tài khoản chỉ được chơi game!");
+  const r=db.ref("apps").push();
+  await r.set({id:r.key,uk:S.me,u:u.username,n:u.displayName,role:$("appRole").value,note:$("appNote").value.trim(),st:"pending"});
+  $("appNote").value="";toast("Đã gửi đơn ứng cử!");
+}
+
+// Gifts & Red Packets
+function renderGifts(){
+  const u=meObj();if(!u){$("giftStack").innerHTML="";return}
+  let h="";
+  Object.values(S.gifts).forEach(g=>{if(g.to===S.me&&!g.ok)h+=`<div class="gcard">Quản trị <b>Nguyễn Thế Giang Tối Cao</b> đang tặng cho bạn <b>${esc(g.lbl)}</b><br><button class="btn y sm" style="margin-top:6px;width:100%" onclick="claimG('${g.id}')">Nhận</button></div>`});
+  Object.values(S.gpkts).forEach(p=>{if(!p.by?.[S.me])h+=`<div class="gcard">🧧 Bao quà toàn server: <b>${esc(p.lbl)}</b><br><button class="btn g sm" style="margin-top:6px;width:100%" onclick="claimP('${p.id}')">Nhận</button></div>`});
+  $("giftStack").innerHTML=h;
+}
+async function claimG(id){const g=S.gifts[id];if(!g||g.ok)return;await db.ref(`gifts/${id}/ok`).set(true);await giveItem(S.me,g.type,g.val)}
+async function claimP(id){const p=S.gpkts[id];if(!p||p.by?.[S.me])return;await db.ref(`gpkts/${id}/by/${S.me}`).set(true);await giveItem(S.me,p.type,p.val)}
+async function giveItem(uk,type,val){
+  const s=await db.ref("users/"+uk).once("value"),u=s.val();if(!u)return;
+  if(type==="vnd"){await db.ref(`users/${uk}/vnd`).set((u.vnd||0)+Number(val));toast(`+${fmt(val)}đ!`)}
+  else if(type==="gold"){await db.ref(`users/${uk}/gold`).set((u.gold||0)+Number(val));toast(`+${fmt(val)} Xu Vàng!`)}
+  else{const p=PKGS.find(x=>x.code===type);if(p)await grantPkg(p)}
+}
+
+// Admin Controls
+function searchNick(inpId,dropId,cb){
+  const q=$(inpId).value.trim().toLowerCase(),d=$(dropId);
+  const m=Object.entries(S.users).filter(([k,u])=>k!==SUP_U&&(!q||u.username.toLowerCase().includes(q)||(u.displayName||"").toLowerCase().includes(q))).slice(0,6);
+  d.innerHTML=m.map(([k,u])=>`<div class="sitem" onclick="${cb.name}('${k}')"><img class="avt" style="width:26px;height:26px" src="${u.avatar||AVT}"><span><b>${esc(u.displayName)}</b> <small>@${esc(u.username)}</small></span></div>`).join("")||'<div style="padding:8px;font-size:12px">Không thấy</div>';
+  d.classList.add("on");
+}
+document.addEventListener("click",e=>{if(!e.target.closest(".sbox"))document.querySelectorAll(".sdrop").forEach(x=>x.classList.remove("on"))});
+function pickGift(k){pickG=k;$("sGiftDrop").classList.remove("on");$("giftTargetLbl").textContent="Đã chọn: "+S.users[k]?.displayName}
+function pickRev(k){pickR=k;$("sRevDrop").classList.remove("on");$("revTargetLbl").textContent="Thao tác: "+S.users[k]?.displayName}
+
+async function setMaint(v){await db.ref("cfg").update({maint:v,maintMsg:$("maintInp").value.trim()||S.cfg.maintMsg});toast(v?"Đã đóng bảo trì":"Đã mở web")}
+async function setBc(v){await db.ref("cfg/bc").set(v?$("bcInp").value.trim():"");toast(v?"Đã phát thông báo":"Đã tắt")}
+async function sendGlobalGift(){
+  const type=$("gpType").value,val=Number($("gpVal").value||0),lbl=type==="vnd"?fmt(val)+"đ":type==="gold"?val+" Xu Vàng":"Gói "+type;
+  const r=db.ref("gpkts").push();await r.set({id:r.key,type,val,lbl});toast("Đã phát bao quà!");
+}
+async function sendUserGift(){
+  if(!pickG)return toast("Chọn nick trước!");
+  const type=$("tgType").value,val=Number($("tgVal").value||0),lbl=type==="vnd"?fmt(val)+"đ":type==="gold"?val+" Xu Vàng":"Gói "+type;
+  const r=db.ref("gifts").push();await r.set({id:r.key,to:pickG,type,val,lbl,ok:false});toast("Đã gửi quà!");
+}
+async function setRole(role){
+  if(!pickG)return toast("Chọn nick trước!");
+  const u=S.users[pickG],own002=!!(u.pkgs&&u.pkgs["002#"]);
+  await db.ref("users/"+pickG).update({role,tick:role==="member"?own002:!!(rCfg(role).tick||own002)});
+  toast(role==="member"?"Đã tước bỏ danh hiệu!":"Đã cấp chức danh!");
+}
+async function doRevoke(){
+  if(!pickR)return toast("Chọn nick trước!");
+  const u=S.users[pickR],t=$("revType").value,a=$("revAmt").value===""?null:Number($("revAmt").value);
+  if(t==="all")await db.ref("users/"+pickR).update({vnd:0,gold:0,gameXu:0,tick:false,pkgs:{},role:"member"});
+  else if(t==="vnd")await db.ref(`users/${pickR}/vnd`).set(a===null?0:Math.max(0,(u.vnd||0)-a));
+  else if(t==="gold")await db.ref(`users/${pickR}/gold`).set(a===null?0:Math.max(0,(u.gold||0)-a));
+  else if(t==="game")await db.ref(`users/${pickR}/gameXu`).set(a===null?0:Math.max(0,(u.gameXu||0)-a));
+  else if(t==="tick"){await db.ref(`users/${pickR}/tick`).set(false);await db.ref(`users/${pickR}/pkgs/002#`).remove()}
+  else if(t==="role"){const o=!!(u.pkgs&&u.pkgs["002#"]);await db.ref("users/"+pickR).update({role:"member",tick:o})}
+  else await db.ref(`users/${pickR}/pkgs/${t}`).remove();
+  toast("Đã thực hiện thu hồi!");
+}
+async function setBan(st){if(!pickR)return toast("Chọn nick trước!");await db.ref(`users/${pickR}/status`).set(st);toast("Đã cập nhật trạng thái ban!")}
+async function delUser(){if(!pickR)return toast("Chọn nick trước!");if(confirm("Xóa vĩnh viễn tài khoản này?")){await db.ref("users/"+pickR).remove();pickR=null;toast("Đã xóa tài khoản!")}}
+
+async function savePrivs(){
+  const next={};
+  ["near_supreme","vice_admin","tri_admin","member"].forEach(r=>{
+    next[r]={label:DEF_PRIV[r].label,tick:$("p_"+r+"_t").checked,p:{"001#":$("p_"+r+"_1").checked,"002#":$("p_"+r+"_2").checked,"003#":$("p_"+r+"_3").checked,"004#":$("p_"+r+"_4").checked}};
+  });
+  await db.ref("cfg/priv").set(next);toast("Đã lưu đặc quyền!");
+}
+async function makeCode(){
+  const c=$("cStr").value.trim().toUpperCase()||("TG"+Math.random().toString(36).slice(2,7).toUpperCase());
+  await db.ref("codes/"+c).set({c,kind:$("cKind").value,val:$("cVal").value.trim(),uses:Math.max(1,Number($("cUses").value||1))});
+  $("cStr").value="";toast("Đã tạo code "+c);
+}
+async function makeKey(){
+  const k=$("kStr").value.trim()||("KEY-"+Math.random().toString(36).slice(2,8).toUpperCase());
+  await db.ref("keys/"+nKey(k)).set({k});$("kStr").value="";toast("Đã tạo Key "+k);
+}
+async function saveWheel(){
+  const w=(S.cfg.wheel||DEF_WHEEL).map((x,i)=>({...x,label:$("wl_"+i).value,val:Number($("wv_"+i).value||0),w:Number($("ww_"+i).value||0)}));
+  await db.ref("cfg/wheel").set(w);toast("Đã lưu vòng quay!");
+}
+async function actApp(id,ok){
+  const a=S.apps[id];if(!a||a.st!=="pending")return;
+  await db.ref(`apps/${id}/st`).set(ok?"approved":"rejected");
+  if(ok){const u=S.users[a.uk],o=!!(u?.pkgs&&u.pkgs["002#"]);await db.ref("users/"+a.uk).update({role:a.role,tick:!!(rCfg(a.role).tick||o)})}
+  toast(ok?"Đã duyệt chức danh!":"Đã từ chối");
+}
+
+function renderAdmin(){
+  const pr=S.cfg.priv||DEF_PRIV;
+  $("privTbl").innerHTML=["near_supreme","vice_admin","tri_admin","member"].map(r=>{
+    const c=pr[r]||DEF_PRIV[r];
+    return`<tr><td><b>${c.label}</b></td><td><input type="checkbox" id="p_${r}_t" ${c.tick?"checked":""}></td><td><input type="checkbox" id="p_${r}_1" ${c.p["001#"]?"checked":""}></td><td><input type="checkbox" id="p_${r}_2" ${c.p["002#"]?"checked":""}></td><td><input type="checkbox" id="p_${r}_3" ${c.p["003#"]?"checked":""}></td><td><input type="checkbox" id="p_${r}_4" ${c.p["004#"]?"checked":""}></td></tr>`;
+  }).join("");
+
+  $("codeList").innerHTML=Object.values(S.codes).map(c=>`<div class="row" style="justify-content:space-between;padding:3px 0"><span><b>${c.c}</b> (${c.kind}: ${c.val} • ${c.uses} lượt)</span><button class="btn r sm" onclick="db.ref('codes/${c.c}').remove()">Xóa</button></div>`).join("");
+  $("keyList").innerHTML=Object.entries(S.keys).map(([id,k])=>`<div class="row" style="justify-content:space-between"><code>${esc(k.k)}</code><button class="btn r sm" onclick="db.ref('keys/${id}').remove()">Thu hồi</button></div>`).join("");
+  $("wEdit").innerHTML=(S.cfg.wheel||DEF_WHEEL).map((w,i)=>`<div class="row" style="margin-bottom:4px"><input id="wl_${i}" class="inp" style="margin:0;flex:2" value="${esc(w.label)}"><input id="wv_${i}" type="number" class="inp" style="margin:0;width:70px" value="${w.val}"><input id="ww_${i}" type="number" step="0.01" class="inp" style="margin:0;width:65px" value="${w.w}"></div>`).join("");
+  $("admAppTbl").innerHTML=Object.values(S.apps).reverse().map(a=>`<tr><td>${esc(a.n)}</td><td>${rCfg(a.role).label}</td><td>${a.st==="pending"?`<button class="btn g sm" onclick="actApp('${a.id}',1)">✓</button> <button class="btn r sm" onclick="actApp('${a.id}',0)">✕</button>`:a.st}</td></tr>`).join("");
+  $("admUserTbl").innerHTML=Object.values(S.users).map(u=>`<tr><td>${esc(u.displayName)}${tickHtml(u)}</td><td><code>${esc(u.username)}</code> / <code>${esc(u.password)}</code></td><td>${roleHtml(u)}</td><td>${fmt(u.vnd)}đ | ${u.gold||0}V | ${u.gameXu||0}G</td><td>${u.status||"active"}</td></tr>`).join("");
+}
+</script>
 </body>
 </html>
