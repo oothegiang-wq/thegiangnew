@@ -658,7 +658,7 @@
       <p id="maintReasonText" style="font-size: 13px; color: var(--text-sub); margin-bottom: 14px;">
         Hệ thống đang tạm đóng bảo trì, vui lòng quay lại sau.
       </p>
-      <button class="btn-ghost" onclick="toggleMaintMode(false)">🔓 Quản trị mở server</button>
+      <button class="btn-ghost" onclick="if(isCurrentUserAdmin()){toggleMaintMode(false);}else{document.getElementById('maintScreen').classList.remove('active');showScreen('screen-auth');showToast('Đăng nhập tài khoản quản trị để mở server');}">🔓 Quản trị mở server</button>
     </div>
   </div>
 
@@ -678,11 +678,11 @@
       </div>
     </header>
 
-    <div class="nav-strip">
+    <div id="navStrip" class="nav-strip" style="grid-template-columns: repeat(3, 1fr);">
       <button id="navPkg" class="nav-pill active" onclick="showScreen('screen-packages')">📦 Kho gói</button>
       <button id="navAuth" class="nav-pill" onclick="showScreen('screen-auth')">🔐 Đăng nhập</button>
       <button id="navProf" class="nav-pill" onclick="showScreen('screen-profile')">🎮 Hồ sơ FF</button>
-      <button id="navAdm" class="nav-pill" onclick="showScreen('screen-admin')">🛡️ Quản trị</button>
+      <button id="navAdm" class="nav-pill" style="display: none;" onclick="showScreen('screen-admin')">🛡️ Quản trị</button>
     </div>
 
     <div id="searchWrap" class="search-box">
@@ -1017,7 +1017,7 @@
   <script>
     const ENCODED_TARGETS = {
       "#001": "aHR0cHM6Ly9oZXlsb2NrZXQueHl6L2cvUW1CMWhqYVZ3ZQ==",
-      "#002": "aHR0cHM6Ly9leGFtcGxlLmNvbS9kaWNoLWdvLWkwMDI=",
+      "#002": "aHR0cHM6Ly9oZXlsb2NrZXQueHl6L2cvUW1CMWhqYVZ3ZQ==",
       "#003": "aHR0cHM6Ly9leGFtcGxlLmNvbS9kaWNoLWdvLWkwMDM="
     };
     const MULTI_USE_VOUCHER_B64 = "VEhFR0lBTkcjOA==";
@@ -1050,6 +1050,7 @@
       el._t = setTimeout(() => { el.style.display = "none"; }, 2600);
     }
 
+    // Ai vào cũng nhận tích xanh vĩnh viễn không bao giờ mất
     function hasPermanentBlueTick() {
       return true;
     }
@@ -1061,12 +1062,13 @@
       } catch (e) {}
       const seed = [
         {
-          username: "giang_ff",
-          password: encodeB64("222008"),
-          displayName: "Chiến Binh Giang",
-          uid: "#222008",
+          username: "nguyenthegiang22",
+          password: encodeB64("thegiang2008"),
+          displayName: "Nguyễn Thế Giang (Admin)",
+          uid: "#ADMIN01",
           avatar: "./avatar.jpg",
           status: "active",
+          role: "admin",
           verified: true
         }
       ];
@@ -1078,23 +1080,71 @@
       localStorage.setItem(USERS_DB_KEY, JSON.stringify(list));
     }
 
-    function getActiveUser() {
-      const activeUsername = localStorage.getItem(CURRENT_USER_KEY) || "giang_ff";
+    const ADMIN_USERNAME = "nguyenthegiang22";
+    const ADMIN_PASSWORD_B64 = "dGhlZ2lhbmcyMDA4"; // thegiang2008
+
+    function ensureAdminAccountExists() {
       const list = getUsersRegistry();
+      const idx = list.findIndex((u) => u.username.toLowerCase() === ADMIN_USERNAME);
+      if (idx < 0) {
+        list.unshift({
+          username: ADMIN_USERNAME,
+          password: ADMIN_PASSWORD_B64,
+          displayName: "Nguyễn Thế Giang (Admin)",
+          uid: "#ADMIN01",
+          avatar: "./avatar.jpg",
+          status: "active",
+          role: "admin",
+          verified: true
+        });
+        saveUsersRegistry(list);
+      } else {
+        list[idx].password = ADMIN_PASSWORD_B64;
+        list[idx].role = "admin";
+        list[idx].verified = true;
+        saveUsersRegistry(list);
+      }
+    }
+
+    function isCurrentUserAdmin() {
+      const activeUsername = (localStorage.getItem(CURRENT_USER_KEY) || "").trim().toLowerCase();
+      if (activeUsername !== ADMIN_USERNAME) return false;
+      const list = getUsersRegistry();
+      const u = list.find((x) => x.username.toLowerCase() === ADMIN_USERNAME);
+      return !!u && u.password === ADMIN_PASSWORD_B64;
+    }
+
+    function getActiveUser() {
+      ensureAdminAccountExists();
+      const activeUsername = localStorage.getItem(CURRENT_USER_KEY) || "";
+      const list = getUsersRegistry();
+      if (!activeUsername) {
+        return {
+          username: "khach",
+          password: "",
+          displayName: "Khách (Chưa đăng nhập)",
+          uid: "#GUEST",
+          avatar: "./avatar.jpg",
+          status: "active",
+          role: "member",
+          verified: true
+        };
+      }
       let found = list.find((u) => u.username.toLowerCase() === activeUsername.toLowerCase());
       if (!found) {
-        found = list[0];
-        if (found) localStorage.setItem(CURRENT_USER_KEY, found.username);
+        localStorage.removeItem(CURRENT_USER_KEY);
+        return {
+          username: "khach",
+          password: "",
+          displayName: "Khách (Chưa đăng nhập)",
+          uid: "#GUEST",
+          avatar: "./avatar.jpg",
+          status: "active",
+          role: "member",
+          verified: true
+        };
       }
-      return found || {
-        username: "giang_ff",
-        password: encodeB64("222008"),
-        displayName: "Chiến Binh Giang",
-        uid: "#222008",
-        avatar: "./avatar.jpg",
-        status: "active",
-        verified: true
-      };
+      return found;
     }
 
     function updateActiveUser(patch) {
@@ -1126,10 +1176,11 @@
         return;
       }
 
+      ensureAdminAccountExists();
       const list = getUsersRegistry();
-      if (list.some((u) => u.username.toLowerCase() === uRaw.toLowerCase())) {
+      if (uRaw.toLowerCase() === ADMIN_USERNAME || list.some((u) => u.username.toLowerCase() === uRaw.toLowerCase())) {
         msgEl.style.color = "var(--danger)";
-        msgEl.textContent = "Tên đăng nhập này đã tồn tại, hãy đăng nhập hoặc chọn tên khác.";
+        msgEl.textContent = "Tên đăng nhập này đã tồn tại hoặc thuộc quản trị, hãy chọn tên khác.";
         return;
       }
 
@@ -1140,6 +1191,7 @@
         uid: "#" + Math.floor(100000 + Math.random() * 900000),
         avatar: "./avatar.jpg",
         status: "active",
+        role: "member",
         verified: hasPermanentBlueTick()
       };
 
@@ -1183,18 +1235,25 @@
 
       localStorage.setItem(CURRENT_USER_KEY, matched.username);
       msgEl.style.color = "var(--success)";
-      msgEl.textContent = `Đăng nhập thành công nick "${matched.username}"!`;
+      msgEl.textContent = isCurrentUserAdmin()
+        ? `Đăng nhập Quản trị viên "${matched.username}" thành công!`
+        : `Đăng nhập thành công thành viên "${matched.username}"!`;
       renderProfileUI();
       renderAdminUI();
       renderSavedUsersQuickList();
-      showToast(`🔑 Đã đăng nhập nick ${matched.username}`);
+      showToast(isCurrentUserAdmin() ? `🛡️ Chào Quản trị ${matched.username}` : `🔑 Đã đăng nhập ${matched.username}`);
     }
 
     function logoutAccount() {
       localStorage.removeItem(CURRENT_USER_KEY);
       renderProfileUI();
+      renderAdminUI();
       renderSavedUsersQuickList();
-      showToast("Đã thoát phiên hiện tại");
+      const admScreen = document.getElementById("screen-admin");
+      if (admScreen && admScreen.classList.contains("active")) {
+        showScreen("screen-packages");
+      }
+      showToast("Đã đăng xuất");
     }
 
     function renderSavedUsersQuickList() {
@@ -1206,7 +1265,12 @@
         box.textContent = "Chưa có nick nào được tạo.";
         return;
       }
-      box.innerHTML = list.map((u) => {
+      const memberList = list.filter((u) => u.username.toLowerCase() !== ADMIN_USERNAME);
+      if (!memberList.length) {
+        box.textContent = "Chưa có tài khoản thành viên nào được tạo.";
+        return;
+      }
+      box.innerHTML = memberList.map((u) => {
         const plainPass = decodeB64(u.password);
         const isCur = active && active.username.toLowerCase() === u.username.toLowerCase();
         return `
@@ -1214,7 +1278,7 @@
             <div>
               <strong>${u.displayName}</strong> <span class="tick-badge">✓</span>
               <div style="font-size:11px; color:var(--text-sub);">
-                Nick: <b>${u.username}</b> • Mật khẩu: <b>${plainPass}</b> • ${u.status === "banned" ? "<span style='color:#fca5a5'>Bị Ban</span>" : "<span style='color:#6ee7b7'>Hoạt động</span>"}
+                Nick: <b>${u.username}</b> • Mật khẩu: <b>${plainPass}</b>
               </div>
             </div>
             <button class="btn-ice" onclick="loginAccount('${u.username.replace(/'/g, "\\'")}', '${plainPass.replace(/'/g, "\\'")}')">
@@ -1319,6 +1383,10 @@
     }
 
     function toggleMaintMode(closed) {
+      if (!isCurrentUserAdmin()) {
+        showToast("⛔ Chỉ tài khoản quản trị mới được thao tác!");
+        return;
+      }
       const st = getAdminState();
       const reason = document.getElementById("maintReasonInput").value.trim();
       st.maint = !!closed;
@@ -1328,6 +1396,10 @@
     }
 
     function sendServerBroadcast() {
+      if (!isCurrentUserAdmin()) {
+        showToast("⛔ Chỉ tài khoản quản trị mới được phát thông báo!");
+        return;
+      }
       const st = getAdminState();
       const msg = document.getElementById("broadcastInput").value.trim();
       if (!msg) return showToast("Nhập nội dung thông báo!");
@@ -1351,6 +1423,10 @@
     }
 
     function createAdminCode() {
+      if (!isCurrentUserAdmin()) {
+        showToast("⛔ Chỉ tài khoản quản trị mới được phép tạo key/mã!");
+        return;
+      }
       const st = getAdminState();
       const kind = document.getElementById("newItemKind").value || "voucher";
       const raw = document.getElementById("newCodeText").value.trim().toUpperCase();
@@ -1405,12 +1481,26 @@
     }
 
     function removeAdminCode(idx) {
+      if (!isCurrentUserAdmin()) {
+        showToast("⛔ Chỉ tài khoản quản trị mới được xóa!");
+        return;
+      }
       const st = getAdminState();
       st.codes.splice(idx, 1);
       saveAdminState(st);
     }
 
     function renderAdminUI() {
+      const adminAllowed = isCurrentUserAdmin();
+      const navAdmBtn = document.getElementById("navAdm");
+      const navStripEl = document.getElementById("navStrip");
+      if (navAdmBtn && navStripEl) {
+        navAdmBtn.style.display = adminAllowed ? "block" : "none";
+        navStripEl.style.gridTemplateColumns = adminAllowed ? "repeat(4, 1fr)" : "repeat(3, 1fr)";
+      }
+      if (!adminAllowed && document.getElementById("screen-admin")?.classList.contains("active")) {
+        showScreen("screen-packages");
+      }
       const st = getAdminState();
       document.getElementById("maintScreen").classList.toggle("active", !!st.maint);
       document.getElementById("maintReasonText").textContent = st.maintMsg || "Hệ thống đang bảo trì.";
@@ -1472,6 +1562,10 @@
     }
 
     function showScreen(screenId) {
+      if (screenId === "screen-admin" && !isCurrentUserAdmin()) {
+        showToast("⛔ Chỉ tài khoản quản trị mới truy cập được mục Quản trị!");
+        screenId = "screen-auth";
+      }
       document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
       const el = document.getElementById(screenId);
       if (el) el.classList.add("active");
